@@ -1,0 +1,50 @@
+## Descarga de datos
+
+Para el desarrollo del pipeline de transcriptómica a lo largo del semestre trabajaremos con datos de *RNA-seq bulk* del proyecto [Tabula Muris Senis](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE132040). 
+
+- Condiciones: 1 y 15 años
+- Tejido: Hígado
+- Sexo: Masculino
+
+Se descargó el archivo `GSE132040_MACA_Bulk_metadata.csv`, que contiene los metadatos de las muestras. Previo al archivo de expresión génica, se hará el filtro de las muestras de interés.
+
+```{python Librerías}
+#| eval: true
+#| echo: false
+#| message: false
+
+import os
+import pandas as pd
+import subprocess as sp
+```
+
+```{python Filtrado de muestras}
+#| eval: true
+#| echo: true
+#| message: true
+
+muris_metadata = pd.read_csv("../data/GSE132040_MACA_Bulk_metadata.csv")
+
+# Filtrado de muestras de interés
+muris_filtered = muris_metadata[
+    (muris_metadata["characteristics: age"].isin(["1", "15"])) & 
+    (muris_metadata["characteristics: sex"] == "m") &
+    (muris_metadata["source name"].str.contains("Liver"))
+    ]
+print(len(muris_filtered))
+
+print(muris_SRRs := muris_filtered["raw file"].tolist())
+```
+
+Una vez se tienen los *SRR*s de interés, se procede con la descarga de los archivos de expresión génica mediante `fasterq-dump`.
+
+```{python Descarga de datos}
+#| eval: true
+#| echo: true
+#| message: true
+
+os.makedirs("../data/raw", exist_ok=True)
+
+for srr in muris_SRRs:
+    sp.run(["fasterq-dump", srr, "-O", "--split-files", "../data/raw"])
+```
