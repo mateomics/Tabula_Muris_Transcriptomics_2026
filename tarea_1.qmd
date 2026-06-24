@@ -1,0 +1,846 @@
+---
+title: "Proyecto Transcriptómica"
+subtitle: "Tabula Muris Senis: RNA-seq bulk"
+author: "Mateo Jiménez-Sotelo - LCG22"
+date: "30-03-2024"
+format:
+  pdf:
+    keep-tex: true
+    pdf-engine: xelatex
+    include-in-header:
+      text: |
+        \usepackage{fvextra}
+        \DefineVerbatimEnvironment{Verbatim}{Verbatim}{breaklines=true,breakanywhere=true}
+execute:
+  engine: knitr
+
+bibliography: ./docs/referencias.bib
+csl: ./docs/apa.csl
+---
+
+# Descarga de datos
+
+Para el desarrollo del pipeline de transcriptómica a lo largo del semestre trabajaremos con datos de *RNA-seq bulk* del proyecto [Tabula Muris Senis](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE132040) [@schaum-2020].
+
+Los datos que se me asignaron constan de las siguientes características:
+
+- Condiciones: 1 y 15 años
+- Tejido: Hígado
+- Sexo: Masculino
+
+Se descargó el archivo `GSE132040_MACA_Bulk_metadata.csv`, que contiene los metadatos de las muestras. Previo al archivo de expresión génica, se hará el filtro de las muestras de interés.
+
+```{sh Directory}
+#| eval: true
+#| echo: true
+#| message: true
+
+ls ./data/
+```
+
+```{python Librerías}
+#| eval: true
+#| echo: false
+
+import os
+import pandas as pd
+import subprocess as sp
+import re
+import glob
+```
+
+```{python Filtrado de muestras}
+#| eval: true
+#| echo: true
+#| message: true
+
+muris_metadata = pd.read_csv("./data/GSE132040_MACA_Bulk_metadata.csv")
+
+# Filtrado de muestras de interés
+muris_filtered = muris_metadata[
+		(muris_metadata["characteristics: age"].isin(["1", "15"])) &
+		(muris_metadata["characteristics: sex"] == "m") &
+		(muris_metadata["source name"].str.contains("Liver"))
+		]
+```
+
+```{python SRRs de interés}
+#| eval: true
+#| echo: false
+
+print(f"{len(muris_filtered)} SRRs correspondientes a las muestras de interés:\n")
+print(f"{(muris_SRRs := muris_filtered['raw file'].tolist())[:4]}\n{muris_SRRs[4:]}")
+```
+
+Una vez se tienen los *SRR*s de interés, se procede con la descarga de los archivos de expresión génica mediante `fasterq-dump` con el siguiente *script*:
+
+```{sh Script de descarga de SRRs}
+#| eval: false
+#| echo: true
+#| message: true
+
+#!/bin/bash
+#$ -cwd
+
+mkdir -p ./data/raw;
+
+LOG="./data/raw/download_log.txt"
+echo "Starting job on $(hostname)" > $LOG
+echo "Date: $(date)" >> $LOG
+
+conda activate sra-tools
+
+for srr in $(cat ./data/muris_SRRs.csv); do
+		echo "Downloading $srr at $(date)" >> $LOG
+		fasterq-dump $srr --split-files --threads 8 -O ./data/raw
+done
+
+conda deactivate
+
+echo "Job finished at $(date)" >> $LOG
+```
+
+```{sh Descarga de datos}
+#| eval: false
+#| echo: true
+#| message: true
+
+qsub ./src/download_srrs.sh
+```
+
+```{sh Descargas de SRRs}
+#| eval: true
+#| echo: true
+#| message: true
+
+cat data/raw/*txt
+```
+
+# Análisis de calidad
+
+## Compresión
+
+Cada `fastq` se encuentra por encima de los **5GB**. Para optimizar el espacio de almacenamiento, se comprimen los archivos de expresión génica utilizando `gzip`:
+
+```{sh QC}
+#| eval: false
+#| echo: true
+#| message: true
+
+gzip ./data/raw/*.fastq
+```
+
+```{sh Tamaños tras compresión}
+#| eval: true
+#| echo: true
+#| message: true
+
+ls -lh data/raw/
+```
+
+## FastQC
+
+Posteriormente se evalúa la calidad de los mismos con [FastQC](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/) [@fastqc].
+
+```{sh FastQC}
+#| eval: false
+#| echo: true
+#| message: true
+
+mkdir -p ./results/fastqc;
+fastqc –t 4 –o ./results/fastqc ./data/raw/*.fastq.gz
+```
+
+```{sh Archivos FastQC}
+#| eval: true
+#| echo: true
+#| message: true
+
+ls -lh ./results/fastqc | head
+```
+
+## MultiQC
+
+Una vez generados los informes de calidad, se pueden visualizar mediante [MultiQC](http://dx.doi.org/10.1093/bioinformatics/btw354) [@Ewels_2016]:
+
+```{sh MultiQC}
+#| eval: false
+#| echo: true
+#| message: true
+
+multiqc ./results/fastqc
+```
+
+| Sample | Dups | GC | Seqs |
+|-----------------|-------|-------|-------|
+| SRR9126677_1 | 84.0% | 53.0% | 25.5M |
+| SRR9126677_2 | 82.5% | 53.0% | 25.5M |
+| SRR9126772_1 | 81.7% | 52.0% | 26.6M |
+| SRR9126772_2 | 79.9% | 52.0% | 26.6M |
+| SRR9127017_1 | 82.3% | 53.0% | 22.7M |
+| SRR9127017_2 | 80.8% | 53.0% | 22.7M |
+| SRR9127099_1 | 75.8% | 50.0% | 30.4M |
+| SRR9127099_2 | 75.2% | 50.0% | 30.4M |
+| SRR9127297_1 | 80.5% | 54.0% | 16.5M |
+| SRR9127297_2 | 79.7% | 54.0% | 16.5M |
+| SRR9127313_1 | 79.5% | 50.0% | 30.6M |
+| SRR9127313_2 | 77.7% | 50.0% | 30.6M |
+| SRR9127346_1 | 72.4% | 49.0% | 21.0M |
+| SRR9127346_2 | 70.9% | 49.0% | 21.0M |
+| SRR9127505_1 | 77.2% | 51.0% | 20.4M |
+| SRR9127505_2 | 75.9% | 51.0% | 20.4M |
+
+![Heatmap general de calidad de los SRRs](./data/images/fastqc-status-check-heatmap_before.png)
+
+En general las muestras están en un buen estado, pues tienen **buena calidad de secuenciación** (*Phred* > 30) y **longitudes homogéneas**, **sin bases indeterminadas**. Aún así, `FastQC` detectó:
+
+- Sesgo en la composición de bases en las primeras posiciones de las lecturas
+
+	- Potencialmente por cómo se hacen las bibliotecas. Debido a su homogeneidad, se decidió no intervenirlo en aras de no introducir sesgo artificial en las muestras.
+
+- Distribución de contenido *GC* discrepante de la distribución teórica
+
+	- Normal, dada la expresión y composición no uniforme de distintos genes, por lo que no se buscó corregirla.
+
+- Altos niveles de duplicación (70.9-84%)
+
+	- Posiblemente por la profundidad de secuenciación y la expresión de genes altamente expresados. Se decidió no eliminar duplicados para no perder información relevante, aunque se tendrá en cuenta a la hora de interpretar los resultados.
+
+- Adaptadores hacia el extremo *3’* de las lecturas, particularmente en `SRR9127099`
+
+	- Los adaptadores pueden retirarse haciendo *trimming* de extremos
+
+## Fastp
+
+Se usa la herramienta `fastp` [@10.1093/bioinformatics/bty560] revisada en clase para limpiar las secuenias de los adaptadores con el siguiente *script*:
+
+> El *trimming* se hace en todas las muestras con el fin de no introducir ruido por un procesamiento heterogéneo
+
+```{sh Script de fastp}
+#| eval: false
+#| echo: true
+#| message: true
+
+#!/bin/bash
+#$ -cwd
+#$ -o data/trimmed/fastp_$JOB_ID.out
+#$ -e data/trimmed/fastp_$JOB_ID.err
+
+RAW_PATH="./data/raw"
+TRIMMED_PATH="./data/trimmed"
+
+mkdir -p $TRIMMED_PATH
+
+LOG="${TRIMMED_PATH}/fastp_log.txt"
+echo "Starting job on $(hostname)" > $LOG
+echo "Date: $(date)" >> $LOG
+
+conda activate fastp
+
+for file in ${RAW_PATH}/SRR*_1.fastq.gz; do
+	srr=$(basename "$file" _1.fastq.gz) # Solo el SRR
+
+	# Paired End
+	fastp \
+		-i ${RAW_PATH}/${srr}_1.fastq.gz \
+		-I ${RAW_PATH}/${srr}_2.fastq.gz \
+		-o ${TRIMMED_PATH}/${srr}_1.trimmed.fastq.gz \
+		-O ${TRIMMED_PATH}/${srr}_2.trimmed.fastq.gz \
+		--detect_adapter_for_pe \
+		--trim_poly_g \
+		--cut_tail \
+		--thread 8 \
+		--json ${TRIMMED_PATH}/${srr}.json \
+		--html ${TRIMMED_PATH}/${srr}.html
+done
+
+conda deactivate
+
+echo "Job finished at $(date)" >> $LOG
+```
+
+```{sh fastp}
+#| eval: false
+#| echo: true
+#| message: true
+
+qsub ./src/fastp_per_pe_sample.sh
+```
+
+Una vez se han cortado los adaptadores, se vuelven a usar `FastQC` y `MultiQC` para comparar la caldad de las secuencias.
+
+```{sh FastQC post-trimming}
+#| eval: false
+#| echo: true
+#| message: true
+
+mkdir -p ./results/fastqc_trimmed;
+fastqc –t 4 –o ./results/fastqc_trimmed ./data/trimmed/*.fastq.gz
+multiqc ./results/fastqc_trimmed
+```
+
+![Heatmap general de calidad de los SRRs tras el trimming](./data/images/fastqc-status-check-heatmap_after.png)
+
+![Contenido de adaptadores antes del trimming](./data/images/fastqc_adapter_content_plot_before.png)
+
+![Contenido de adaptadores después del trimming](./data/images/fastqc_adapter_content_plot_after.png)
+
+Observamos que el contenido de adaptadores se redujo a niveles muy bajos al tiempo que la calidad de las lecturas se mantuvo alta y con una pérdida pequeña de *reads*, por lo que a pesar de haber incidido en, por ejemplo, la longitud de las lecturas, sí supone una mejora en la calidad de las secuencias.
+
+# Alineamientos
+
+Se utilizan los alineadores `STAR` [@dobin-2012] y `HISAT2` [@kim-2019], que *indexan* basados en un genoma de referencia provisto para mapear las lecturas.
+
+Los índices de los alineadores `STAR` y `HISAT2` se encuentra en el siguiente *path*
+
+```
+/export/space3/users/silvanac/transcriptomica_2026/indexes
+```
+
+Antes de cualquier cosa los referenciamos en el proyecto.
+
+```{sh Indexes}
+#| eval: false
+#| echo: true
+#| message: true
+
+ln -s /export/space3/users/silvanac/transcriptomica_2026/indexes/* ./data/indexes
+```
+
+```{sh Ver referencias}
+#| eval: false
+#| echo: true
+
+tree ./data/indexes
+```
+
+```
+./data/indexes
+├── mm39.gencode.M36.hisat -> .../silvanac/.../mm39.gencode.M36.hisat
+├── mm39.gencode.M36.salmon -> .../silvanac/.../mm39.gencode.M36.salmon
+└── mm39.gencode.M36.star -> .../silvanac/.../mm39.gencode.M36.star
+```
+
+## STAR
+
+`star_align_sh`
+
+```{sh STAR}
+#| eval: false
+#| echo: true
+#| message: true
+
+#!/bin/bash
+#$ -cwd
+#$ -pe smp 8
+#$ -l h_vmem=64G
+#$ -o results/aligned/star_$JOB_ID.out
+#$ -e results/aligned/star_$JOB_ID.err
+
+# Default single-end
+MODE="SE"
+
+# Flag para paired-end
+while getopts "p" opt; do # Manejo de flags
+	case $opt in
+		p)
+			MODE="PE"
+			;;
+	esac
+done
+
+shift $((OPTIND -1)) # Elimina argumentos ya procesados por getopts
+
+SRR=$1
+
+DATA="./data/trimmed"
+OUT="./results/aligned/star_${MODE}"
+INDEX="./data/indexes/mm39.gencode.M36.star"
+
+mkdir -p $OUT
+
+LOG="${OUT}/star_log.txt"
+echo "Starting job on $(hostname)" > $LOG
+echo "STAR alignment" >> $LOG
+echo -e "\tMode: $MODE" >> $LOG
+echo -e "\tSample: $SRR" >> $LOG
+echo "Date: $(date)" >> $LOG
+
+conda activate star
+
+# /usr/bin/time para medir el tiempo y uso de recursos
+INPUT="${DATA}/${SRR}_1.trimmed.fastq.gz"
+if [ "$MODE" = "PE" ]; then
+	# Ambos argumentos en la misma variable
+	INPUT="${INPUT} ${DATA}/${SRR}_2.trimmed.fastq.gz"
+fi
+
+# Incluye reads mapeados y no mapeados en el bam
+/usr/bin/time -v STAR \
+	--genomeDir $INDEX \
+	--readFilesIn ${INPUT} \
+	--readFilesCommand zcat \
+	--runThreadN 8 \
+	--outFileNamePrefix ${OUT}/${SRR}_ \
+	--outSAMtype BAM SortedByCoordinate \
+	--outSAMunmapped Within \
+	2>> ${OUT}/${SRR}_time.log
+
+conda deactivate
+```
+
+## HISAT2
+
+> `HISAT2` no tiene un entorno de *Conda* propio.
+
+`hisat2_align.sh`
+
+```{sh Hisat2}
+#| eval: false
+#| echo: true
+#| message: true
+
+#!/bin/bash
+#$ -cwd
+#$ -pe smp 8
+#$ -l h_vmem=8G
+#$ -o results/aligned/hisat2_$JOB_ID.out
+#$ -e results/aligned/hisat2_$JOB_ID.err
+
+# Default single-end
+MODE="SE"
+
+# Flag para paired-end
+while getopts "p" opt; do
+	case $opt in
+		p)
+			MODE="PE"
+			;;
+	esac
+done
+
+shift $((OPTIND -1))
+
+SRR=$1
+
+DATA="./data/trimmed"
+OUT="./results/aligned/hisat2_${MODE}"
+INDEX="./data/indexes/mm39.gencode.M36.hisat/mm39.gencode.M36.hisat"
+
+mkdir -p $OUT
+
+LOG="${OUT}/hisat2_log.txt"
+echo "Starting job on $(hostname)" > $LOG
+echo "HISAT2 alignment" >> $LOG
+echo -e "\tMode: $MODE" >> $LOG
+echo -e "\tSample: $SRR" >> $LOG
+echo "Date: $(date)" >> $LOG
+
+# /usr/bin/time para medir el tiempo y uso de recursos
+if [ "$MODE" = "SE" ]; then
+	INPUT="-U ${DATA}/${SRR}_1.trimmed.fastq.gz"
+else
+	INPUT="-1 ${DATA}/${SRR}_1.trimmed.fastq.gz -2 ${DATA}/${SRR}_2.trimmed.fastq.gz"
+fi
+
+/usr/bin/time -v hisat2 \
+	-x $INDEX \
+	$INPUT \
+	-p 8 \
+	-S ${OUT}/${SRR}.sam \
+	--summary-file ${OUT}/${SRR}_summary.txt \
+	2>> ${OUT}/${SRR}_time.log
+```
+
+Y corremos ambos alineamientos para todos los *SRR*s, tanto en modo *single-end* como *paired-end*:
+
+> Cada alineamiento se lanza como un *job* independiente
+
+```{sh Alineamientos}
+#| eval: false
+#| echo: true
+#| message: true
+
+#!/bin/bash
+
+DATA="./data/trimmed"
+
+for file in ${DATA}/SRR*_1.trimmed.fastq.gz; do
+	srr=$(basename "$file" _1.trimmed.fastq.gz)
+
+	echo "Submitting $srr"
+
+	# STAR
+	qsub ./src/star_align.sh $srr # SE
+	qsub ./src/star_align.sh -p $srr # PE
+
+	# HISAT2
+	qsub ./src/hisat2_align.sh $srr # SE
+	qsub ./src/hisat2_align.sh -p $srr #PE
+
+done
+```
+
+`HISAT2` genera archvos `SAM`, que son mucho más pesados que los `BAM`. Los convertimos...
+
+```{sh SAM a BAM}
+#| eval: false
+#| echo: true
+#| message: true
+
+DATA="./results/aligned"
+SE="${DATA}/hisat2_SE"
+PE="${DATA}/hisat2_PE"
+
+for DIR in "$SE" "$PE"; do
+
+	LOG="${DIR}/sam_to_bam_log.txt"
+	echo "Starting SAM to BAM conversion on $(hostname)" > $LOG
+	echo "Processing directory: $DIR" >> $LOG
+
+	for file in "$DIR"/*.sam; do
+		base=${file%.sam}
+
+		samtools sort -@ 8 -o ${base}.bam "$file"
+		samtools index ${base}.bam
+
+		if samtools quickcheck ${base}.bam; then
+			rm "$file"
+			echo "Successfully converted ${base}.sam \
+			to ${base}.bam and removed the SAM file" >> $LOG
+		else
+			echo "Error converting ${base}.sam \
+			to BAM. SAM file retained for debugging." >> $LOG
+		fi
+	done
+done
+```
+
+Comprobamos que los archivos `BAM` se han generado correctamente:
+
+```{sh Conversión a BAMs}
+#| eval: false
+#| echo: true
+
+cat results/aligned/hisat2_*/sam_to_bam_log.txt
+```
+
+```
+Starting SAM to BAM conversion on chaac.lcg.unam.mx
+Successfully converted \
+./results/aligned/hisat2_PE/*.sam to \
+./results/aligned/hisat2_PE/*.bam and removed the SAM file
+Starting SAM to BAM conversion on chaac.lcg.unam.mx
+Successfully converted \
+./results/aligned/hisat2_SE/*.sam to \
+./results/aligned/hisat2_SE/*.bam and removed the SAM file
+```
+
+
+```{sh BAMs generados}
+#| eval: false
+#| echo: true
+
+echo "HISAT2:"
+ls -lh results/aligned/hisat2_*/*bam* | head
+echo -e "\nSTAR:"
+ls -lh results/aligned/star_*/*bam | head
+```
+
+```
+HISAT2:
+Permissions Size User   Date Modified Name
+.rw-r--r--@  171 majiso  6 Apr 19:09  results/aligned/hisat2_PE/sam_to_bam_log.txt
+.rw-r--r--@  171 majiso  6 Apr 19:09  results/aligned/hisat2_SE/sam_to_bam_log.txt
+.rw-r--r--@ 1.6G majiso  3 Apr 02:39  results/aligned/hisat2_PE/SRR9126677.bam
+.rw-r--r--@ 702M majiso  3 Apr 02:39  results/aligned/hisat2_SE/SRR9126677.bam
+.rw-r--r--@ 3.5M majiso  3 Apr 02:39  results/aligned/hisat2_PE/SRR9126677.bam.bai
+.rw-r--r--@ 3.6M majiso  3 Apr 02:39  results/aligned/hisat2_SE/SRR9126677.bam.bai
+.rw-r--r--@ 1.7G majiso  3 Apr 02:40  results/aligned/hisat2_PE/SRR9126772.bam
+.rw-r--r--@ 730M majiso  3 Apr 02:40  results/aligned/hisat2_SE/SRR9126772.bam
+.rw-r--r--@ 3.3M majiso  3 Apr 02:40  results/aligned/hisat2_PE/SRR9126772.bam.bai
+
+STAR:
+Permissions Size User   Date Modified Name
+.rw-r--r--@ 1.8G majiso  7 Apr 00:10  \
+results/aligned/star_PE/SRR9126677_Aligned.sortedByCoord.out.bam
+.rw-r--r--@ 755M majiso  7 Apr 00:07  \
+results/aligned/star_SE/SRR9126677_Aligned.sortedByCoord.out.bam
+.rw-r--r--@ 1.8G majiso  7 Apr 00:10  \
+results/aligned/star_PE/SRR9126772_Aligned.sortedByCoord.out.bam
+.rw-r--r--@ 779M majiso  7 Apr 00:06  \
+results/aligned/star_SE/SRR9126772_Aligned.sortedByCoord.out.bam
+.rw-r--r--@ 1.6G majiso  7 Apr 00:09  \
+results/aligned/star_PE/SRR9127017_Aligned.sortedByCoord.out.bam
+.rw-r--r--@ 697M majiso  7 Apr 00:06  \
+results/aligned/star_SE/SRR9127017_Aligned.sortedByCoord.out.bam
+.rw-r--r--@ 2.2G majiso  7 Apr 00:13  \
+results/aligned/star_PE/SRR9127099_Aligned.sortedByCoord.out.bam
+.rw-r--r--@ 1.0G majiso  7 Apr 00:07  \
+results/aligned/star_SE/SRR9127099_Aligned.sortedByCoord.out.bam
+.rw-r--r--@ 1.2G majiso  7 Apr 00:08  \
+results/aligned/star_PE/SRR9127297_Aligned.sortedByCoord.out.bam
+```
+
+# Comparación de alineadores
+
+Los alineadores se compararon en términos de:
+
+- Tiempo de ejecución
+
+- Uso de memoria
+
+- Uso de CPU
+
+- Estadísticas de alineamiento
+
+	- Lecturas alineadas
+
+	- Lecturas correctamente emparejadas (en el caso de *paired-end*)
+
+## Recursos utilizados
+
+Los tiempos de ejecución y uso de recursos quedaron registrados en los archivos `*_time.log` generados en cada alineamiento.
+
+```{sh Logs de recursos}
+#| eval: true
+#| echo: true
+#| message: true
+
+hisat="./results/aligned/hisat2*/*time.log"
+star="./results/aligned/star*/*time.log"
+
+ls $hisat | head -3 && ls $hisat | tail -3
+ls $star | head -3 && ls $star | tail -3
+```
+
+Estos archivos cuentan con la siguiente estructura:
+
+> La elección del archivo a mostrar es arbitraria y funge como ejemplo
+
+```{sh Ejemplo de recursos utilizados}
+#| eval: false
+#| echo: true
+
+cat ./results/aligned/star_PE/SRR9127017_time.log
+```
+
+```
+Command being timed: \
+"STAR --genomeDir \
+/export/space3/users/silvanac/transcriptomica_2026/indexes/mm39.gencode.M36.star \
+--readFilesIn ./data/trimmed/SRR9127017_1.trimmed.fastq.gz \
+./data/trimmed/SRR9127017_2.trimmed.fastq.gz --readFilesCommand zcat \
+--runThreadN 8 --outFileNamePrefix ./results/aligned/star_PE/SRR9127017_ \
+--outSAMtype BAM SortedByCoordinate"
+User time (seconds): 3548.43
+System time (seconds): 150.62
+Percent of CPU this job got: 672%
+Elapsed (wall clock) time (h:mm:ss or m:ss): 9:10.25
+Average shared text size (kbytes): 0
+Average unshared data size (kbytes): 0
+Average stack size (kbytes): 0
+Average total size (kbytes): 0
+Maximum resident set size (kbytes): 27635076
+Average resident set size (kbytes): 0
+Major (requiring I/O) page faults: 1
+Minor (reclaiming a frame) page faults: 66845590
+Voluntary context switches: 135475
+Involuntary context switches: 561617
+Swaps: 0
+File system inputs: 60480
+File system outputs: 29003968
+Socket messages sent: 0
+Socket messages received: 0
+Signals delivered: 0
+Page size (bytes): 4096
+Exit status: 0
+```
+
+## Estadística de alineamientos
+
+A pesar de que `hisat2` genera los `*_summary.txt` gracias al parámetro `--summary-file` y `STAR` tiene métricas en su *log*, las estadísticas de los alineamientos fueron calculadas con `samtools flagstat` para los archivos `BAM` generados por ambos alineadores, de forma que ambos alineadores mantengan el mismo formato y presenten información, como la proporción de lecturas alineadas entre los modos *single-end* y *paired-end*, de forma comparable entre sí.
+
+```{sh Flagstat por BAM}
+#| eval: false
+#| echo: true
+#| message: true
+
+for bam in ./results/aligned/*/*.bam; do
+	out="${bam%.bam}_flagstat.txt"
+	samtools flagstat "$bam" > "$out"
+done
+```
+
+El formato arrojado por `samtools flagstat` es el siguiente:
+
+> La elección del archivo a mostrar es arbitraria y funge como ejemplo
+
+```{sh Estadísticas de alineamiento}
+#| eval: true
+#| echo: true
+#| message: true
+
+cat results/aligned/hisat2_SE/SRR9127099_flagstat.txt
+```
+
+## DataFrame de resultados
+
+Las métricas de recursos y estadísticas de alineamiento se parsearon en `Python` a un `DataFrame` de `Pandas` para facilitar su visualización y comparación.
+
+> Extracción de métricas con RegEx
+> `search()` y no `match()` para recuperar todas las apariciones
+
+```{python Extracción de tiempos}
+#| eval: true
+#| echo: true
+#| message: true
+
+# Función para hallar porcentajes en una línea en formato flagstat
+def extract_percentage(line):
+	match = re.search(r"\(([\d\.]+)%", line)
+	return float(match.group(1)) if match else None
+
+# Lista de dicts para almacenar la información
+records = []
+
+for file in glob.glob("./results/aligned/*/*time.log"):
+
+	# Log de tiempo y recursos correspondiente
+	with open(file) as f:
+		text = f.read()
+
+	# Minutos, segundos y decimales si hay
+	time_match = re.search(r"Elapsed.*: (\d+):(\d+\.?\d*)", text)
+	# CPU usado
+	cpu_match = re.search(r"Percent of CPU.*: (\d+)", text)
+	# Memoria máxima en Kb
+	mem_match = re.search(r"Maximum resident set size.*: (\d+)", text)
+
+	# Tiempo en segundos
+	time_sec = None
+	if time_match:
+		# group(n) recupera lo capturado en el n-ésimo '()'
+		minutes = int(time_match.group(1))
+		seconds = float(time_match.group(2))
+		time_sec = minutes*60 + seconds # Para poder plotear facilmente
+
+	cpu = int(cpu_match.group(1)) if cpu_match else None
+	mem_gb = int(mem_match.group(1)) / (1024**2) if mem_match else None
+
+	# Metadatos a partir del path
+	folder = (path_parts := file.split("/"))[-2] # star o hisat2 + SE o PE
+	tool, mode = folder.split("_")
+	sample = os.path.basename(file).split("_")[0] # <SRR>.log --> <SRR>
+
+# Path al flagstat correspondiente
+	base = file.replace("_time.log", "")
+
+	flagstat_path = base + "_flagstat.txt" #####
+
+	if tool.upper() == "STAR":
+		flagstat_path = base + "_Aligned.sortedByCoord.out_flagstat.txt"
+
+	# Información del alineamiento
+	total = primary_mapped = primary_mapped_pct = properly_paired = None
+
+	if os.path.exists(flagstat_path):
+		with open(flagstat_path) as f:
+			for line in f:
+				if "in total" in line:
+					total = int(line.split()[0])
+
+				elif "primary mapped (" in line:
+					primary_mapped = int(line.split()[0])
+					primary_mapped_pct = extract_percentage(line)
+
+				elif "properly paired" in line:
+					properly_paired = extract_percentage(line)
+
+	# Dict con la información del alineamiento
+	records.append({
+		# Muestra
+		"Sample": sample,
+		"Tool": tool.upper(),
+		"Mode": mode,
+		# Recursos
+		"Time (s)": time_sec,
+		"Memory (GB)": mem_gb,
+		"CPU (%)": cpu,
+		# Estadísticas de alineamiento
+		"Total reads": total,
+		"Primary mapped reads": primary_mapped,
+		"Primary mapped (%)": primary_mapped_pct,
+		"Properly paired (%)": properly_paired
+	})
+
+df = pd.DataFrame(records)
+```
+
+El `DataFrame` resultante tiene la siguiente estructura:
+
+```{python Validación de DataFrame}
+#| eval: true
+#| echo: true
+#| message: true
+
+print(df.head())
+```
+
+## Plots
+
+```{python Visualización de tiempos}
+#| eval: true
+#| echo: false
+
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+sns.set_theme(style="darkgrid")
+
+def plot_boxplot(df=df, x="Tool", y="Primary mapped (%)", hue="Mode", palette="colorblind", title=""):
+	plt.figure()
+	ax = sns.boxplot(data=df, x=x, y=y, hue=hue, palette=palette)
+
+	# Stripplot encima
+	sns.stripplot(
+		data=df, x=x, y=y, hue=hue,
+		dodge=True, alpha=0.6, size=4,
+		ax=ax
+	)
+
+	# Evitar leyenda duplicada
+	handles, labels = ax.get_legend_handles_labels()
+	n = len(labels)//2
+	ax.legend(handles[:n], labels[:n], title=hue)
+
+	plt.title(title)
+
+	plt.tight_layout()
+	plt.show()
+
+# Recursos
+plot_boxplot(y="Time (s)", title="Execution time")
+plot_boxplot(y="Memory (GB)", title="Memory usage")
+plot_boxplot(y="CPU (%)", title="CPU usage")
+
+plt.figure()
+sns.scatterplot(data=df, y="Memory (GB)", x="Time (s)", hue="Tool", style="Mode", palette="colorblind", s=100)
+plt.title("Time VS memory")
+plt.tight_layout()
+plt.show()
+
+# Estadísticas de alineamiento
+plot_boxplot(y="Primary mapped (%)", title="Mapped reads")
+plot_boxplot(y="Properly paired (%)", title="Properly paired reads (PE)")
+```
+
+## Análisis
+
+`STAR` mostró un mejor desempeño en tiempo de ejecución, particularmente en modo *paired-end*, aunque a costa de un alto consumo de memoria (~26–28 GB), lo que puede ser una limitante en entornos locales o servidores con recursos limitados. En contraste, `HISAT2` tuvo un uso de memoria notoriamente menor (~4–5 GB) pero con tiempos de ejecución mayores en ambos modos. Cabe destacar que la memoria usada no parece estar correlacionada con el tiempo de ejecución, sino con el alineador *per se*.
+
+En cuanto a la calidad del alineamiento, `HISAT2` arrojó resultados más consistentes entre muestras, especialmente en `paired-end`, modo en el que `STAR` mostró una mayor variabilidad.
+
+En conjunto, `STAR` es un buen alineador si se prioriza velocidad y se dispone de suficiente memoria, mientras que `HISAT2` representa una alternativa más eficiente en términos de recursos y con resultados de alineamiento más estables e igualmente buenos.
+
+# Referencias

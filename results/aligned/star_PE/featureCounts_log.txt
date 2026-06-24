@@ -1,0 +1,144 @@
+Starting job on chaac.lcg.unam.mx
+FeatureCounts
+	Mode: PE
+	Path: ./results/aligned/star_PE
+Date: Wed Apr 15 08:32:38 PM CST 2026
+
+        ==========     _____ _    _ ____  _____  ______          _____  
+        =====         / ____| |  | |  _ \|  __ \|  ____|   /\   |  __ \ 
+          =====      | (___ | |  | | |_) | |__) | |__     /  \  | |  | |
+            ====      \___ \| |  | |  _ <|  _  /|  __|   / /\ \ | |  | |
+              ====    ____) | |__| | |_) | | \ \| |____ / ____ \| |__| |
+        ==========   |_____/ \____/|____/|_|  \_\______/_/    \_\_____/
+	  v2.0.8
+
+//========================== featureCounts setting ===========================\\
+||                                                                            ||
+||             Input files : 8 BAM files                                      ||
+||                                                                            ||
+||                           SRR9126677_Aligned.sortedByCoord.out.fs.bam      ||
+||                           SRR9126772_Aligned.sortedByCoord.out.fs.bam      ||
+||                           SRR9127017_Aligned.sortedByCoord.out.fs.bam      ||
+||                           SRR9127099_Aligned.sortedByCoord.out.fs.bam      ||
+||                           SRR9127297_Aligned.sortedByCoord.out.fs.bam      ||
+||                           SRR9127313_Aligned.sortedByCoord.out.fs.bam      ||
+||                           SRR9127346_Aligned.sortedByCoord.out.fs.bam      ||
+||                           SRR9127505_Aligned.sortedByCoord.out.fs.bam      ||
+||                                                                            ||
+||             Output file : counts_per_gene.txt                              ||
+||                 Summary : counts_per_gene.txt.summary                      ||
+||              Paired-end : yes                                              ||
+||        Count read pairs : no                                               ||
+||              Annotation : mm39.gencode.M36.PRI.gtf.gz (GTF)                ||
+||      Dir for temp files : ./results/aligned/star_PE                        ||
+||                                                                            ||
+||                 Threads : 8                                                ||
+||                   Level : meta-feature level                               ||
+||      Multimapping reads : not counted                                      ||
+|| Multi-overlapping reads : not counted                                      ||
+||   Min overlapping bases : 1                                                ||
+||                                                                            ||
+\\============================================================================//
+
+//================================= Running ==================================\\
+||                                                                            ||
+|| Load annotation file mm39.gencode.M36.PRI.gtf.gz ...                       ||
+||    Features : 1298756                                                      ||
+||    Meta-features : 78298                                                   ||
+||    Chromosomes/contigs : 38                                                ||
+||                                                                            ||
+|| Process BAM file SRR9126677_Aligned.sortedByCoord.out.fs.bam...            ||
+||    Strand specific : reversely stranded                                    ||
+||    Paired-end reads are included.                                          ||
+||    The reads are assigned on the single-end mode.                          ||
+||    Total alignments : 35096362                                             ||
+||    Successfully assigned alignments : 14287521 (40.7%)                     ||
+||    Running time : 0.14 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRR9126772_Aligned.sortedByCoord.out.fs.bam...            ||
+||    Strand specific : reversely stranded                                    ||
+||    Paired-end reads are included.                                          ||
+||    The reads are assigned on the single-end mode.                          ||
+||    Total alignments : 39394343                                             ||
+||    Successfully assigned alignments : 16268023 (41.3%)                     ||
+||    Running time : 0.16 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRR9127017_Aligned.sortedByCoord.out.fs.bam...            ||
+||    Strand specific : reversely stranded                                    ||
+||    Paired-end reads are included.                                          ||
+||    The reads are assigned on the single-end mode.                          ||
+||    Total alignments : 31300030                                             ||
+||    Successfully assigned alignments : 12541136 (40.1%)                     ||
+||    Running time : 0.12 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRR9127099_Aligned.sortedByCoord.out.fs.bam...            ||
+||    Strand specific : reversely stranded                                    ||
+||    Paired-end reads are included.                                          ||
+||    The reads are assigned on the single-end mode.                          ||
+||    Total alignments : 47395370                                             ||
+||    Successfully assigned alignments : 17444686 (36.8%)                     ||
+||    Running time : 0.18 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRR9127297_Aligned.sortedByCoord.out.fs.bam...            ||
+||    Strand specific : reversely stranded                                    ||
+||    Paired-end reads are included.                                          ||
+||    The reads are assigned on the single-end mode.                          ||
+||    Total alignments : 22040039                                             ||
+||    Successfully assigned alignments : 8505684 (38.6%)                      ||
+||    Running time : 0.09 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRR9127313_Aligned.sortedByCoord.out.fs.bam...            ||
+||    Strand specific : reversely stranded                                    ||
+||    Paired-end reads are included.                                          ||
+||    The reads are assigned on the single-end mode.                          ||
+||    Total alignments : 47009213                                             ||
+||    Successfully assigned alignments : 19723054 (42.0%)                     ||
+||    Running time : 0.17 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRR9127346_Aligned.sortedByCoord.out.fs.bam...            ||
+||    Strand specific : reversely stranded                                    ||
+||    Paired-end reads are included.                                          ||
+||    The reads are assigned on the single-end mode.                          ||
+||    Total alignments : 31758129                                             ||
+||    Successfully assigned alignments : 12133735 (38.2%)                     ||
+||    Running time : 0.12 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRR9127505_Aligned.sortedByCoord.out.fs.bam...            ||
+||    Strand specific : reversely stranded                                    ||
+||    Paired-end reads are included.                                          ||
+||    The reads are assigned on the single-end mode.                          ||
+||    Total alignments : 29425176                                             ||
+||    Successfully assigned alignments : 11048429 (37.5%)                     ||
+||    Running time : 0.11 minutes                                             ||
+||                                                                            ||
+|| Write the final count table.                                               ||
+|| Write the read assignment summary.                                         ||
+||                                                                            ||
+|| Summary of counting results can be found in file "./results/aligned/star_  ||
+|| PE/counts_per_gene.txt.summary"                                            ||
+||                                                                            ||
+\\============================================================================//
+
+	Command being timed: "featureCounts -o ./results/aligned/star_PE/counts_per_gene.txt -T 8 -a ./data/gtf/mm39.gencode.M36.PRI.gtf.gz --largestOverlap -p -B -s 2 ./results/aligned/star_PE/SRR9126677_Aligned.sortedByCoord.out.fs.bam ./results/aligned/star_PE/SRR9126772_Aligned.sortedByCoord.out.fs.bam ./results/aligned/star_PE/SRR9127017_Aligned.sortedByCoord.out.fs.bam ./results/aligned/star_PE/SRR9127099_Aligned.sortedByCoord.out.fs.bam ./results/aligned/star_PE/SRR9127297_Aligned.sortedByCoord.out.fs.bam ./results/aligned/star_PE/SRR9127313_Aligned.sortedByCoord.out.fs.bam ./results/aligned/star_PE/SRR9127346_Aligned.sortedByCoord.out.fs.bam ./results/aligned/star_PE/SRR9127505_Aligned.sortedByCoord.out.fs.bam"
+	User time (seconds): 455.63
+	System time (seconds): 4.08
+	Percent of CPU this job got: 609%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:15.38
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 428220
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 188681
+	Voluntary context switches: 227
+	Involuntary context switches: 21177
+	Swaps: 0
+	File system inputs: 11032
+	File system outputs: 72640
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

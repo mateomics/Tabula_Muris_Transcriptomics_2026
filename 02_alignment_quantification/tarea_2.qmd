@@ -1,0 +1,940 @@
+---
+title: "Tarea 2 Transcriptómica"
+subtitle: "Tabula Muris Senis: RNA-seq bulk"
+author: "Mateo Jiménez-Sotelo - LCG22"
+date: "10-04-2026"
+format:
+  pdf:
+    keep-tex: true
+    pdf-engine: xelatex
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    code-overflow: wrap
+    include-in-header:
+      text: |
+        \usepackage{fvextra}
+        \DefineVerbatimEnvironment{Highlighting}{Verbatim}{
+          breaklines=true,
+          breakanywhere=true,
+          commandchars=\\\{\}
+        }
+
+
+bibliography: ./docs/referencias.bib
+csl: ./docs/apa.csl
+---
+
+```{python Librerías}
+#| echo: false
+#| eval: true
+
+import os
+import subprocess as sp
+import pandas as pd
+import glob
+import re
+import seaborn as sns
+import matplotlib.pyplot as plt
+import numpy as np
+```
+
+```{python Path de la tarea}
+#| echo: false
+#| eval: true
+
+print(f"Tarea en el path:\n{(project_path := os.getcwd())[:38]}\\ \n{project_path[38:]}")
+```
+
+> Servidor: `Chaac`
+
+# Introducción
+
+## Planteamiento
+
+El análisis de datos de *RNA-seq bulk* permite cuantificar la expresión génica a partir de lecturas de secuenciación, constituyendo una herramienta fundamental para estudiar cambios transcriptómicos entre distintas condiciones biológicas. Existen dos métodos para realizar esta cuantificación, distintos en complejidad computacional, supuestos estadísticos y resolución a nivel de transcritos:
+
+- Alineamiento al genoma de referencia
+  - Utiliza coordenadas genómicas para asignar lecturas a genes
+
+- Pseudoalineamiento a transcriptomas
+  - Sin alineamientos completos, sino mapeando lecturas a transcritos con un enfoque estadístico
+
+Así, en esta tarea se continúa con el análisis de las muestras del proyecto *Tabula Muris Senis* [@schaum-2020] y se comparan distintas estrategias de cuantificación de *expresión génica*.
+
+## Objetivos
+
+**Objetivo general**
+
+- Comparar distintas estrategias de cuantificación de *expresión génica* en datos de *RNA-seq bulk*.
+
+**Objetivos específicos**
+
+- Analizar las 8 muestras correspondientes a **sexo masculino**, tejido de **hígado** y edades de **1** y **15 años** del proyecto *Tabula Muris Senis* [@schaum-2020].
+
+- Realizar *pseudoalineamientos* mediante `Salmon` [@patro-2017] y obtener conteos por gen con `tximport` [@ctb-2017].
+
+- Cuantificar la expresión génica a partir de los alineamientos previamente generados con `STAR` [@dobin-2012] y `HISAT2` [@kim-2019], utilizando `featureCounts` [@liao-2013].
+
+- Generar perfiles de cobertura (*pileups*) a partir de los alineamientos *PE* para evaluar la distribución de lecturas a lo largo del genoma.
+
+- Comparar los resultados obtenidos entre los distintos métodos de cuantificación
+
+# Metodología y justificación
+
+## Pseudoalineamientos
+
+Los *pseudoalineamientos* permiten mapear lecturas de secuenciación a un conjunto de transcritos sin necesidad de realizar un alineamiento completo, lo que hace que el proceso sea mucho más rápido y eficiente en cuanto a recursos computacionales.
+
+> Dado que, de acuerdo al *Dr Valle*, los programas `Salmon` y `Kallisto` arrojan resultados coincidentes en gran proporción, solo se usará `Salmon` para el análisis de los datos de RNA-seq bulk del proyecto *Tabula Muris Senis*.
+
+### Índice
+
+`Salmon` (@patro-2017) necesita un índice de transcritos para poder realizar el pseudoalineamiento. Este, al igual que los de los alineadores `STAR` y `HISAT2`, se encuentra en `./data/indexes`:
+
+```{bash Índice de Salmon}
+#| echo: true
+#| eval: true
+#| message: true
+
+ls ./data/indexes/mm39.gencode.M36.salmon
+
+JSON="./data/indexes/mm39.gencode.M36.salmon/info.json"
+head -12 $JSON && tail -4 $JSON
+```
+
+Observamos las siguientes características del índice:
+
+- Versión 4
+
+- ***k-mer*** de longitud **25**
+
+- **149450253 *k-mers*** únicos
+
+- **1669315** contigs (**transcritos**)
+
+- **Longitud** total de secuencias de **189513813** *bp*
+
+### Salmon
+
+Hacemos el *script* `./src/salmon_quant_reads.sh`:
+
+```{sh Salmon}
+#| eval: false
+#| echo: true
+#| message: true
+
+#!/bin/bash
+#$ -cwd
+#$ -o results/aligned/salmon_$JOB_ID.out
+#$ -e results/aligned/salmon_$JOB_ID.err
+
+set -euo pipefail
+
+# Default single-end
+MODE="SE"
+
+# Flag para paired-end
+while getopts "p" opt; do # Manejo de flags
+  case $opt in
+    p)
+      MODE="PE"
+      ;;
+  esac
+done
+
+# Elimina argumentos ya procesados por getopts
+shift $((OPTIND -1))
+
+SRR=$1
+
+DATA="./data/trimmed"
+OUT="./results/aligned/salmon_${MODE}"
+INDEX="./data/indexes/mm39.gencode.M36.salmon"
+
+mkdir -p $OUT
+
+LOG="${OUT}/salmon_log.txt"
+echo "Starting job on $(hostname)" >> $LOG
+echo "Salmon pseudoalignment" >> $LOG
+echo -e "\tMode: $MODE" >> $LOG
+echo -e "\tSample: $SRR" >> $LOG
+echo "Date: $(date)" >> $LOG
+
+conda activate salmon
+
+READ1="${DATA}/${SRR}_1.trimmed.fastq.gz"
+
+INPUT="-r ${READ1}"
+if [ "$MODE" = "PE" ]; then
+  # Ambos argumentos en la misma variable y output "paired"
+  READ2="${DATA}/${SRR}_2.trimmed.fastq.gz"
+  INPUT="-1 ${READ1} -2 ${READ2}"
+fi
+
+# Comando con medición de tiempo y recursos
+/usr/bin/time -v salmon quant \
+  -i $INDEX \
+  -l A \
+  ${INPUT} -o \
+  ${OUT}/${SRR}_quant \
+  2>> ${OUT}/${SRR}_time.log
+
+conda deactivate
+```
+
+Y ahora lo ejecutamos para cada una de las muestras con `./src/run_salmon.sh`:
+
+```{bash Ejecución de Salmon}
+#| eval: false
+#| echo: true
+#| message: true
+
+#!/bin/bash
+
+DATA="./data/trimmed"
+
+for file in ${DATA}/SRR*_1.trimmed.fastq.gz; do
+  srr=$(basename "$file" _1.trimmed.fastq.gz)
+
+  echo "Submitting $srr"
+
+  # Salmon
+  qsub ./src/salmon_quant_reads.sh $srr # SE
+  qsub ./src/salmon_quant_reads.sh -p $srr # PE
+
+done
+```
+
+Una vez que los trabajos han terminado, podemos revisar los resultados:
+
+```{bash Resultados de Salmon}
+#| eval: true
+#| echo: true
+#| message: true
+
+ls -lh ./results/aligned/salmon_*/*_quant | head && \
+ls -lh ./results/aligned/salmon_*/*_quant | tail
+```
+
+### Estadísticas
+
+En los `<SRR>_time.log` quedan registrados las tasas de *mapping* y los tiempos de ejecución, por lo que es posible ver estadísticas básicas por modo de ejecución:
+
+```{python Extracción de tiempos}
+#| eval: true
+#| echo: true
+#| message: true
+
+# Porcentaje de mapeo en la línea del log
+def extract_percentage(line):
+  match = re.search(r"(\d+(\.\d+)?(e[-+]?\d+)?)%", line)
+  return float(match.group(1)) if match else None
+
+# Lista de dicts para almacenar la información
+records = []
+
+for file in glob.glob("./results/aligned/salmon_*/*time.log"):
+
+  # Log de tiempo y recursos correspondiente
+  with open(file) as f:
+    text = f.read()
+
+  # Minutos, segundos y decimales si hay
+  time_match = re.search(r"Elapsed.*: (\d+):(\d+\.?\d*)", text)
+
+  # Tiempo en segundos
+  time_sec = None
+  if time_match:
+    # group(n) recupera lo capturado en el n-ésimo '()'
+    minutes = int(time_match.group(1))
+    seconds = float(time_match.group(2))
+    time_sec = minutes*60 + seconds # Para poder plotear facilmente
+
+  # Metadatos a partir del path
+  folder = (path_parts := file.split("/"))[-2] # SE o PE
+  _, mode = folder.split("_")
+  sample = os.path.basename(file).split("_")[0] # <SRR>.log --> <SRR>
+
+  # Información del alineamiento
+  mapping_rate = shorter_than_k = None
+
+  for line in text.splitlines():
+    if "Mapping rate" in line:
+      mapping_rate = extract_percentage(line)
+    elif "shorter than the k" in line:
+      shorter_than_k = extract_percentage(line)
+    if mapping_rate and shorter_than_k:
+      break
+
+  # Dict con la información del alineamiento
+  records.append({
+    # Muestra
+    "Sample": sample,
+    "Tool": "Salmon",
+    "Mode": mode,
+    # Recursos
+    "Time (s)": time_sec,
+    # Estadísticas de alineamiento
+    "Mapping rate (%)": mapping_rate,
+    "Fragments shorter than k=25 (%)": shorter_than_k
+  })
+
+df = pd.DataFrame(records)
+```
+
+El dataset tiene la siguiente estructura:
+
+```{python Validación de DataFrame}
+#| eval: true
+#| echo: true
+#| message: false
+#| warning: false
+
+print(df.head())
+```
+
+```{python Función para ploteo de tiempos}
+#| eval: true
+#| echo: false
+
+sns.set_theme(style="darkgrid")
+
+def plot_boxplot(df=df, x="Mode", y="Mapping rate (%)", palette="colorblind", title=""):
+  plt.figure()
+  ax = sns.boxplot(data=df, x=x, y=y, hue=x, palette=palette, legend=False)
+
+  # Stripplot encima
+  sns.stripplot(
+    data=df, x=x, y=y,
+    hue=x, palette=palette, legend=False,
+    dodge=True, alpha=0.6, size=4,
+    ax=ax
+  )
+
+  # Evitar leyenda duplicada
+  handles, labels = ax.get_legend_handles_labels()
+  n = len(labels)//2
+  ax.legend(handles[:n], labels[:n])
+
+  plt.title(title)
+
+  plt.tight_layout()
+  plt.show()
+```
+
+```{python Plots de tiempos y estadísticas}
+#| eval: true
+#| echo: false
+#| fig-cap: "Boxplot de tiempos de ejecución por modo de ejecución (SE vs PE) para los resultados de Salmon"
+
+plot_boxplot(y="Time (s)", title="Execution time")
+```
+
+```{python Plots de mapeo a transcritos}
+#| eval: true
+#| echo: false
+#| fig-cap: "Boxplot de tasas de mapeo a transcritos por modo de ejecución (SE vs PE) para los resultados de Salmon"
+
+plot_boxplot(y="Mapping rate (%)", title="Mapping rate")
+```
+
+```{python Plots de fragmentos cortos}
+#| eval: true
+#| echo: false
+#| fig-cap: "Boxplot de fragmentos más cortos que la longitud del k-mer (k=25) por modo de ejecución (SE vs PE) para los resultados de Salmon"
+
+plot_boxplot(y="Fragments shorter than k=25 (%)", title="Fragments shorter than k")
+```
+
+### Tximport
+
+Hasta este punto se obtuvieron los ***reads* por transcrito** pero el análisis de **expresión diferencial** demanda ***reads* por gen**. Para obtener esta información es necesario conseguir el archivo *GTF* (Gene Transfer Format), una versión extendida del *GFF*. con información de **qué gen corresponde a cada transcrito** en su **novena columna** (@cozzuto-2021).
+
+Dado que nuestro índice es `mm39.gencode.M36.salmon`, buscamos en la página de [*releases* de *Gencode*](https://www.gencodegenes.org/mouse/releases.html) el [*GTF* del genoma de ratón **mm39** con anotación **M36**](https://www.gencodegenes.org/mouse/release_M36.html) (@gencode2012). Observamos las siguientes opciones de archivos:
+
+![Opciones de archivos GTF en Gencode para la anotación M36 (GRCm39)](./data/images/GTF_files.mm39.gencode.M36.png)
+
+Se optó por descargar el archivo de **regiones primarias** y *comprehensive gene annotation* para conseguir todos los transcritos y con el fin de considerar *scaffolds* sin llegar a meter ruido con haplotipos o secuencias alternativas:
+
+```{bash Descarga del GTF}
+#| eval: false
+#| echo: true
+
+mkdir -p ./data/gtf
+
+wget -O ./data/gtf/mm39.gencode.M36.PRI.gtf.gz \
+  https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_mouse/release_M36/\
+  gencode.vM36.primary_assembly.annotation.gtf.gz
+```
+
+```{bash GTF descargado}
+#| eval: true
+#| echo: true
+#| message: true
+
+ls -lh ./data/gtf/mm39.gencode.M36.PRI.gtf.gz
+```
+
+Ya con el *GTF*, se usa la función `tximport` del paquete homónimo de `R` (@ctb-2017) para sumar los ***reads* por transcrito a nivel de gen** mediante el *script* `./src/salmon_tximport.R`:
+
+```{r librerías}
+#| eval: false
+#| echo: false
+#| message: false
+
+BiocManager::install(c("tximport", "rtracklayer"))
+
+library(tximport)
+library(rtracklayer)
+```
+
+```{r Tximport}
+#| eval: false
+#| echo: true
+#| message: true
+
+gtf <- import("./data/gtf/mm39.gencode.M36.PRI.gtf.gz")
+tx2gene <- as.data.frame(gtf)
+
+# Solo el mapeo transcrit-gen de los transcritos
+tx2gene <- tx2gene[tx2gene$type == "transcript", c("transcript_id", "gene_id")]
+tx2gene <- unique(tx2gene)
+
+# Sin sufijo de versión para homogenizar con Salmon
+tx2gene$transcript_id <- sub("\\..*", "", tx2gene$transcript_id)
+
+# Función en R
+run_tximport <- function(base_dir) {
+
+  # Archivos quant.sf recursivamente
+  files <- list.files(
+    base_dir,
+    pattern = "quant.sf",
+    full.names = TRUE,
+    recursive = TRUE
+  )
+
+  # SRR como nombres
+  names(files) <- gsub("_quant", "", basename(dirname(files)))
+
+  #Cuantificación de Salmon
+  txi <- tximport(
+    files,
+    type = "salmon",
+    tx2gene = tx2gene,
+    countsFromAbundance = "lengthScaledTPM",
+    ignoreTxVersion = TRUE
+  )
+
+  return(txi)
+}
+
+# Para SE y PE
+txi_pe <- run_tximport("./results/aligned/salmon_PE")
+txi_se <- run_tximport("./results/aligned/salmon_SE")
+
+# Guardado
+save_tsv <- function(txi, name) {
+  write.table(
+    txi$counts,
+    name,
+    sep = "\t",
+    quote = FALSE,
+    col.names = NA
+  )
+}
+
+save_tsv(txi_se, "./results/aligned/salmon_SE/counts_per_gene.txt")
+save_tsv(txi_pe, "./results/aligned/salmon_PE/counts_per_gene.txt")
+```
+
+```{python DF de counts de tximport}
+#| eval: true
+#| echo: true
+#| message: true
+
+txi_spe_df = (
+  pd.read_csv("./results/aligned/salmon_PE/counts_per_gene.txt",
+  sep="\t",
+  index_col=0)
+)
+```
+
+```{python Validación de conteo por gen}
+#| eval: true
+#| echo: false
+
+print(f"Dimensiones del conteo por gen:\n{txi_spe_df.shape}\n")
+print(f"Primeras filas del conteo por gen:\n{txi_spe_df.head()}")
+```
+
+## Alineamientos
+
+Los alineamientos al genoma de referencia se realizaron previamente con `STAR` (@dobin-2012) y `HISAT2` (@kim-2019) en la tarea 1, por lo que se recuperan los archivos `BAM` generados para hacer los *pileups* y obtener los conteos por gen.
+
+### Pileups
+
+El objetivo de los *pileups* es visualizar la cobertura de las lecturas a lo largo de las regiones genómicas de interés, lo que puede ayudar a identificar patrones de expresión y posibles artefactos en los datos.
+
+#### Samtools
+
+Antes de hacer propiamente los *pileups*, es conveniente usar `samtools` (@li-2009) para filtrar los archivos `BAM` de forma que solo queden los alineamientos con *Mapping quality* < 10 (*E-value* > 0.1), el cual es considerado el filtro estándar en *pipelines* de transcriptómica, y ordenar los alineamientos en estos.
+
+Una vez estén bien los `BAM`, es necesario *indexarlos* para poder optimizar la naveación, búsqueda y lectura al interior de estos.
+
+Por último, aprovechamos el ciclo para contar las reads alineadas
+
+> En este caso todos los archivos `SAM` habían sido previamente convertidos a `BAM` y eliminados en `./tarea_1.qmd`, por lo que no se usa la opción `-S`
+
+> Se usará el sufijo `_fs` para denotar *filtered and sorted*
+
+> El filtrado y sorteo se aplicará a todos los `BAM`, sin importar el alineador o modo de ejecución, aunque el *pileup* solo se hará con los *PE*, según lo solicitado en la tarea
+
+```{bash }
+#| eval: false
+#| echo: true
+
+for file in results/aligned/*/*.bam; do
+  dir=$(dirname "$file")
+  base=$(basename "$file" .bam)
+
+  # Detectar modo desde carpeta
+  parent=$(basename "$dir")
+
+  # Filtro y sorteo
+  fs_file="${dir}/${base}.fs.bam"
+  samtools view -b -q 10 "$file" | \
+  samtools sort --threads 8 -T "${dir}/${base}.tmp" -o "${fs_file}"
+
+  # Indexado
+  samtools index "${fs_file}"
+
+  # flag 64 solo para PE
+  flag=""
+  if [[ "$parent" == *PE ]]; then
+    flag="-f 64 "
+  fi
+
+  # Conteo de reads alineadas
+  samtools view ${flag}-c "$fs_file" > "${dir}/${base}.fs_counts.txt"
+done
+```
+
+Confirmamos que se hayan generado todos los archivos `fs.bam`, `fs.bam.bai` y `fs_counts.txt`:
+
+```{bash Número de archivos}
+#| eval: true
+#| echo: true
+#| message: true
+
+ls results/aligned/*/*fs.bam | wc -l
+ls results/aligned/*/*fs.bam.bai | wc -l
+ls results/aligned/*/*fs_counts.txt | wc -l
+```
+
+#### Blacklist
+
+Con el objetivo de evitar el mayor ruido sistemático posible, se puede hacer uso de una *blacklist*. En dado caso es necesario conseguir el archivo `bed` correspondiente antes de hacer el pileup.
+
+Se eligió [*ENCODE*](https://www.encodeproject.org) como punto de partida por su objetivo de identificar y caracterizar elementos funcionales de genomas mediante datos experimentales . Posteriormente, se buscó en el repositorio de *Github* del grupo de Alan P. Boyle (@amemiya-2019) de entre un compilado de *blacklist*s basadas en los experimentos de *ENCODE* pero solo se encontró una para el genoma **mm10**.
+
+En estos escenarios y habiendo leído el [*issue* correspondiente](https://github.com/Boyle-Lab/Blacklist/issues/25), las alternativas son:
+
+- Prescindir de una *blacklist* y hacer el pileup directamente
+
+- Hacer (o usar) una *blacklist* personalizada a partir de los datos experimentales disponibles
+
+- Usar la *blacklist* de **mm10** y hacer (o conseguir) *liftover* a **mm39**
+
+Para propósitos de esta tarea se optó por **no** incluir una *blacklist*, con el objeto de no utilizar datos no estandarizados ni introducir sesgos adicionales mediante un *liftover*.
+
+#### bamCoverage
+
+Se usa `bamCoverage`, de `deepTools` (@ramirez-2016), para hacer el *pileup* con una ventana (*bin*) de 20*bp* y generar archivos `bw` visualizables en *genome browsers*
+
+```{bash Pileups}
+#| eval: false
+#| echo: true
+
+conda activate deeptools
+
+for file in results/aligned/*PE/*fs.bam; do
+  dir=$(dirname "$file")
+  base=$(basename "$file" .bam)
+
+  bw_file="${dir}/${base}.bw"
+
+  bamCoverage -p 8 -b "${file}" -o "${bw_file}" \
+  -bs 20 --normalizeUsing BPM --skipNAs \
+  --ignoreDuplicates --samFlagInclude 64
+done
+
+conda deactivate
+```
+
+Constatamos que se hayan generado los 8 archivos `bw` de las muestras por cada alineador (16 en total):
+```{bash Número de archivos bw}
+#| eval: true
+#| echo: true
+#| message: true
+
+ls results/aligned/*PE/*fs.bw | wc -l
+```
+
+#### Visualización de pileups
+
+Es posible visualizar los resultados de los *pileups* con herramientas como [*IGV*](https://igv.org) o [*UCSC Genome Browser*](https://genome.ucsc.edu). Estos permiten cargar los archivos `bw` generados y explorar la cobertura de las lecturas a lo largo de las regiones genómicas de interés.
+
+Para ello, se bajan los archivos `bw` y el *GTF* a un entorno local y se cargan en el navegador de genomas.
+
+```{bash Descarga de archivos para visualización}
+#| eval: false
+#| echo: true
+#| message: true
+
+scp majiso@chaac.lcg.unam.mx:\
+'/export/space3/users/majiso/LCG_Gen22/LCG_Sem4/Transcriptomica/\
+Tabula_Muris_Transcriptomics_2026/results/aligned/*PE/*fs.bw' .
+scp majiso@chaac.lcg.unam.mx:\
+'/export/space3/users/majiso/LCG_Gen22/LCG_Sem4/Transcriptomica/\
+Tabula_Muris_Transcriptomics_2026/data/gtf/mm39.gencode.M36.PRI.gtf.gz' .
+```
+
+Este es un ejemplo de visualización en *IGV* (@robinson-2011):
+
+![Visualización de pileups en IGV para los SRRs 9126677 y 9126772, con Hisat2 y Star](./data/images/igv_example.png)
+
+
+### Feature Counts
+
+Para obtener un conteo de lecturas por gen a partir de los archivos `BAM`, se usa `featureCounts`, del paquete `Subread` (@liao-2013). Este programa asigna *reads* a genes basándose en un archivo de anotación, como *GFF3* o el *GTF* descargado previamente.
+
+Se utiliza el script `make_featureCounts.sh`:
+
+> Se aprovecha que `featureCounts` puede procesar múltiples archivos `BAM` a la vez para hacer un conteo más eficiente, por lo que se hace un ciclo para cada modo de ejecución (*SE* y *PE*)
+
+```{bash featureCounts}
+#| eval: false
+#| echo: true
+
+#!/bin/bash
+#$ -cwd
+#$ -o results/featureCounts/featureCounts_$JOB_ID.out
+#$ -e results/featureCounts/featureCounts_$JOB_ID.err
+
+set -euo pipefail
+
+# Default single-end
+MODE="SE"
+
+# Flag para paired-end
+while getopts "p" opt; do # Manejo de flags
+  case $opt in
+    p)
+      MODE="PE"
+      ;;
+  esac
+done
+
+# Elimina argumentos ya procesados por getopts
+shift $((OPTIND -1))
+
+BAM_PATH=$1
+GTF="./data/gtf/mm39.gencode.M36.PRI.gtf.gz"
+
+LOG="${BAM_PATH}/featureCounts_log.txt"
+echo "Starting job on $(hostname)" >> "$LOG"
+echo "FeatureCounts" >> "$LOG"
+echo -e "\tMode: $MODE" >> "$LOG"
+echo -e "\tPath: $BAM_PATH" >> "$LOG"
+echo "Date: $(date)" >> "$LOG"
+
+conda activate subread
+
+FLAGS_PE=""
+if [ "$MODE" = "PE" ]; then
+  # Ambas flags en la misma variable
+  FLAGS_PE="-p -B "
+fi
+
+# Comando con medición de tiempo y recursos
+/usr/bin/time -v featureCounts \
+  -o "${BAM_PATH}/counts_per_gene.txt" \
+  -T 8 \
+  -a "${GTF}" \
+  --largestOverlap \
+  ${FLAGS_PE}-s 2 \
+  "${BAM_PATH}"/*fs.bam \
+  2>> "${LOG}"
+
+conda deactivate
+```
+
+Y lo ejecutamos para cada modo de ejecución:
+
+```{bash Ejecución de featureCounts}
+#| eval: false
+#| echo: true
+
+SCRIPT="./src/make_featureCounts.sh"
+ALIGN_PATH="./results/aligned"
+
+qsub "$SCRIPT" "${ALIGN_PATH}/hisat2_SE"
+qsub "$SCRIPT" -p "${ALIGN_PATH}/hisat2_PE"
+
+qsub "$SCRIPT" "${ALIGN_PATH}/star_SE"
+qsub "$SCRIPT" -p "${ALIGN_PATH}/star_PE"
+```
+
+Una vez que los trabajos han terminado, podemos revisar los tiempos de ejecución según el modo de ejecución:
+
+```{bash Tiempos de ejecución de featureCounts}
+
+
+grep "Elapsed (" results/aligned/*/*featureCounts_log.txt | \
+awk -F'/' '{print $3 "\t" substr($0, index($0,"Elapsed"))}'
+```
+
+Así como los resultados *per se*:
+
+> `Engine="Python"` para emplear un *parser* más flexible
+
+```{python DF de conteos de featureCounts}
+#| eval: true
+#| echo: true
+#| message: true
+
+def load_fc_counts(path):
+  return pd.read_csv(
+    path,
+    sep="\t",
+    comment="#",
+    engine="python"
+  )
+
+# featureCounts Hisat2 PE
+fc_hpe_df = load_fc_counts(
+  "./results/aligned/hisat2_PE/counts_per_gene.txt"
+)
+# featureCounts Star PE
+fc_spe_df = load_fc_counts(
+  "./results/aligned/star_PE/counts_per_gene.txt"
+)
+```
+
+```{python Validación de conteo por gen de featureCounts}
+#| eval: true
+#| echo: false
+
+print(f"Dimensiones del conteo por gen (Hisat2 PE):\n{fc_hpe_df.shape}\n")
+print(f"Esta es la estructura (Hisat2 PE):\n{fc_hpe_df.iloc[:2,:5]}")
+print(f"\nDimensiones del conteo por gen (Star PE):\n{fc_spe_df.shape}\n")
+print(f"Esta es la estructura (Star PE):\n{fc_spe_df.iloc[:2,:5]}")
+```
+
+### Limpieza de conteos
+
+Se observa que las primeras columnas corresponden a campos de anotaciones (deberían ser 8, no 14), no a conteos *per-se*, por lo que se eliminaron del *DataFrame* para facilitar la comparación con los conteos de `tximport`:
+
+> Plot solo hecho para el modo *PE*, con el objetivo de evaluar solo consistencia entre métodos y alineadores
+
+```{python Limpieza de DataFrame de featureCounts}
+#| eval: true
+#| echo: true
+#| message: false
+
+def clean_fc_df(df):
+  # Eliminación de columnas de anotación
+  gene_ids = df["Geneid"]
+  df = df.iloc[:, 6:]
+  # Reasignar genes a índices
+  df.index = gene_ids
+
+  # Eliminar rutas y sufijos
+  df.columns = [
+    column.split("/")[-1].split(".")[0].replace("_Aligned", "")
+    for column in df.columns
+  ]
+
+  return df
+
+# Hisat2 PE
+fc_hpe_df = clean_fc_df(fc_hpe_df)
+
+print(fc_hpe_df.shape)
+print(fc_hpe_df.columns[:10])
+print(fc_hpe_df.index[:5])
+
+# Star PE
+fc_spe_df = clean_fc_df(fc_spe_df)
+
+print(fc_spe_df.shape)
+print(fc_spe_df.columns[:10])
+print(fc_spe_df.index[:5])
+```
+
+# Discusión
+
+## Comparación de conteos por gen
+
+Constatamos tener las 6 cuantificaciones:
+
+1. `hisat2` + *SE* + `featureCounts`
+
+2. `hisat2` + *PE* + `featureCounts`
+
+3. `star` + *SE* + `featureCounts`
+
+4. `star` + *PE* + `featureCounts`
+
+5. `salmon` + *SE* + `tximport`
+
+6. `salmon` + *PE* + `tximport`
+
+```{bash Conteo de cuantificaciones}
+#| eval: true
+#| echo: true
+#| message: true
+
+ls ./results/aligned/*/counts_per_gene.txt && \
+ls ./results/aligned/*/counts_per_gene.txt | wc -l
+```
+
+Y comparamos las distintas cuantificaciones a nivel de gen obtenidas con `featureCounts` y `tximport`:
+
+> Adicionalmente, se limpian los sufijos de los *IDs* para homogenizar las versiones de los genes entre ambos métodos
+
+```{python Intersección de conteos}
+#| eval: true
+#| echo: true
+#| message: true
+
+# Casteo a string para mismo formato
+txi_spe_df.index = txi_spe_df.index.astype(str)
+fc_hpe_df.index = fc_hpe_df.index.astype(str)
+fc_spe_df.index = fc_spe_df.index.astype(str)
+
+# Eliminar sufijos de versión en los índices para homogenizar
+txi_spe_df.index = txi_spe_df.index.str.replace(r"\..*", "", regex=True)
+fc_hpe_df.index = fc_hpe_df.index.str.replace(r"\..*", "", regex=True)
+fc_spe_df.index = fc_spe_df.index.str.replace(r"\..*", "", regex=True)
+
+# Obtener genes comunes y sus medias
+common = txi_spe_df.index \
+    .intersection(fc_hpe_df.index) \
+    .intersection(fc_spe_df.index)
+
+print(f"Genes comunes entre tximport y featureCounts: {len(common)}")
+```
+
+```{python Comparación de cuantificaciones}
+#| eval: true
+#| echo: false
+#| results: "hide"
+#| fig-cap: "Comparación de cuantificaciones por gen entre Salmon + tximport y los alineadores Hisat2 y STAR + featureCounts, en todos los casos en modo PE"
+
+# Promedio por gen entre muestras
+salmon = txi_spe_df.loc[common].mean(axis=1)
+hisat2 = fc_hpe_df.loc[common].mean(axis=1)
+star = fc_spe_df.loc[common].mean(axis=1)
+
+# Filtro de valores bajos para no sesgar visualización
+mask = (salmon > 10) & (hisat2 > 10) & (star > 10)
+
+# Log-transform
+salmon_log = np.log1p(salmon[mask])
+hisat2_log = np.log1p(hisat2[mask])
+star_log = np.log1p(star[mask])
+
+# DataFrame para visualización
+df_plot = pd.DataFrame({
+  "Salmon": salmon_log,
+  "HISAT2": hisat2_log,
+  "STAR": star_log
+})
+
+# Convertir a tidy format
+# cada fila es un gen
+df_plot = df_plot.melt(
+  var_name="Method",
+  value_name="log1p(counts)"
+)
+
+# Plot
+fig, ax = plt.subplots()
+
+sns.histplot(
+  data=df_plot,
+  x="log1p(counts)",
+  hue="Method",
+  bins=50,
+  element="step",
+  stat="density",
+  common_norm=False,
+  ax=ax
+)
+
+ax.set_title("Distribution of gene counts across quantification methods")
+ax.set_xlabel("log1p(counts)")
+ax.set_ylabel("Density")
+
+plt.tight_layout()
+plt.show()
+```
+
+Comparamos también las tasas entre los modos de ejecución *SE* y *PE* para cada alineador con `featureCounts`:
+
+```{python Comparación SE vs PE}
+#| eval: true
+#| echo: true
+#| message: false
+
+def parse_summary(path):
+    df = pd.read_csv(path, sep="\t", index_col=0)
+
+    assigned = df.loc["Assigned"]
+    nofeat = df.loc["Unassigned_NoFeatures"]
+    amb = df.loc["Unassigned_Ambiguity"]
+
+    total = assigned + nofeat + amb
+
+    return (assigned / total)
+
+# PE
+hisat_pe_rates = parse_summary("results/aligned/hisat2_PE/counts_per_gene.txt.summary")
+star_pe_rates = parse_summary("results/aligned/star_PE/counts_per_gene.txt.summary")
+
+# SE
+hisat_se_rates = parse_summary("results/aligned/hisat2_SE/counts_per_gene.txt.summary")
+star_se_rates = parse_summary("results/aligned/star_SE/counts_per_gene.txt.summary")
+```
+
+```{python Resultados de tasas de mapeo}
+#| eval: true
+#| echo: true
+#| message: false
+
+print(f"PE mean\n\tHisat2: {hisat_pe_rates.mean()}\n\tSTAR: {star_pe_rates.mean()}")
+print(f"\nSE mean:\n\tHisat2: {hisat_se_rates.mean()}\n\tSTAR: {star_se_rates.mean()}")
+```
+
+## Análisis de resultados
+
+Los resultados obtenidos muestran diferencias claras entre los enfoques de cuantificación basados en pseudoalineamiento y aquellos basados en alineamiento al genoma. En términos computacionales, el uso de `Salmon` + `tximport` permite la obtención de cuantificaciones más rápidamente, lo cual empata con su diseño al evitar alineamientos completos. Por otro lado, los métodos basados en alineamiento (`STAR` y `HISAT2`), aunque más costosos en tiempo y recursos, permiten recuperar información posicional de las lecturas, parte fundamental de los *pileups* y su posterior visualización.
+
+En cuanto a las cuantificaciones a nivel de gen, ambos enfoques producen matrices comparables en estructura, aunque derivadas de los distintos supuestos ya mencionados. Mientras que `tximport` agrega abundancias estimadas a partir de transcriptos, `featureCounts` asigna lecturas directamente a regiones genómicas anotadas. En los resultados obtenidos, se observa que `tximport` tiende a reportar un mayor número de genes con conteos bajos, lo cual podría estar relacionado con la asignación probabilística de lecturas a transcritos. En contraste, `featureCounts` muestra una distribución homogénea y más concentrada de conteos para ambos de los alineadores usados, reflejando una tendencia dominada por el programa de cuantificación. Esta diferencia en las distribuciones podría ser exacerbada por genes con isoformas o regiones ambiguas.
+
+Aunado, se observa que el uso de lecturas *paired-end* incrementa el tiempo de procesamiento en todos los métodos, lo cual era esperable dado el mayor manejo de lecturas. Inesperadamente, usar lecturas pareadas ofrece resultados apenas perceptibles en cuanto a tasas de mapeo, con diferencias pequeñas (~1–2%), e inconsistencias más bien atribuibles al alineador usado; mientras que `STAR` mostró una mayor tasa en modo *PE*, `HISAT2` presentó una ligera disminución. Aunque no se descarta que usar lecturas *pareadas* en datos menos robustos y con anotaciones más ambiguas sea notoriamente benéfico, los resultados sugieren que el impacto del modo de secuenciación es dependiente de la estrategia de alineamiento y de los criterios de asignación utilizados por `featureCounts`.
+
+La decisión de no incluir una *blacklist* para la generación de *pileups* está directamente ligada a la ausencia de versiones estandarizadas para el genoma **mm39**, evitando así la introducción de sesgos derivados de anotaciones no ampliamente validadas o conversiones entre ensamblados. En vista de las circunstancias, estos resultados obtenidos ofrecen una comparativa más consistente entre los distintos *pipelines* abordados.
+
+Finalmente, los distntos resultados dejan en claro que la elección del método para obtener los conteos de lecturas por gen es altamente *contexto-dependiente* y en un escenario real se verá determinada por factores como la complejidad del genoma, la calidad y disponibilidad de las anotaciones y los objetivos específicos del análisis.
+
+# Conclusiones
+
+El uso de *pseudoalineadores* destacó por su **eficiencia computacional**, reduciendo notoriamente los tiempos de ejecución, mientras que los métodos basados en *alineamientos* permitieron obtener información adicional a nivel genómico, como los perfiles de cobertura (*pileups*). Asimismo, el uso de lecturas *PE* incrementó el costo computacional, mientras que no mostró una mejora en cuanto a las tasas de mapeo.
+
+En conjunto y a excepción del impacto del modo de secuenciación, los resultados obtenidos son consistentes con lo esperado para cada enfoque y establecen una base adecuada para análisis posteriores, como estudios de expresión diferencial, al tiempo que enuncian las ventajas y limitaciones de cada método, ponderadas según los objetivos y recursos, en el contexto de datos de *RNA-seq bulk*.
+
+# Referencias

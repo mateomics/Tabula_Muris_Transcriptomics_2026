@@ -1,0 +1,144 @@
+Starting job on chaac.lcg.unam.mx
+FeatureCounts
+	Mode: PE
+	Path: ./results/aligned/hisat2_PE
+Date: Wed Apr 15 08:32:38 PM CST 2026
+
+        ==========     _____ _    _ ____  _____  ______          _____  
+        =====         / ____| |  | |  _ \|  __ \|  ____|   /\   |  __ \ 
+          =====      | (___ | |  | | |_) | |__) | |__     /  \  | |  | |
+            ====      \___ \| |  | |  _ <|  _  /|  __|   / /\ \ | |  | |
+              ====    ____) | |__| | |_) | | \ \| |____ / ____ \| |__| |
+        ==========   |_____/ \____/|____/|_|  \_\______/_/    \_\_____/
+	  v2.0.8
+
+//========================== featureCounts setting ===========================\\
+||                                                                            ||
+||             Input files : 8 BAM files                                      ||
+||                                                                            ||
+||                           SRR9126677.fs.bam                                ||
+||                           SRR9126772.fs.bam                                ||
+||                           SRR9127017.fs.bam                                ||
+||                           SRR9127099.fs.bam                                ||
+||                           SRR9127297.fs.bam                                ||
+||                           SRR9127313.fs.bam                                ||
+||                           SRR9127346.fs.bam                                ||
+||                           SRR9127505.fs.bam                                ||
+||                                                                            ||
+||             Output file : counts_per_gene.txt                              ||
+||                 Summary : counts_per_gene.txt.summary                      ||
+||              Paired-end : yes                                              ||
+||        Count read pairs : no                                               ||
+||              Annotation : mm39.gencode.M36.PRI.gtf.gz (GTF)                ||
+||      Dir for temp files : ./results/aligned/hisat2_PE                      ||
+||                                                                            ||
+||                 Threads : 8                                                ||
+||                   Level : meta-feature level                               ||
+||      Multimapping reads : not counted                                      ||
+|| Multi-overlapping reads : not counted                                      ||
+||   Min overlapping bases : 1                                                ||
+||                                                                            ||
+\\============================================================================//
+
+//================================= Running ==================================\\
+||                                                                            ||
+|| Load annotation file mm39.gencode.M36.PRI.gtf.gz ...                       ||
+||    Features : 1298756                                                      ||
+||    Meta-features : 78298                                                   ||
+||    Chromosomes/contigs : 38                                                ||
+||                                                                            ||
+|| Process BAM file SRR9126677.fs.bam...                                      ||
+||    Strand specific : reversely stranded                                    ||
+||    Paired-end reads are included.                                          ||
+||    The reads are assigned on the single-end mode.                          ||
+||    Total alignments : 36123120                                             ||
+||    Successfully assigned alignments : 14143562 (39.2%)                     ||
+||    Running time : 0.15 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRR9126772.fs.bam...                                      ||
+||    Strand specific : reversely stranded                                    ||
+||    Paired-end reads are included.                                          ||
+||    The reads are assigned on the single-end mode.                          ||
+||    Total alignments : 40181609                                             ||
+||    Successfully assigned alignments : 16022699 (39.9%)                     ||
+||    Running time : 0.17 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRR9127017.fs.bam...                                      ||
+||    Strand specific : reversely stranded                                    ||
+||    Paired-end reads are included.                                          ||
+||    The reads are assigned on the single-end mode.                          ||
+||    Total alignments : 31623352                                             ||
+||    Successfully assigned alignments : 12283135 (38.8%)                     ||
+||    Running time : 0.13 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRR9127099.fs.bam...                                      ||
+||    Strand specific : reversely stranded                                    ||
+||    Paired-end reads are included.                                          ||
+||    The reads are assigned on the single-end mode.                          ||
+||    Total alignments : 47224565                                             ||
+||    Successfully assigned alignments : 17155083 (36.3%)                     ||
+||    Running time : 0.19 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRR9127297.fs.bam...                                      ||
+||    Strand specific : reversely stranded                                    ||
+||    Paired-end reads are included.                                          ||
+||    The reads are assigned on the single-end mode.                          ||
+||    Total alignments : 22234717                                             ||
+||    Successfully assigned alignments : 8383794 (37.7%)                      ||
+||    Running time : 0.09 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRR9127313.fs.bam...                                      ||
+||    Strand specific : reversely stranded                                    ||
+||    Paired-end reads are included.                                          ||
+||    The reads are assigned on the single-end mode.                          ||
+||    Total alignments : 47978902                                             ||
+||    Successfully assigned alignments : 19617516 (40.9%)                     ||
+||    Running time : 0.19 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRR9127346.fs.bam...                                      ||
+||    Strand specific : reversely stranded                                    ||
+||    Paired-end reads are included.                                          ||
+||    The reads are assigned on the single-end mode.                          ||
+||    Total alignments : 32586619                                             ||
+||    Successfully assigned alignments : 12090790 (37.1%)                     ||
+||    Running time : 0.13 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRR9127505.fs.bam...                                      ||
+||    Strand specific : reversely stranded                                    ||
+||    Paired-end reads are included.                                          ||
+||    The reads are assigned on the single-end mode.                          ||
+||    Total alignments : 30437554                                             ||
+||    Successfully assigned alignments : 11003543 (36.2%)                     ||
+||    Running time : 0.12 minutes                                             ||
+||                                                                            ||
+|| Write the final count table.                                               ||
+|| Write the read assignment summary.                                         ||
+||                                                                            ||
+|| Summary of counting results can be found in file "./results/aligned/hisat  ||
+|| 2_PE/counts_per_gene.txt.summary"                                          ||
+||                                                                            ||
+\\============================================================================//
+
+	Command being timed: "featureCounts -o ./results/aligned/hisat2_PE/counts_per_gene.txt -T 8 -a ./data/gtf/mm39.gencode.M36.PRI.gtf.gz --largestOverlap -p -B -s 2 ./results/aligned/hisat2_PE/SRR9126677.fs.bam ./results/aligned/hisat2_PE/SRR9126772.fs.bam ./results/aligned/hisat2_PE/SRR9127017.fs.bam ./results/aligned/hisat2_PE/SRR9127099.fs.bam ./results/aligned/hisat2_PE/SRR9127297.fs.bam ./results/aligned/hisat2_PE/SRR9127313.fs.bam ./results/aligned/hisat2_PE/SRR9127346.fs.bam ./results/aligned/hisat2_PE/SRR9127505.fs.bam"
+	User time (seconds): 507.24
+	System time (seconds): 4.29
+	Percent of CPU this job got: 629%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:21.23
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 429788
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 186852
+	Voluntary context switches: 195
+	Involuntary context switches: 27633
+	Swaps: 0
+	File system inputs: 61088
+	File system outputs: 72648
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

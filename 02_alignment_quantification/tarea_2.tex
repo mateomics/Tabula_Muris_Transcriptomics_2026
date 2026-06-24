@@ -1,0 +1,1561 @@
+% Options for packages loaded elsewhere
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+%
+\documentclass[
+  letterpaper,
+  DIV=11,
+  numbers=noendperiod]{scrartcl}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{5}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+% Make \paragraph and \subparagraph free-standing
+\makeatletter
+\ifx\paragraph\undefined\else
+  \let\oldparagraph\paragraph
+  \renewcommand{\paragraph}{
+    \@ifstar
+      \xxxParagraphStar
+      \xxxParagraphNoStar
+  }
+  \newcommand{\xxxParagraphStar}[1]{\oldparagraph*{#1}\mbox{}}
+  \newcommand{\xxxParagraphNoStar}[1]{\oldparagraph{#1}\mbox{}}
+\fi
+\ifx\subparagraph\undefined\else
+  \let\oldsubparagraph\subparagraph
+  \renewcommand{\subparagraph}{
+    \@ifstar
+      \xxxSubParagraphStar
+      \xxxSubParagraphNoStar
+  }
+  \newcommand{\xxxSubParagraphStar}[1]{\oldsubparagraph*{#1}\mbox{}}
+  \newcommand{\xxxSubParagraphNoStar}[1]{\oldsubparagraph{#1}\mbox{}}
+\fi
+\makeatother
+
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{241,243,245}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.40,0.45,0.13}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\BuiltInTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\ExtensionTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.28,0.35,0.67}{#1}}
+\newcommand{\ImportTok}[1]{\textcolor[rgb]{0.00,0.46,0.62}{#1}}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\RegionMarkerTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.07,0.07,0.07}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+
+
+% definitions for citeproc citations
+\NewDocumentCommand\citeproctext{}{}
+\NewDocumentCommand\citeproc{mm}{%
+  \begingroup\def\citeproctext{#2}\cite{#1}\endgroup}
+\makeatletter
+ % allow citations to break across lines
+ \let\@cite@ofmt\@firstofone
+ % avoid brackets around text for \cite:
+ \def\@biblabel#1{}
+ \def\@cite#1#2{{#1\if@tempswa , #2\fi}}
+\makeatother
+\newlength{\cslhangindent}
+\setlength{\cslhangindent}{1.5em}
+\newlength{\csllabelwidth}
+\setlength{\csllabelwidth}{3em}
+\newenvironment{CSLReferences}[2] % #1 hanging-indent, #2 entry-spacing
+ {\begin{list}{}{%
+  \setlength{\itemindent}{0pt}
+  \setlength{\leftmargin}{0pt}
+  \setlength{\parsep}{0pt}
+  % turn on hanging indent if param 1 is 1
+  \ifodd #1
+   \setlength{\leftmargin}{\cslhangindent}
+   \setlength{\itemindent}{-1\cslhangindent}
+  \fi
+  % set entry spacing
+  \setlength{\itemsep}{#2\baselineskip}}}
+ {\end{list}}
+\usepackage{calc}
+\newcommand{\CSLBlock}[1]{\hfill\break\parbox[t]{\linewidth}{\strut\ignorespaces#1\strut}}
+\newcommand{\CSLLeftMargin}[1]{\parbox[t]{\csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLRightInline}[1]{\parbox[t]{\linewidth - \csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLIndent}[1]{\hspace{\cslhangindent}#1}
+
+
+
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+
+ 
+
+
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{
+  breaklines=true,
+  breakanywhere=true,
+  commandchars=\\\{\}
+}
+\KOMAoption{captions}{tableheading}
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\AtBeginDocument{%
+\ifdefined\contentsname
+  \renewcommand*\contentsname{Table of contents}
+\else
+  \newcommand\contentsname{Table of contents}
+\fi
+\ifdefined\listfigurename
+  \renewcommand*\listfigurename{List of Figures}
+\else
+  \newcommand\listfigurename{List of Figures}
+\fi
+\ifdefined\listtablename
+  \renewcommand*\listtablename{List of Tables}
+\else
+  \newcommand\listtablename{List of Tables}
+\fi
+\ifdefined\figurename
+  \renewcommand*\figurename{Figure}
+\else
+  \newcommand\figurename{Figure}
+\fi
+\ifdefined\tablename
+  \renewcommand*\tablename{Table}
+\else
+  \newcommand\tablename{Table}
+\fi
+}
+\@ifpackageloaded{float}{}{\usepackage{float}}
+\floatstyle{ruled}
+\@ifundefined{c@chapter}{\newfloat{codelisting}{h}{lop}}{\newfloat{codelisting}{h}{lop}[chapter]}
+\floatname{codelisting}{Listing}
+\newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
+\makeatother
+\makeatletter
+\makeatother
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
+\makeatother
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Tarea 2 Transcriptómica},
+  pdfauthor={Mateo Jiménez-Sotelo - LCG22},
+  colorlinks=true,
+  linkcolor={blue},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={Blue},
+  pdfcreator={LaTeX via pandoc}}
+
+
+\title{Tarea 2 Transcriptómica}
+\usepackage{etoolbox}
+\makeatletter
+\providecommand{\subtitle}[1]{% add subtitle to \maketitle
+  \apptocmd{\@title}{\par {\large #1 \par}}{}{}
+}
+\makeatother
+\subtitle{Tabula Muris Senis: RNA-seq bulk}
+\author{Mateo Jiménez-Sotelo - LCG22}
+\date{2026-10-04}
+\begin{document}
+\maketitle
+
+\renewcommand*\contentsname{Table of contents}
+{
+\hypersetup{linkcolor=}
+\setcounter{tocdepth}{3}
+\tableofcontents
+}
+
+\begin{verbatim}
+Tarea en el path:
+/export/space3/users/majiso/LCG_Gen22/\ 
+LCG_Sem4/Transcriptomica/Tabula_Muris_Transcriptomics_2026
+\end{verbatim}
+
+\begin{quote}
+Servidor: \texttt{Chaac}
+\end{quote}
+
+\section{Introducción}\label{introducciuxf3n}
+
+\subsection{Planteamiento}\label{planteamiento}
+
+El análisis de datos de \emph{RNA-seq bulk} permite cuantificar la
+expresión génica a partir de lecturas de secuenciación, constituyendo
+una herramienta fundamental para estudiar cambios transcriptómicos entre
+distintas condiciones biológicas. Existen dos métodos para realizar esta
+cuantificación, distintos en complejidad computacional, supuestos
+estadísticos y resolución a nivel de transcritos:
+
+\begin{itemize}
+\tightlist
+\item
+  Alineamiento al genoma de referencia
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Utiliza coordenadas genómicas para asignar lecturas a genes
+  \end{itemize}
+\item
+  Pseudoalineamiento a transcriptomas
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Sin alineamientos completos, sino mapeando lecturas a transcritos
+    con un enfoque estadístico
+  \end{itemize}
+\end{itemize}
+
+Así, en esta tarea se continúa con el análisis de las muestras del
+proyecto \emph{Tabula Muris Senis} (Schaum et al., 2020) y se comparan
+distintas estrategias de cuantificación de \emph{expresión génica}.
+
+\subsection{Objetivos}\label{objetivos}
+
+\textbf{Objetivo general}
+
+\begin{itemize}
+\tightlist
+\item
+  Comparar distintas estrategias de cuantificación de \emph{expresión
+  génica} en datos de \emph{RNA-seq bulk}.
+\end{itemize}
+
+\textbf{Objetivos específicos}
+
+\begin{itemize}
+\item
+  Analizar las 8 muestras correspondientes a \textbf{sexo masculino},
+  tejido de \textbf{hígado} y edades de \textbf{1} y \textbf{15 años}
+  del proyecto \emph{Tabula Muris Senis} (Schaum et al., 2020).
+\item
+  Realizar \emph{pseudoalineamientos} mediante \texttt{Salmon} (Patro et
+  al., 2017) y obtener conteos por gen con \texttt{tximport} (Michael
+  Love {[}Cre Aut{]}, 2017).
+\item
+  Cuantificar la expresión génica a partir de los alineamientos
+  previamente generados con \texttt{STAR} (Dobin et al., 2012) y
+  \texttt{HISAT2} (Kim et al., 2019), utilizando \texttt{featureCounts}
+  (Liao et al., 2013).
+\item
+  Generar perfiles de cobertura (\emph{pileups}) a partir de los
+  alineamientos \emph{PE} para evaluar la distribución de lecturas a lo
+  largo del genoma.
+\item
+  Comparar los resultados obtenidos entre los distintos métodos de
+  cuantificación
+\end{itemize}
+
+\section{Metodología y
+justificación}\label{metodologuxeda-y-justificaciuxf3n}
+
+\subsection{Pseudoalineamientos}\label{pseudoalineamientos}
+
+Los \emph{pseudoalineamientos} permiten mapear lecturas de secuenciación
+a un conjunto de transcritos sin necesidad de realizar un alineamiento
+completo, lo que hace que el proceso sea mucho más rápido y eficiente en
+cuanto a recursos computacionales.
+
+\begin{quote}
+Dado que, de acuerdo al \emph{Dr Valle}, los programas \texttt{Salmon} y
+\texttt{Kallisto} arrojan resultados coincidentes en gran proporción,
+solo se usará \texttt{Salmon} para el análisis de los datos de RNA-seq
+bulk del proyecto \emph{Tabula Muris Senis}.
+\end{quote}
+
+\subsubsection{Índice}\label{uxedndice}
+
+\texttt{Salmon} (Patro et al. (2017)) necesita un índice de transcritos
+para poder realizar el pseudoalineamiento. Este, al igual que los de los
+alineadores \texttt{STAR} y \texttt{HISAT2}, se encuentra en
+\texttt{./data/indexes}:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{ls}\NormalTok{ ./data/indexes/mm39.gencode.M36.salmon}
+
+\VariableTok{JSON}\OperatorTok{=}\StringTok{"./data/indexes/mm39.gencode.M36.salmon/info.json"}
+\FunctionTok{head} \AttributeTok{{-}12} \VariableTok{$JSON} \KeywordTok{\&\&} \FunctionTok{tail} \AttributeTok{{-}4} \VariableTok{$JSON}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+complete_ref_lens.bin
+ctable.bin
+ctg_offsets.bin
+duplicate_clusters.tsv
+info.json
+mphf.bin
+pos.bin
+pre_indexing.log
+rank.bin
+refAccumLengths.bin
+ref_indexing.log
+reflengths.bin
+refseq.bin
+seq.bin
+versionInfo.json
+{
+    "index_version": 4,
+    "reference_gfa": [
+        "mm39.gencode.M36.salmon.nodecoy"
+    ],
+    "sampling_type": "dense",
+    "k": 25,
+    "num_kmers": 149450253,
+    "num_contigs": 1669315,
+    "seq_length": 189513813,
+    "have_ref_seq": true,
+    "have_edge_vec": false,
+    "num_decoys": 0,
+    "first_decoy_index": 18446744073709551583,
+    "keep_duplicates": false
+}
+\end{verbatim}
+
+Observamos las siguientes características del índice:
+
+\begin{itemize}
+\item
+  Versión 4
+\item
+  \textbf{\emph{k-mer}} de longitud \textbf{25}
+\item
+  \textbf{149450253 \emph{k-mers}} únicos
+\item
+  \textbf{1669315} contigs (\textbf{transcritos})
+\item
+  \textbf{Longitud} total de secuencias de \textbf{189513813} \emph{bp}
+\end{itemize}
+
+\subsubsection{Salmon}\label{salmon}
+
+Hacemos el \emph{script} \texttt{./src/salmon\_quant\_reads.sh}:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\#!/bin/bash}
+\CommentTok{\#$ {-}cwd}
+\CommentTok{\#$ {-}o results/aligned/salmon\_$JOB\_ID.out}
+\CommentTok{\#$ {-}e results/aligned/salmon\_$JOB\_ID.err}
+
+\BuiltInTok{set} \AttributeTok{{-}euo}\NormalTok{ pipefail}
+
+\CommentTok{\# Default single{-}end}
+\VariableTok{MODE}\OperatorTok{=}\StringTok{"SE"}
+
+\CommentTok{\# Flag para paired{-}end}
+\ControlFlowTok{while} \BuiltInTok{getopts} \StringTok{"p"} \VariableTok{opt}\KeywordTok{;} \ControlFlowTok{do} \CommentTok{\# Manejo de flags}
+  \ControlFlowTok{case} \VariableTok{$opt} \KeywordTok{in}
+    \SpecialStringTok{p}\KeywordTok{)}
+      \VariableTok{MODE}\OperatorTok{=}\StringTok{"PE"}
+      \ControlFlowTok{;;}
+  \ControlFlowTok{esac}
+\ControlFlowTok{done}
+
+\CommentTok{\# Elimina argumentos ya procesados por getopts}
+\BuiltInTok{shift} \VariableTok{$((OPTIND} \OperatorTok{{-}}\DecValTok{1}\VariableTok{))}
+
+\VariableTok{SRR}\OperatorTok{=}\VariableTok{$1}
+
+\VariableTok{DATA}\OperatorTok{=}\StringTok{"./data/trimmed"}
+\VariableTok{OUT}\OperatorTok{=}\StringTok{"./results/aligned/salmon\_}\VariableTok{$\{MODE\}}\StringTok{"}
+\VariableTok{INDEX}\OperatorTok{=}\StringTok{"./data/indexes/mm39.gencode.M36.salmon"}
+
+\FunctionTok{mkdir} \AttributeTok{{-}p} \VariableTok{$OUT}
+
+\VariableTok{LOG}\OperatorTok{=}\StringTok{"}\VariableTok{$\{OUT\}}\StringTok{/salmon\_log.txt"}
+\BuiltInTok{echo} \StringTok{"Starting job on }\VariableTok{$(}\FunctionTok{hostname}\VariableTok{)}\StringTok{"} \OperatorTok{\textgreater{}\textgreater{}} \VariableTok{$LOG}
+\BuiltInTok{echo} \StringTok{"Salmon pseudoalignment"} \OperatorTok{\textgreater{}\textgreater{}} \VariableTok{$LOG}
+\BuiltInTok{echo} \AttributeTok{{-}e} \StringTok{"\textbackslash{}tMode: }\VariableTok{$MODE}\StringTok{"} \OperatorTok{\textgreater{}\textgreater{}} \VariableTok{$LOG}
+\BuiltInTok{echo} \AttributeTok{{-}e} \StringTok{"\textbackslash{}tSample: }\VariableTok{$SRR}\StringTok{"} \OperatorTok{\textgreater{}\textgreater{}} \VariableTok{$LOG}
+\BuiltInTok{echo} \StringTok{"Date: }\VariableTok{$(}\FunctionTok{date}\VariableTok{)}\StringTok{"} \OperatorTok{\textgreater{}\textgreater{}} \VariableTok{$LOG}
+
+\ExtensionTok{conda}\NormalTok{ activate salmon}
+
+\VariableTok{READ1}\OperatorTok{=}\StringTok{"}\VariableTok{$\{DATA\}}\StringTok{/}\VariableTok{$\{SRR\}}\StringTok{\_1.trimmed.fastq.gz"}
+
+\VariableTok{INPUT}\OperatorTok{=}\StringTok{"{-}r }\VariableTok{$\{READ1\}}\StringTok{"}
+\ControlFlowTok{if} \BuiltInTok{[} \StringTok{"}\VariableTok{$MODE}\StringTok{"} \OtherTok{=} \StringTok{"PE"} \BuiltInTok{]}\KeywordTok{;} \ControlFlowTok{then}
+  \CommentTok{\# Ambos argumentos en la misma variable y output "paired"}
+  \VariableTok{READ2}\OperatorTok{=}\StringTok{"}\VariableTok{$\{DATA\}}\StringTok{/}\VariableTok{$\{SRR\}}\StringTok{\_2.trimmed.fastq.gz"}
+  \VariableTok{INPUT}\OperatorTok{=}\StringTok{"{-}1 }\VariableTok{$\{READ1\}}\StringTok{ {-}2 }\VariableTok{$\{READ2\}}\StringTok{"}
+\ControlFlowTok{fi}
+
+\CommentTok{\# Comando con medición de tiempo y recursos}
+\ExtensionTok{/usr/bin/time} \AttributeTok{{-}v}\NormalTok{ salmon quant }\DataTypeTok{\textbackslash{}}
+  \AttributeTok{{-}i} \VariableTok{$INDEX} \DataTypeTok{\textbackslash{}}
+  \AttributeTok{{-}l}\NormalTok{ A }\DataTypeTok{\textbackslash{}}
+  \VariableTok{$\{INPUT\}} \AttributeTok{{-}o} \DataTypeTok{\textbackslash{}}
+  \VariableTok{$\{OUT\}}\NormalTok{/}\VariableTok{$\{SRR\}}\NormalTok{\_quant }\DataTypeTok{\textbackslash{}}
+  \DecValTok{2}\OperatorTok{\textgreater{}\textgreater{}} \VariableTok{$\{OUT\}}\NormalTok{/}\VariableTok{$\{SRR\}}\NormalTok{\_time.log}
+
+\ExtensionTok{conda}\NormalTok{ deactivate}
+\end{Highlighting}
+\end{Shaded}
+
+Y ahora lo ejecutamos para cada una de las muestras con
+\texttt{./src/run\_salmon.sh}:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\#!/bin/bash}
+
+\VariableTok{DATA}\OperatorTok{=}\StringTok{"./data/trimmed"}
+
+\ControlFlowTok{for}\NormalTok{ file }\KeywordTok{in} \VariableTok{$\{DATA\}}\NormalTok{/SRR}\PreprocessorTok{*}\NormalTok{\_1.trimmed.fastq.gz}\KeywordTok{;} \ControlFlowTok{do}
+  \VariableTok{srr}\OperatorTok{=}\VariableTok{$(}\FunctionTok{basename} \StringTok{"}\VariableTok{$file}\StringTok{"}\NormalTok{ \_1.trimmed.fastq.gz}\VariableTok{)}
+
+  \BuiltInTok{echo} \StringTok{"Submitting }\VariableTok{$srr}\StringTok{"}
+
+  \CommentTok{\# Salmon}
+  \ExtensionTok{qsub}\NormalTok{ ./src/salmon\_quant\_reads.sh }\VariableTok{$srr} \CommentTok{\# SE}
+  \ExtensionTok{qsub}\NormalTok{ ./src/salmon\_quant\_reads.sh }\AttributeTok{{-}p} \VariableTok{$srr} \CommentTok{\# PE}
+
+\ControlFlowTok{done}
+\end{Highlighting}
+\end{Shaded}
+
+Una vez que los trabajos han terminado, podemos revisar los resultados:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{ls} \AttributeTok{{-}lh}\NormalTok{ ./results/aligned/salmon\_}\PreprocessorTok{*}\NormalTok{/}\PreprocessorTok{*}\NormalTok{\_quant }\KeywordTok{|} \FunctionTok{head} \KeywordTok{\&\&} \DataTypeTok{\textbackslash{}}
+\FunctionTok{ls} \AttributeTok{{-}lh}\NormalTok{ ./results/aligned/salmon\_}\PreprocessorTok{*}\NormalTok{/}\PreprocessorTok{*}\NormalTok{\_quant }\KeywordTok{|} \FunctionTok{tail}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+./results/aligned/salmon_PE/SRR9126677_quant:
+total 13M
+drwxr-xr-x 2 majiso students 167 Apr 12 20:06 aux_info
+-rw-r--r-- 1 majiso students 321 Apr 12 20:03 cmd_info.json
+-rw-r--r-- 1 majiso students 624 Apr 12 20:06 lib_format_counts.json
+drwxr-xr-x 2 majiso students  34 Apr 12 20:06 libParams
+drwxr-xr-x 2 majiso students  38 Apr 12 19:48 logs
+-rw-r--r-- 1 majiso students 13M Apr 12 20:06 quant.sf
+
+./results/aligned/salmon_PE/SRR9126772_quant:
+ls: write error: Broken pipe
+-rw-r--r-- 1 majiso students 13M Apr 12 20:05 quant.sf
+
+./results/aligned/salmon_SE/SRR9127505_quant:
+total 13M
+drwxr-xr-x 2 majiso students 167 Apr 12 20:04 aux_info
+-rw-r--r-- 1 majiso students 265 Apr 12 19:55 cmd_info.json
+-rw-r--r-- 1 majiso students 561 Apr 12 20:04 lib_format_counts.json
+drwxr-xr-x 2 majiso students  34 Apr 12 20:04 libParams
+drwxr-xr-x 2 majiso students  38 Apr 12 19:48 logs
+-rw-r--r-- 1 majiso students 13M Apr 12 20:04 quant.sf
+\end{verbatim}
+
+\subsubsection{Estadísticas}\label{estaduxedsticas}
+
+En los \texttt{\textless{}SRR\textgreater{}\_time.log} quedan
+registrados las tasas de \emph{mapping} y los tiempos de ejecución, por
+lo que es posible ver estadísticas básicas por modo de ejecución:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Porcentaje de mapeo en la línea del log}
+\KeywordTok{def}\NormalTok{ extract\_percentage(line):}
+\NormalTok{  match }\OperatorTok{=}\NormalTok{ re.search(}\VerbatimStringTok{r"}\KeywordTok{(}\DecValTok{\textbackslash{}d}\OperatorTok{+}\KeywordTok{(}\CharTok{\textbackslash{}.}\DecValTok{\textbackslash{}d}\OperatorTok{+}\KeywordTok{)}\OperatorTok{?}\KeywordTok{(}\VerbatimStringTok{e}\PreprocessorTok{[{-}+]}\OperatorTok{?}\DecValTok{\textbackslash{}d}\OperatorTok{+}\KeywordTok{)}\OperatorTok{?}\KeywordTok{)}\VerbatimStringTok{\%"}\NormalTok{, line)}
+  \ControlFlowTok{return} \BuiltInTok{float}\NormalTok{(match.group(}\DecValTok{1}\NormalTok{)) }\ControlFlowTok{if}\NormalTok{ match }\ControlFlowTok{else} \VariableTok{None}
+
+\CommentTok{\# Lista de dicts para almacenar la información}
+\NormalTok{records }\OperatorTok{=}\NormalTok{ []}
+
+\ControlFlowTok{for} \BuiltInTok{file} \KeywordTok{in}\NormalTok{ glob.glob(}\StringTok{"./results/aligned/salmon\_*/*time.log"}\NormalTok{):}
+
+  \CommentTok{\# Log de tiempo y recursos correspondiente}
+  \ControlFlowTok{with} \BuiltInTok{open}\NormalTok{(}\BuiltInTok{file}\NormalTok{) }\ImportTok{as}\NormalTok{ f:}
+\NormalTok{    text }\OperatorTok{=}\NormalTok{ f.read()}
+
+  \CommentTok{\# Minutos, segundos y decimales si hay}
+\NormalTok{  time\_match }\OperatorTok{=}\NormalTok{ re.search(}\VerbatimStringTok{r"Elapsed}\DecValTok{.}\OperatorTok{*}\VerbatimStringTok{: }\KeywordTok{(}\DecValTok{\textbackslash{}d}\OperatorTok{+}\KeywordTok{)}\VerbatimStringTok{:}\KeywordTok{(}\DecValTok{\textbackslash{}d}\OperatorTok{+}\CharTok{\textbackslash{}.}\OperatorTok{?}\DecValTok{\textbackslash{}d}\OperatorTok{*}\KeywordTok{)}\VerbatimStringTok{"}\NormalTok{, text)}
+
+  \CommentTok{\# Tiempo en segundos}
+\NormalTok{  time\_sec }\OperatorTok{=} \VariableTok{None}
+  \ControlFlowTok{if}\NormalTok{ time\_match:}
+    \CommentTok{\# group(n) recupera lo capturado en el n{-}ésimo \textquotesingle{}()\textquotesingle{}}
+\NormalTok{    minutes }\OperatorTok{=} \BuiltInTok{int}\NormalTok{(time\_match.group(}\DecValTok{1}\NormalTok{))}
+\NormalTok{    seconds }\OperatorTok{=} \BuiltInTok{float}\NormalTok{(time\_match.group(}\DecValTok{2}\NormalTok{))}
+\NormalTok{    time\_sec }\OperatorTok{=}\NormalTok{ minutes}\OperatorTok{*}\DecValTok{60} \OperatorTok{+}\NormalTok{ seconds }\CommentTok{\# Para poder plotear facilmente}
+
+  \CommentTok{\# Metadatos a partir del path}
+\NormalTok{  folder }\OperatorTok{=}\NormalTok{ (path\_parts }\OperatorTok{:=} \BuiltInTok{file}\NormalTok{.split(}\StringTok{"/"}\NormalTok{))[}\OperatorTok{{-}}\DecValTok{2}\NormalTok{] }\CommentTok{\# SE o PE}
+\NormalTok{  \_, mode }\OperatorTok{=}\NormalTok{ folder.split(}\StringTok{"\_"}\NormalTok{)}
+\NormalTok{  sample }\OperatorTok{=}\NormalTok{ os.path.basename(}\BuiltInTok{file}\NormalTok{).split(}\StringTok{"\_"}\NormalTok{)[}\DecValTok{0}\NormalTok{] }\CommentTok{\# \textless{}SRR\textgreater{}.log {-}{-}\textgreater{} \textless{}SRR\textgreater{}}
+
+  \CommentTok{\# Información del alineamiento}
+\NormalTok{  mapping\_rate }\OperatorTok{=}\NormalTok{ shorter\_than\_k }\OperatorTok{=} \VariableTok{None}
+
+  \ControlFlowTok{for}\NormalTok{ line }\KeywordTok{in}\NormalTok{ text.splitlines():}
+    \ControlFlowTok{if} \StringTok{"Mapping rate"} \KeywordTok{in}\NormalTok{ line:}
+\NormalTok{      mapping\_rate }\OperatorTok{=}\NormalTok{ extract\_percentage(line)}
+    \ControlFlowTok{elif} \StringTok{"shorter than the k"} \KeywordTok{in}\NormalTok{ line:}
+\NormalTok{      shorter\_than\_k }\OperatorTok{=}\NormalTok{ extract\_percentage(line)}
+    \ControlFlowTok{if}\NormalTok{ mapping\_rate }\KeywordTok{and}\NormalTok{ shorter\_than\_k:}
+      \ControlFlowTok{break}
+
+  \CommentTok{\# Dict con la información del alineamiento}
+\NormalTok{  records.append(\{}
+    \CommentTok{\# Muestra}
+    \StringTok{"Sample"}\NormalTok{: sample,}
+    \StringTok{"Tool"}\NormalTok{: }\StringTok{"Salmon"}\NormalTok{,}
+    \StringTok{"Mode"}\NormalTok{: mode,}
+    \CommentTok{\# Recursos}
+    \StringTok{"Time (s)"}\NormalTok{: time\_sec,}
+    \CommentTok{\# Estadísticas de alineamiento}
+    \StringTok{"Mapping rate (\%)"}\NormalTok{: mapping\_rate,}
+    \StringTok{"Fragments shorter than k=25 (\%)"}\NormalTok{: shorter\_than\_k}
+\NormalTok{  \})}
+
+\NormalTok{df }\OperatorTok{=}\NormalTok{ pd.DataFrame(records)}
+\end{Highlighting}
+\end{Shaded}
+
+El dataset tiene la siguiente estructura:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\BuiltInTok{print}\NormalTok{(df.head())}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+       Sample    Tool  ... Mapping rate (%)  Fragments shorter than k=25 (%)
+0  SRR9127099  Salmon  ...          66.9069                         0.000847
+1  SRR9126772  Salmon  ...          68.4728                         0.000291
+2  SRR9126677  Salmon  ...          65.3444                         0.000260
+3  SRR9127505  Salmon  ...          63.5842                         0.000296
+4  SRR9127017  Salmon  ...          64.2127                         0.002020
+
+[5 rows x 6 columns]
+\end{verbatim}
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{tarea_2_files/figure-pdf/Plots de tiempos y estadísticas-1.pdf}}
+
+}
+
+\caption{Boxplot de tiempos de ejecución por modo de ejecución (SE vs
+PE) para los resultados de Salmon}
+
+\end{figure}%
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{tarea_2_files/figure-pdf/Plots de mapeo a transcritos-3.pdf}}
+
+}
+
+\caption{Boxplot de tasas de mapeo a transcritos por modo de ejecución
+(SE vs PE) para los resultados de Salmon}
+
+\end{figure}%
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{tarea_2_files/figure-pdf/Plots de fragmentos cortos-5.pdf}}
+
+}
+
+\caption{Boxplot de fragmentos más cortos que la longitud del k-mer
+(k=25) por modo de ejecución (SE vs PE) para los resultados de Salmon}
+
+\end{figure}%
+
+\subsubsection{Tximport}\label{tximport}
+
+Hasta este punto se obtuvieron los \textbf{\emph{reads} por transcrito}
+pero el análisis de \textbf{expresión diferencial} demanda
+\textbf{\emph{reads} por gen}. Para obtener esta información es
+necesario conseguir el archivo \emph{GTF} (Gene Transfer Format), una
+versión extendida del \emph{GFF}. con información de \textbf{qué gen
+corresponde a cada transcrito} en su \textbf{novena columna} (\emph{{GTF
+format}} (n.d.)).
+
+Dado que nuestro índice es \texttt{mm39.gencode.M36.salmon}, buscamos en
+la página de
+\href{https://www.gencodegenes.org/mouse/releases.html}{\emph{releases}
+de \emph{Gencode}} el
+\href{https://www.gencodegenes.org/mouse/release_M36.html}{\emph{GTF}
+del genoma de ratón \textbf{mm39} con anotación \textbf{M36}} (Harrow et
+al. (2012)). Observamos las siguientes opciones de archivos:
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{./data/images/GTF_files.mm39.gencode.M36.png}}
+
+}
+
+\caption{Opciones de archivos GTF en Gencode para la anotación M36
+(GRCm39)}
+
+\end{figure}%
+
+Se optó por descargar el archivo de \textbf{regiones primarias} y
+\emph{comprehensive gene annotation} para conseguir todos los
+transcritos y con el fin de considerar \emph{scaffolds} sin llegar a
+meter ruido con haplotipos o secuencias alternativas:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{mkdir} \AttributeTok{{-}p}\NormalTok{ ./data/gtf}
+
+\FunctionTok{wget} \AttributeTok{{-}O}\NormalTok{ ./data/gtf/mm39.gencode.M36.PRI.gtf.gz }\DataTypeTok{\textbackslash{}}
+\NormalTok{  https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode\_mouse/release\_M36/}\DataTypeTok{\textbackslash{}}
+\NormalTok{  gencode.vM36.primary\_assembly.annotation.gtf.gz}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{ls} \AttributeTok{{-}lh}\NormalTok{ ./data/gtf/mm39.gencode.M36.PRI.gtf.gz}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+-rw-r--r-- 1 majiso students 36M Oct 17  2024 ./data/gtf/mm39.gencode.M36.PRI.gtf.gz
+\end{verbatim}
+
+Ya con el \emph{GTF}, se usa la función \texttt{tximport} del paquete
+homónimo de \texttt{R} (Michael Love {[}Cre Aut{]} (2017)) para sumar
+los \textbf{\emph{reads} por transcrito a nivel de gen} mediante el
+\emph{script} \texttt{./src/salmon\_tximport.R}:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{gtf }\OtherTok{\textless{}{-}} \FunctionTok{import}\NormalTok{(}\StringTok{"./data/gtf/mm39.gencode.M36.PRI.gtf.gz"}\NormalTok{)}
+\NormalTok{tx2gene }\OtherTok{\textless{}{-}} \FunctionTok{as.data.frame}\NormalTok{(gtf)}
+
+\CommentTok{\# Solo el mapeo transcrit{-}gen de los transcritos}
+\NormalTok{tx2gene }\OtherTok{\textless{}{-}}\NormalTok{ tx2gene[tx2gene}\SpecialCharTok{$}\NormalTok{type }\SpecialCharTok{==} \StringTok{"transcript"}\NormalTok{, }\FunctionTok{c}\NormalTok{(}\StringTok{"transcript\_id"}\NormalTok{, }\StringTok{"gene\_id"}\NormalTok{)]}
+\NormalTok{tx2gene }\OtherTok{\textless{}{-}} \FunctionTok{unique}\NormalTok{(tx2gene)}
+
+\CommentTok{\# Sin sufijo de versión para homogenizar con Salmon}
+\NormalTok{tx2gene}\SpecialCharTok{$}\NormalTok{transcript\_id }\OtherTok{\textless{}{-}} \FunctionTok{sub}\NormalTok{(}\StringTok{"}\SpecialCharTok{\textbackslash{}\textbackslash{}}\StringTok{..*"}\NormalTok{, }\StringTok{""}\NormalTok{, tx2gene}\SpecialCharTok{$}\NormalTok{transcript\_id)}
+
+\CommentTok{\# Función en R}
+\NormalTok{run\_tximport }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(base\_dir) \{}
+
+  \CommentTok{\# Archivos quant.sf recursivamente}
+\NormalTok{  files }\OtherTok{\textless{}{-}} \FunctionTok{list.files}\NormalTok{(}
+\NormalTok{    base\_dir,}
+    \AttributeTok{pattern =} \StringTok{"quant.sf"}\NormalTok{,}
+    \AttributeTok{full.names =} \ConstantTok{TRUE}\NormalTok{,}
+    \AttributeTok{recursive =} \ConstantTok{TRUE}
+\NormalTok{  )}
+
+  \CommentTok{\# SRR como nombres}
+  \FunctionTok{names}\NormalTok{(files) }\OtherTok{\textless{}{-}} \FunctionTok{gsub}\NormalTok{(}\StringTok{"\_quant"}\NormalTok{, }\StringTok{""}\NormalTok{, }\FunctionTok{basename}\NormalTok{(}\FunctionTok{dirname}\NormalTok{(files)))}
+
+  \CommentTok{\#Cuantificación de Salmon}
+\NormalTok{  txi }\OtherTok{\textless{}{-}} \FunctionTok{tximport}\NormalTok{(}
+\NormalTok{    files,}
+    \AttributeTok{type =} \StringTok{"salmon"}\NormalTok{,}
+    \AttributeTok{tx2gene =}\NormalTok{ tx2gene,}
+    \AttributeTok{countsFromAbundance =} \StringTok{"lengthScaledTPM"}\NormalTok{,}
+    \AttributeTok{ignoreTxVersion =} \ConstantTok{TRUE}
+\NormalTok{  )}
+
+  \FunctionTok{return}\NormalTok{(txi)}
+\NormalTok{\}}
+
+\CommentTok{\# Para SE y PE}
+\NormalTok{txi\_pe }\OtherTok{\textless{}{-}} \FunctionTok{run\_tximport}\NormalTok{(}\StringTok{"./results/aligned/salmon\_PE"}\NormalTok{)}
+\NormalTok{txi\_se }\OtherTok{\textless{}{-}} \FunctionTok{run\_tximport}\NormalTok{(}\StringTok{"./results/aligned/salmon\_SE"}\NormalTok{)}
+
+\CommentTok{\# Guardado}
+\NormalTok{save\_tsv }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(txi, name) \{}
+  \FunctionTok{write.table}\NormalTok{(}
+\NormalTok{    txi}\SpecialCharTok{$}\NormalTok{counts,}
+\NormalTok{    name,}
+    \AttributeTok{sep =} \StringTok{"}\SpecialCharTok{\textbackslash{}t}\StringTok{"}\NormalTok{,}
+    \AttributeTok{quote =} \ConstantTok{FALSE}\NormalTok{,}
+    \AttributeTok{col.names =} \ConstantTok{NA}
+\NormalTok{  )}
+\NormalTok{\}}
+
+\FunctionTok{save\_tsv}\NormalTok{(txi\_se, }\StringTok{"./results/aligned/salmon\_SE/counts\_per\_gene.txt"}\NormalTok{)}
+\FunctionTok{save\_tsv}\NormalTok{(txi\_pe, }\StringTok{"./results/aligned/salmon\_PE/counts\_per\_gene.txt"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{txi\_spe\_df }\OperatorTok{=}\NormalTok{ (}
+\NormalTok{  pd.read\_csv(}\StringTok{"./results/aligned/salmon\_PE/counts\_per\_gene.txt"}\NormalTok{,}
+\NormalTok{  sep}\OperatorTok{=}\StringTok{"}\CharTok{\textbackslash{}t}\StringTok{"}\NormalTok{,}
+\NormalTok{  index\_col}\OperatorTok{=}\DecValTok{0}\NormalTok{)}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Dimensiones del conteo por gen:
+(76971, 8)
+\end{verbatim}
+
+\begin{verbatim}
+Primeras filas del conteo por gen:
+                        SRR9126677   SRR9126772  ...   SRR9127346   SRR9127505
+ENSMUSG00000000001.5   1495.998832  1731.446725  ...  1663.111817  1185.046743
+ENSMUSG00000000003.16     0.000000     0.000000  ...     0.000000     0.000000
+ENSMUSG00000000028.16     0.000000     0.000000  ...     2.648451     0.834152
+ENSMUSG00000000031.20     2.457077     0.000000  ...     1.278014     0.000000
+ENSMUSG00000000037.18     0.000000     0.000000  ...     4.003013     1.760169
+
+[5 rows x 8 columns]
+\end{verbatim}
+
+\subsection{Alineamientos}\label{alineamientos}
+
+Los alineamientos al genoma de referencia se realizaron previamente con
+\texttt{STAR} (Dobin et al. (2012)) y \texttt{HISAT2} (Kim et al.
+(2019)) en la tarea 1, por lo que se recuperan los archivos \texttt{BAM}
+generados para hacer los \emph{pileups} y obtener los conteos por gen.
+
+\subsubsection{Pileups}\label{pileups}
+
+El objetivo de los \emph{pileups} es visualizar la cobertura de las
+lecturas a lo largo de las regiones genómicas de interés, lo que puede
+ayudar a identificar patrones de expresión y posibles artefactos en los
+datos.
+
+\paragraph{Samtools}\label{samtools}
+
+Antes de hacer propiamente los \emph{pileups}, es conveniente usar
+\texttt{samtools} (Li et al. (2009)) para filtrar los archivos
+\texttt{BAM} de forma que solo queden los alineamientos con
+\emph{Mapping quality} \textless{} 10 (\emph{E-value} \textgreater{}
+0.1), el cual es considerado el filtro estándar en \emph{pipelines} de
+transcriptómica, y ordenar los alineamientos en estos.
+
+Una vez estén bien los \texttt{BAM}, es necesario \emph{indexarlos} para
+poder optimizar la naveación, búsqueda y lectura al interior de estos.
+
+Por último, aprovechamos el ciclo para contar las reads alineadas
+
+\begin{quote}
+En este caso todos los archivos \texttt{SAM} habían sido previamente
+convertidos a \texttt{BAM} y eliminados en \texttt{./tarea\_1.qmd}, por
+lo que no se usa la opción \texttt{-S}
+\end{quote}
+
+\begin{quote}
+Se usará el sufijo \texttt{\_fs} para denotar \emph{filtered and sorted}
+\end{quote}
+
+\begin{quote}
+El filtrado y sorteo se aplicará a todos los \texttt{BAM}, sin importar
+el alineador o modo de ejecución, aunque el \emph{pileup} solo se hará
+con los \emph{PE}, según lo solicitado en la tarea
+\end{quote}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ControlFlowTok{for}\NormalTok{ file }\KeywordTok{in}\NormalTok{ results/aligned/}\PreprocessorTok{*}\NormalTok{/}\PreprocessorTok{*}\NormalTok{.bam}\KeywordTok{;} \ControlFlowTok{do}
+  \VariableTok{dir}\OperatorTok{=}\VariableTok{$(}\FunctionTok{dirname} \StringTok{"}\VariableTok{$file}\StringTok{"}\VariableTok{)}
+  \VariableTok{base}\OperatorTok{=}\VariableTok{$(}\FunctionTok{basename} \StringTok{"}\VariableTok{$file}\StringTok{"}\NormalTok{ .bam}\VariableTok{)}
+
+  \CommentTok{\# Detectar modo desde carpeta}
+  \VariableTok{parent}\OperatorTok{=}\VariableTok{$(}\FunctionTok{basename} \StringTok{"}\VariableTok{$dir}\StringTok{"}\VariableTok{)}
+
+  \CommentTok{\# Filtro y sorteo}
+  \VariableTok{fs\_file}\OperatorTok{=}\StringTok{"}\VariableTok{$\{dir\}}\StringTok{/}\VariableTok{$\{base\}}\StringTok{.fs.bam"}
+  \ExtensionTok{samtools}\NormalTok{ view }\AttributeTok{{-}b} \AttributeTok{{-}q}\NormalTok{ 10 }\StringTok{"}\VariableTok{$file}\StringTok{"} \KeywordTok{|} \DataTypeTok{\textbackslash{}}
+  \ExtensionTok{samtools}\NormalTok{ sort }\AttributeTok{{-}{-}threads}\NormalTok{ 8 }\AttributeTok{{-}T} \StringTok{"}\VariableTok{$\{dir\}}\StringTok{/}\VariableTok{$\{base\}}\StringTok{.tmp"} \AttributeTok{{-}o} \StringTok{"}\VariableTok{$\{fs\_file\}}\StringTok{"}
+
+  \CommentTok{\# Indexado}
+  \ExtensionTok{samtools}\NormalTok{ index }\StringTok{"}\VariableTok{$\{fs\_file\}}\StringTok{"}
+
+  \CommentTok{\# flag 64 solo para PE}
+  \VariableTok{flag}\OperatorTok{=}\StringTok{""}
+  \ControlFlowTok{if} \KeywordTok{[[} \StringTok{"}\VariableTok{$parent}\StringTok{"} \OtherTok{==} \PreprocessorTok{*}\NormalTok{PE }\KeywordTok{]];} \ControlFlowTok{then}
+    \VariableTok{flag}\OperatorTok{=}\StringTok{"{-}f 64 "}
+  \ControlFlowTok{fi}
+
+  \CommentTok{\# Conteo de reads alineadas}
+  \ExtensionTok{samtools}\NormalTok{ view }\VariableTok{$\{flag\}}\NormalTok{{-}c }\StringTok{"}\VariableTok{$fs\_file}\StringTok{"} \OperatorTok{\textgreater{}} \StringTok{"}\VariableTok{$\{dir\}}\StringTok{/}\VariableTok{$\{base\}}\StringTok{.fs\_counts.txt"}
+\ControlFlowTok{done}
+\end{Highlighting}
+\end{Shaded}
+
+Confirmamos que se hayan generado todos los archivos \texttt{fs.bam},
+\texttt{fs.bam.bai} y \texttt{fs\_counts.txt}:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{ls}\NormalTok{ results/aligned/}\PreprocessorTok{*}\NormalTok{/}\PreprocessorTok{*}\NormalTok{fs.bam }\KeywordTok{|} \FunctionTok{wc} \AttributeTok{{-}l}
+\FunctionTok{ls}\NormalTok{ results/aligned/}\PreprocessorTok{*}\NormalTok{/}\PreprocessorTok{*}\NormalTok{fs.bam.bai }\KeywordTok{|} \FunctionTok{wc} \AttributeTok{{-}l}
+\FunctionTok{ls}\NormalTok{ results/aligned/}\PreprocessorTok{*}\NormalTok{/}\PreprocessorTok{*}\NormalTok{fs\_counts.txt }\KeywordTok{|} \FunctionTok{wc} \AttributeTok{{-}l}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+32
+32
+32
+\end{verbatim}
+
+\paragraph{Blacklist}\label{blacklist}
+
+Con el objetivo de evitar el mayor ruido sistemático posible, se puede
+hacer uso de una \emph{blacklist}. En dado caso es necesario conseguir
+el archivo \texttt{bed} correspondiente antes de hacer el pileup.
+
+Se eligió \href{https://www.encodeproject.org}{\emph{ENCODE}} como punto
+de partida por su objetivo de identificar y caracterizar elementos
+funcionales de genomas mediante datos experimentales . Posteriormente,
+se buscó en el repositorio de \emph{Github} del grupo de Alan P. Boyle
+(Amemiya et al. (2019)) de entre un compilado de \emph{blacklist}s
+basadas en los experimentos de \emph{ENCODE} pero solo se encontró una
+para el genoma \textbf{mm10}.
+
+En estos escenarios y habiendo leído el
+\href{https://github.com/Boyle-Lab/Blacklist/issues/25}{\emph{issue}
+correspondiente}, las alternativas son:
+
+\begin{itemize}
+\item
+  Prescindir de una \emph{blacklist} y hacer el pileup directamente
+\item
+  Hacer (o usar) una \emph{blacklist} personalizada a partir de los
+  datos experimentales disponibles
+\item
+  Usar la \emph{blacklist} de \textbf{mm10} y hacer (o conseguir)
+  \emph{liftover} a \textbf{mm39}
+\end{itemize}
+
+Para propósitos de esta tarea se optó por \textbf{no} incluir una
+\emph{blacklist}, con el objeto de no utilizar datos no estandarizados
+ni introducir sesgos adicionales mediante un \emph{liftover}.
+
+\paragraph{bamCoverage}\label{bamcoverage}
+
+Se usa \texttt{bamCoverage}, de \texttt{deepTools} (Ramírez et al.
+(2016)), para hacer el \emph{pileup} con una ventana (\emph{bin}) de
+20\emph{bp} y generar archivos \texttt{bw} visualizables en \emph{genome
+browsers}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ExtensionTok{conda}\NormalTok{ activate deeptools}
+
+\ControlFlowTok{for}\NormalTok{ file }\KeywordTok{in}\NormalTok{ results/aligned/}\PreprocessorTok{*}\NormalTok{PE/}\PreprocessorTok{*}\NormalTok{fs.bam}\KeywordTok{;} \ControlFlowTok{do}
+  \VariableTok{dir}\OperatorTok{=}\VariableTok{$(}\FunctionTok{dirname} \StringTok{"}\VariableTok{$file}\StringTok{"}\VariableTok{)}
+  \VariableTok{base}\OperatorTok{=}\VariableTok{$(}\FunctionTok{basename} \StringTok{"}\VariableTok{$file}\StringTok{"}\NormalTok{ .bam}\VariableTok{)}
+
+  \VariableTok{bw\_file}\OperatorTok{=}\StringTok{"}\VariableTok{$\{dir\}}\StringTok{/}\VariableTok{$\{base\}}\StringTok{.bw"}
+
+  \ExtensionTok{bamCoverage} \AttributeTok{{-}p}\NormalTok{ 8 }\AttributeTok{{-}b} \StringTok{"}\VariableTok{$\{file\}}\StringTok{"} \AttributeTok{{-}o} \StringTok{"}\VariableTok{$\{bw\_file\}}\StringTok{"} \DataTypeTok{\textbackslash{}}
+  \AttributeTok{{-}bs}\NormalTok{ 20 }\AttributeTok{{-}{-}normalizeUsing}\NormalTok{ BPM }\AttributeTok{{-}{-}skipNAs} \DataTypeTok{\textbackslash{}}
+  \AttributeTok{{-}{-}ignoreDuplicates} \AttributeTok{{-}{-}samFlagInclude}\NormalTok{ 64}
+\ControlFlowTok{done}
+
+\ExtensionTok{conda}\NormalTok{ deactivate}
+\end{Highlighting}
+\end{Shaded}
+
+Constatamos que se hayan generado los 8 archivos \texttt{bw} de las
+muestras por cada alineador (16 en total):
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{ls}\NormalTok{ results/aligned/}\PreprocessorTok{*}\NormalTok{PE/}\PreprocessorTok{*}\NormalTok{fs.bw }\KeywordTok{|} \FunctionTok{wc} \AttributeTok{{-}l}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+16
+\end{verbatim}
+
+\paragraph{Visualización de pileups}\label{visualizaciuxf3n-de-pileups}
+
+Es posible visualizar los resultados de los \emph{pileups} con
+herramientas como \href{https://igv.org}{\emph{IGV}} o
+\href{https://genome.ucsc.edu}{\emph{UCSC Genome Browser}}. Estos
+permiten cargar los archivos \texttt{bw} generados y explorar la
+cobertura de las lecturas a lo largo de las regiones genómicas de
+interés.
+
+Para ello, se bajan los archivos \texttt{bw} y el \emph{GTF} a un
+entorno local y se cargan en el navegador de genomas.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{scp}\NormalTok{ majiso@chaac.lcg.unam.mx:}\DataTypeTok{\textbackslash{}}
+\StringTok{\textquotesingle{}/export/space3/users/majiso/LCG\_Gen22/LCG\_Sem4/Transcriptomica/\textbackslash{}}
+\StringTok{Tabula\_Muris\_Transcriptomics\_2026/results/aligned/*PE/*fs.bw\textquotesingle{}}\NormalTok{ .}
+\FunctionTok{scp}\NormalTok{ majiso@chaac.lcg.unam.mx:}\DataTypeTok{\textbackslash{}}
+\StringTok{\textquotesingle{}/export/space3/users/majiso/LCG\_Gen22/LCG\_Sem4/Transcriptomica/\textbackslash{}}
+\StringTok{Tabula\_Muris\_Transcriptomics\_2026/data/gtf/mm39.gencode.M36.PRI.gtf.gz\textquotesingle{}}\NormalTok{ .}
+\end{Highlighting}
+\end{Shaded}
+
+Este es un ejemplo de visualización en \emph{IGV} (Robinson et al.
+(2011)):
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{./data/images/igv_example.png}}
+
+}
+
+\caption{Visualización de pileups en IGV para los SRRs 9126677 y
+9126772, con Hisat2 y Star}
+
+\end{figure}%
+
+\subsubsection{Feature Counts}\label{feature-counts}
+
+Para obtener un conteo de lecturas por gen a partir de los archivos
+\texttt{BAM}, se usa \texttt{featureCounts}, del paquete
+\texttt{Subread} (Liao et al. (2013)). Este programa asigna \emph{reads}
+a genes basándose en un archivo de anotación, como \emph{GFF3} o el
+\emph{GTF} descargado previamente.
+
+Se utiliza el script \texttt{make\_featureCounts.sh}:
+
+\begin{quote}
+Se aprovecha que \texttt{featureCounts} puede procesar múltiples
+archivos \texttt{BAM} a la vez para hacer un conteo más eficiente, por
+lo que se hace un ciclo para cada modo de ejecución (\emph{SE} y
+\emph{PE})
+\end{quote}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\#!/bin/bash}
+\CommentTok{\#$ {-}cwd}
+\CommentTok{\#$ {-}o results/featureCounts/featureCounts\_$JOB\_ID.out}
+\CommentTok{\#$ {-}e results/featureCounts/featureCounts\_$JOB\_ID.err}
+
+\BuiltInTok{set} \AttributeTok{{-}euo}\NormalTok{ pipefail}
+
+\CommentTok{\# Default single{-}end}
+\VariableTok{MODE}\OperatorTok{=}\StringTok{"SE"}
+
+\CommentTok{\# Flag para paired{-}end}
+\ControlFlowTok{while} \BuiltInTok{getopts} \StringTok{"p"} \VariableTok{opt}\KeywordTok{;} \ControlFlowTok{do} \CommentTok{\# Manejo de flags}
+  \ControlFlowTok{case} \VariableTok{$opt} \KeywordTok{in}
+    \SpecialStringTok{p}\KeywordTok{)}
+      \VariableTok{MODE}\OperatorTok{=}\StringTok{"PE"}
+      \ControlFlowTok{;;}
+  \ControlFlowTok{esac}
+\ControlFlowTok{done}
+
+\CommentTok{\# Elimina argumentos ya procesados por getopts}
+\BuiltInTok{shift} \VariableTok{$((OPTIND} \OperatorTok{{-}}\DecValTok{1}\VariableTok{))}
+
+\VariableTok{BAM\_PATH}\OperatorTok{=}\VariableTok{$1}
+\VariableTok{GTF}\OperatorTok{=}\StringTok{"./data/gtf/mm39.gencode.M36.PRI.gtf.gz"}
+
+\VariableTok{LOG}\OperatorTok{=}\StringTok{"}\VariableTok{$\{BAM\_PATH\}}\StringTok{/featureCounts\_log.txt"}
+\BuiltInTok{echo} \StringTok{"Starting job on }\VariableTok{$(}\FunctionTok{hostname}\VariableTok{)}\StringTok{"} \OperatorTok{\textgreater{}\textgreater{}} \StringTok{"}\VariableTok{$LOG}\StringTok{"}
+\BuiltInTok{echo} \StringTok{"FeatureCounts"} \OperatorTok{\textgreater{}\textgreater{}} \StringTok{"}\VariableTok{$LOG}\StringTok{"}
+\BuiltInTok{echo} \AttributeTok{{-}e} \StringTok{"\textbackslash{}tMode: }\VariableTok{$MODE}\StringTok{"} \OperatorTok{\textgreater{}\textgreater{}} \StringTok{"}\VariableTok{$LOG}\StringTok{"}
+\BuiltInTok{echo} \AttributeTok{{-}e} \StringTok{"\textbackslash{}tPath: }\VariableTok{$BAM\_PATH}\StringTok{"} \OperatorTok{\textgreater{}\textgreater{}} \StringTok{"}\VariableTok{$LOG}\StringTok{"}
+\BuiltInTok{echo} \StringTok{"Date: }\VariableTok{$(}\FunctionTok{date}\VariableTok{)}\StringTok{"} \OperatorTok{\textgreater{}\textgreater{}} \StringTok{"}\VariableTok{$LOG}\StringTok{"}
+
+\ExtensionTok{conda}\NormalTok{ activate subread}
+
+\VariableTok{FLAGS\_PE}\OperatorTok{=}\StringTok{""}
+\ControlFlowTok{if} \BuiltInTok{[} \StringTok{"}\VariableTok{$MODE}\StringTok{"} \OtherTok{=} \StringTok{"PE"} \BuiltInTok{]}\KeywordTok{;} \ControlFlowTok{then}
+  \CommentTok{\# Ambas flags en la misma variable}
+  \VariableTok{FLAGS\_PE}\OperatorTok{=}\StringTok{"{-}p {-}B "}
+\ControlFlowTok{fi}
+
+\CommentTok{\# Comando con medición de tiempo y recursos}
+\ExtensionTok{/usr/bin/time} \AttributeTok{{-}v}\NormalTok{ featureCounts }\DataTypeTok{\textbackslash{}}
+  \AttributeTok{{-}o} \StringTok{"}\VariableTok{$\{BAM\_PATH\}}\StringTok{/counts\_per\_gene.txt"} \DataTypeTok{\textbackslash{}}
+  \AttributeTok{{-}T}\NormalTok{ 8 }\DataTypeTok{\textbackslash{}}
+  \AttributeTok{{-}a} \StringTok{"}\VariableTok{$\{GTF\}}\StringTok{"} \DataTypeTok{\textbackslash{}}
+  \AttributeTok{{-}{-}largestOverlap} \DataTypeTok{\textbackslash{}}
+  \VariableTok{$\{FLAGS\_PE\}}\NormalTok{{-}s 2 }\DataTypeTok{\textbackslash{}}
+  \StringTok{"}\VariableTok{$\{BAM\_PATH\}}\StringTok{"}\NormalTok{/}\PreprocessorTok{*}\NormalTok{fs.bam }\DataTypeTok{\textbackslash{}}
+  \DecValTok{2}\OperatorTok{\textgreater{}\textgreater{}} \StringTok{"}\VariableTok{$\{LOG\}}\StringTok{"}
+
+\ExtensionTok{conda}\NormalTok{ deactivate}
+\end{Highlighting}
+\end{Shaded}
+
+Y lo ejecutamos para cada modo de ejecución:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\VariableTok{SCRIPT}\OperatorTok{=}\StringTok{"./src/make\_featureCounts.sh"}
+\VariableTok{ALIGN\_PATH}\OperatorTok{=}\StringTok{"./results/aligned"}
+
+\ExtensionTok{qsub} \StringTok{"}\VariableTok{$SCRIPT}\StringTok{"} \StringTok{"}\VariableTok{$\{ALIGN\_PATH\}}\StringTok{/hisat2\_SE"}
+\ExtensionTok{qsub} \StringTok{"}\VariableTok{$SCRIPT}\StringTok{"} \AttributeTok{{-}p} \StringTok{"}\VariableTok{$\{ALIGN\_PATH\}}\StringTok{/hisat2\_PE"}
+
+\ExtensionTok{qsub} \StringTok{"}\VariableTok{$SCRIPT}\StringTok{"} \StringTok{"}\VariableTok{$\{ALIGN\_PATH\}}\StringTok{/star\_SE"}
+\ExtensionTok{qsub} \StringTok{"}\VariableTok{$SCRIPT}\StringTok{"} \AttributeTok{{-}p} \StringTok{"}\VariableTok{$\{ALIGN\_PATH\}}\StringTok{/star\_PE"}
+\end{Highlighting}
+\end{Shaded}
+
+Una vez que los trabajos han terminado, podemos revisar los tiempos de
+ejecución según el modo de ejecución:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+
+
+\FunctionTok{grep} \StringTok{"Elapsed ("}\NormalTok{ results/aligned/}\PreprocessorTok{*}\NormalTok{/}\PreprocessorTok{*}\NormalTok{featureCounts\_log.txt }\KeywordTok{|} \DataTypeTok{\textbackslash{}}
+\FunctionTok{awk} \AttributeTok{{-}F}\StringTok{\textquotesingle{}/\textquotesingle{}} \StringTok{\textquotesingle{}\{print $3 "\textbackslash{}t" substr($0, index($0,"Elapsed"))\}\textquotesingle{}}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+hisat2_PE   Elapsed (wall clock) time (h:mm:ss or m:ss): 1:21.23
+hisat2_SE   Elapsed (wall clock) time (h:mm:ss or m:ss): 0:45.75
+star_PE Elapsed (wall clock) time (h:mm:ss or m:ss): 1:15.38
+star_SE Elapsed (wall clock) time (h:mm:ss or m:ss): 0:44.00
+\end{verbatim}
+
+Así como los resultados \emph{per se}:
+
+\begin{quote}
+\texttt{Engine="Python"} para emplear un \emph{parser} más flexible
+\end{quote}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{def}\NormalTok{ load\_fc\_counts(path):}
+  \ControlFlowTok{return}\NormalTok{ pd.read\_csv(}
+\NormalTok{    path,}
+\NormalTok{    sep}\OperatorTok{=}\StringTok{"}\CharTok{\textbackslash{}t}\StringTok{"}\NormalTok{,}
+\NormalTok{    comment}\OperatorTok{=}\StringTok{"\#"}\NormalTok{,}
+\NormalTok{    engine}\OperatorTok{=}\StringTok{"python"}
+\NormalTok{  )}
+
+\CommentTok{\# featureCounts Hisat2 PE}
+\NormalTok{fc\_hpe\_df }\OperatorTok{=}\NormalTok{ load\_fc\_counts(}
+  \StringTok{"./results/aligned/hisat2\_PE/counts\_per\_gene.txt"}
+\NormalTok{)}
+\CommentTok{\# featureCounts Star PE}
+\NormalTok{fc\_spe\_df }\OperatorTok{=}\NormalTok{ load\_fc\_counts(}
+  \StringTok{"./results/aligned/star\_PE/counts\_per\_gene.txt"}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Dimensiones del conteo por gen (Hisat2 PE):
+(78298, 14)
+\end{verbatim}
+
+\begin{verbatim}
+Esta es la estructura (Hisat2 PE):
+                 Geneid   Chr    Start      End Strand
+0  ENSMUSG00000102693.2  chr1  3143476  3144545      +
+1  ENSMUSG00000064842.3  chr1  3172239  3172348      +
+\end{verbatim}
+
+\begin{verbatim}
+
+Dimensiones del conteo por gen (Star PE):
+(78298, 14)
+\end{verbatim}
+
+\begin{verbatim}
+Esta es la estructura (Star PE):
+                 Geneid   Chr    Start      End Strand
+0  ENSMUSG00000102693.2  chr1  3143476  3144545      +
+1  ENSMUSG00000064842.3  chr1  3172239  3172348      +
+\end{verbatim}
+
+\subsubsection{Limpieza de conteos}\label{limpieza-de-conteos}
+
+Se observa que las primeras columnas corresponden a campos de
+anotaciones (deberían ser 8, no 14), no a conteos \emph{per-se}, por lo
+que se eliminaron del \emph{DataFrame} para facilitar la comparación con
+los conteos de \texttt{tximport}:
+
+\begin{quote}
+Plot solo hecho para el modo \emph{PE}, con el objetivo de evaluar solo
+consistencia entre métodos y alineadores
+\end{quote}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{def}\NormalTok{ clean\_fc\_df(df):}
+  \CommentTok{\# Eliminación de columnas de anotación}
+\NormalTok{  gene\_ids }\OperatorTok{=}\NormalTok{ df[}\StringTok{"Geneid"}\NormalTok{]}
+\NormalTok{  df }\OperatorTok{=}\NormalTok{ df.iloc[:, }\DecValTok{6}\NormalTok{:]}
+  \CommentTok{\# Reasignar genes a índices}
+\NormalTok{  df.index }\OperatorTok{=}\NormalTok{ gene\_ids}
+
+  \CommentTok{\# Eliminar rutas y sufijos}
+\NormalTok{  df.columns }\OperatorTok{=}\NormalTok{ [}
+\NormalTok{    column.split(}\StringTok{"/"}\NormalTok{)[}\OperatorTok{{-}}\DecValTok{1}\NormalTok{].split(}\StringTok{"."}\NormalTok{)[}\DecValTok{0}\NormalTok{].replace(}\StringTok{"\_Aligned"}\NormalTok{, }\StringTok{""}\NormalTok{)}
+    \ControlFlowTok{for}\NormalTok{ column }\KeywordTok{in}\NormalTok{ df.columns}
+\NormalTok{  ]}
+
+  \ControlFlowTok{return}\NormalTok{ df}
+
+\CommentTok{\# Hisat2 PE}
+\NormalTok{fc\_hpe\_df }\OperatorTok{=}\NormalTok{ clean\_fc\_df(fc\_hpe\_df)}
+
+\BuiltInTok{print}\NormalTok{(fc\_hpe\_df.shape)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+(78298, 8)
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\BuiltInTok{print}\NormalTok{(fc\_hpe\_df.columns[:}\DecValTok{10}\NormalTok{])}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Index(['SRR9126677', 'SRR9126772', 'SRR9127017', 'SRR9127099', 'SRR9127297',
+       'SRR9127313', 'SRR9127346', 'SRR9127505'],
+      dtype='object')
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\BuiltInTok{print}\NormalTok{(fc\_hpe\_df.index[:}\DecValTok{5}\NormalTok{])}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Index(['ENSMUSG00000102693.2', 'ENSMUSG00000064842.3', 'ENSMUSG00000051951.6',
+       'ENSMUSG00000102851.2', 'ENSMUSG00000103377.2'],
+      dtype='object', name='Geneid')
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Star PE}
+\NormalTok{fc\_spe\_df }\OperatorTok{=}\NormalTok{ clean\_fc\_df(fc\_spe\_df)}
+
+\BuiltInTok{print}\NormalTok{(fc\_spe\_df.shape)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+(78298, 8)
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\BuiltInTok{print}\NormalTok{(fc\_spe\_df.columns[:}\DecValTok{10}\NormalTok{])}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Index(['SRR9126677', 'SRR9126772', 'SRR9127017', 'SRR9127099', 'SRR9127297',
+       'SRR9127313', 'SRR9127346', 'SRR9127505'],
+      dtype='object')
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\BuiltInTok{print}\NormalTok{(fc\_spe\_df.index[:}\DecValTok{5}\NormalTok{])}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Index(['ENSMUSG00000102693.2', 'ENSMUSG00000064842.3', 'ENSMUSG00000051951.6',
+       'ENSMUSG00000102851.2', 'ENSMUSG00000103377.2'],
+      dtype='object', name='Geneid')
+\end{verbatim}
+
+\section{Discusión}\label{discusiuxf3n}
+
+\subsection{Comparación de conteos por
+gen}\label{comparaciuxf3n-de-conteos-por-gen}
+
+Constatamos tener las 6 cuantificaciones:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  \texttt{hisat2} + \emph{SE} + \texttt{featureCounts}
+\item
+  \texttt{hisat2} + \emph{PE} + \texttt{featureCounts}
+\item
+  \texttt{star} + \emph{SE} + \texttt{featureCounts}
+\item
+  \texttt{star} + \emph{PE} + \texttt{featureCounts}
+\item
+  \texttt{salmon} + \emph{SE} + \texttt{tximport}
+\item
+  \texttt{salmon} + \emph{PE} + \texttt{tximport}
+\end{enumerate}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{ls}\NormalTok{ ./results/aligned/}\PreprocessorTok{*}\NormalTok{/counts\_per\_gene.txt }\KeywordTok{\&\&} \DataTypeTok{\textbackslash{}}
+\FunctionTok{ls}\NormalTok{ ./results/aligned/}\PreprocessorTok{*}\NormalTok{/counts\_per\_gene.txt }\KeywordTok{|} \FunctionTok{wc} \AttributeTok{{-}l}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+./results/aligned/hisat2_PE/counts_per_gene.txt
+./results/aligned/hisat2_SE/counts_per_gene.txt
+./results/aligned/salmon_PE/counts_per_gene.txt
+./results/aligned/salmon_SE/counts_per_gene.txt
+./results/aligned/star_PE/counts_per_gene.txt
+./results/aligned/star_SE/counts_per_gene.txt
+6
+\end{verbatim}
+
+Y comparamos las distintas cuantificaciones a nivel de gen obtenidas con
+\texttt{featureCounts} y \texttt{tximport}:
+
+\begin{quote}
+Adicionalmente, se limpian los sufijos de los \emph{IDs} para
+homogenizar las versiones de los genes entre ambos métodos
+\end{quote}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Casteo a string para mismo formato}
+\NormalTok{txi\_spe\_df.index }\OperatorTok{=}\NormalTok{ txi\_spe\_df.index.astype(}\BuiltInTok{str}\NormalTok{)}
+\NormalTok{fc\_hpe\_df.index }\OperatorTok{=}\NormalTok{ fc\_hpe\_df.index.astype(}\BuiltInTok{str}\NormalTok{)}
+\NormalTok{fc\_spe\_df.index }\OperatorTok{=}\NormalTok{ fc\_spe\_df.index.astype(}\BuiltInTok{str}\NormalTok{)}
+
+\CommentTok{\# Eliminar sufijos de versión en los índices para homogenizar}
+\NormalTok{txi\_spe\_df.index }\OperatorTok{=}\NormalTok{ txi\_spe\_df.index.}\BuiltInTok{str}\NormalTok{.replace(}\VerbatimStringTok{r"}\CharTok{\textbackslash{}.}\DecValTok{.}\OperatorTok{*}\VerbatimStringTok{"}\NormalTok{, }\StringTok{""}\NormalTok{, regex}\OperatorTok{=}\VariableTok{True}\NormalTok{)}
+\NormalTok{fc\_hpe\_df.index }\OperatorTok{=}\NormalTok{ fc\_hpe\_df.index.}\BuiltInTok{str}\NormalTok{.replace(}\VerbatimStringTok{r"}\CharTok{\textbackslash{}.}\DecValTok{.}\OperatorTok{*}\VerbatimStringTok{"}\NormalTok{, }\StringTok{""}\NormalTok{, regex}\OperatorTok{=}\VariableTok{True}\NormalTok{)}
+\NormalTok{fc\_spe\_df.index }\OperatorTok{=}\NormalTok{ fc\_spe\_df.index.}\BuiltInTok{str}\NormalTok{.replace(}\VerbatimStringTok{r"}\CharTok{\textbackslash{}.}\DecValTok{.}\OperatorTok{*}\VerbatimStringTok{"}\NormalTok{, }\StringTok{""}\NormalTok{, regex}\OperatorTok{=}\VariableTok{True}\NormalTok{)}
+
+\CommentTok{\# Obtener genes comunes y sus medias}
+\NormalTok{common }\OperatorTok{=}\NormalTok{ txi\_spe\_df.index }\OperatorTok{\textbackslash{}}
+\NormalTok{    .intersection(fc\_hpe\_df.index) }\OperatorTok{\textbackslash{}}
+\NormalTok{    .intersection(fc\_spe\_df.index)}
+
+\BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"Genes comunes entre tximport y featureCounts: }\SpecialCharTok{\{}\BuiltInTok{len}\NormalTok{(common)}\SpecialCharTok{\}}\SpecialStringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Genes comunes entre tximport y featureCounts: 76971
+\end{verbatim}
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{tarea_2_files/figure-pdf/Comparación de cuantificaciones-1.pdf}}
+
+}
+
+\caption{Comparación de cuantificaciones por gen entre Salmon + tximport
+y los alineadores Hisat2 y STAR + featureCounts, en todos los casos en
+modo PE}
+
+\end{figure}%
+
+Comparamos también las tasas entre los modos de ejecución \emph{SE} y
+\emph{PE} para cada alineador con \texttt{featureCounts}:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{def}\NormalTok{ parse\_summary(path):}
+\NormalTok{    df }\OperatorTok{=}\NormalTok{ pd.read\_csv(path, sep}\OperatorTok{=}\StringTok{"}\CharTok{\textbackslash{}t}\StringTok{"}\NormalTok{, index\_col}\OperatorTok{=}\DecValTok{0}\NormalTok{)}
+
+\NormalTok{    assigned }\OperatorTok{=}\NormalTok{ df.loc[}\StringTok{"Assigned"}\NormalTok{]}
+\NormalTok{    nofeat }\OperatorTok{=}\NormalTok{ df.loc[}\StringTok{"Unassigned\_NoFeatures"}\NormalTok{]}
+\NormalTok{    amb }\OperatorTok{=}\NormalTok{ df.loc[}\StringTok{"Unassigned\_Ambiguity"}\NormalTok{]}
+
+\NormalTok{    total }\OperatorTok{=}\NormalTok{ assigned }\OperatorTok{+}\NormalTok{ nofeat }\OperatorTok{+}\NormalTok{ amb}
+
+    \ControlFlowTok{return}\NormalTok{ (assigned }\OperatorTok{/}\NormalTok{ total)}
+
+\CommentTok{\# PE}
+\NormalTok{hisat\_pe\_rates }\OperatorTok{=}\NormalTok{ parse\_summary(}\StringTok{"results/aligned/hisat2\_PE/counts\_per\_gene.txt.summary"}\NormalTok{)}
+\NormalTok{star\_pe\_rates }\OperatorTok{=}\NormalTok{ parse\_summary(}\StringTok{"results/aligned/star\_PE/counts\_per\_gene.txt.summary"}\NormalTok{)}
+
+\CommentTok{\# SE}
+\NormalTok{hisat\_se\_rates }\OperatorTok{=}\NormalTok{ parse\_summary(}\StringTok{"results/aligned/hisat2\_SE/counts\_per\_gene.txt.summary"}\NormalTok{)}
+\NormalTok{star\_se\_rates }\OperatorTok{=}\NormalTok{ parse\_summary(}\StringTok{"results/aligned/star\_SE/counts\_per\_gene.txt.summary"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"PE mean}\CharTok{\textbackslash{}n\textbackslash{}t}\SpecialStringTok{Hisat2: }\SpecialCharTok{\{}\NormalTok{hisat\_pe\_rates}\SpecialCharTok{.}\NormalTok{mean()}\SpecialCharTok{\}}\CharTok{\textbackslash{}n\textbackslash{}t}\SpecialStringTok{STAR: }\SpecialCharTok{\{}\NormalTok{star\_pe\_rates}\SpecialCharTok{.}\NormalTok{mean()}\SpecialCharTok{\}}\SpecialStringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+PE mean
+    Hisat2: 0.38255809095819815
+    STAR: 0.3939761031325475
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"}\CharTok{\textbackslash{}n}\SpecialStringTok{SE mean:}\CharTok{\textbackslash{}n\textbackslash{}t}\SpecialStringTok{Hisat2: }\SpecialCharTok{\{}\NormalTok{hisat\_se\_rates}\SpecialCharTok{.}\NormalTok{mean()}\SpecialCharTok{\}}\CharTok{\textbackslash{}n\textbackslash{}t}\SpecialStringTok{STAR: }\SpecialCharTok{\{}\NormalTok{star\_se\_rates}\SpecialCharTok{.}\NormalTok{mean()}\SpecialCharTok{\}}\SpecialStringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+
+SE mean:
+    Hisat2: 0.3929717007989397
+    STAR: 0.37084197901271704
+\end{verbatim}
+
+\subsection{Análisis de resultados}\label{anuxe1lisis-de-resultados}
+
+Los resultados obtenidos muestran diferencias claras entre los enfoques
+de cuantificación basados en pseudoalineamiento y aquellos basados en
+alineamiento al genoma. En términos computacionales, el uso de
+\texttt{Salmon} + \texttt{tximport} permite la obtención de
+cuantificaciones más rápidamente, lo cual empata con su diseño al evitar
+alineamientos completos. Por otro lado, los métodos basados en
+alineamiento (\texttt{STAR} y \texttt{HISAT2}), aunque más costosos en
+tiempo y recursos, permiten recuperar información posicional de las
+lecturas, parte fundamental de los \emph{pileups} y su posterior
+visualización.
+
+En cuanto a las cuantificaciones a nivel de gen, ambos enfoques producen
+matrices comparables en estructura, aunque derivadas de los distintos
+supuestos ya mencionados. Mientras que \texttt{tximport} agrega
+abundancias estimadas a partir de transcriptos, \texttt{featureCounts}
+asigna lecturas directamente a regiones genómicas anotadas. En los
+resultados obtenidos, se observa que \texttt{tximport} tiende a reportar
+un mayor número de genes con conteos bajos, lo cual podría estar
+relacionado con la asignación probabilística de lecturas a transcritos.
+En contraste, \texttt{featureCounts} muestra una distribución homogénea
+y más concentrada de conteos para ambos de los alineadores usados,
+reflejando una tendencia dominada por el programa de cuantificación.
+Esta diferencia en las distribuciones podría ser exacerbada por genes
+con isoformas o regiones ambiguas.
+
+Aunado, se observa que el uso de lecturas \emph{paired-end} incrementa
+el tiempo de procesamiento en todos los métodos, lo cual era esperable
+dado el mayor manejo de lecturas. Inesperadamente, usar lecturas
+pareadas ofrece resultados apenas perceptibles en cuanto a tasas de
+mapeo, con diferencias pequeñas (\textasciitilde1--2\%), e
+inconsistencias más bien atribuibles al alineador usado; mientras que
+\texttt{STAR} mostró una mayor tasa en modo \emph{PE}, \texttt{HISAT2}
+presentó una ligera disminución. Aunque no se descarta que usar lecturas
+\emph{pareadas} en datos menos robustos y con anotaciones más ambiguas
+sea notoriamente benéfico, los resultados sugieren que el impacto del
+modo de secuenciación es dependiente de la estrategia de alineamiento y
+de los criterios de asignación utilizados por \texttt{featureCounts}.
+
+La decisión de no incluir una \emph{blacklist} para la generación de
+\emph{pileups} está directamente ligada a la ausencia de versiones
+estandarizadas para el genoma \textbf{mm39}, evitando así la
+introducción de sesgos derivados de anotaciones no ampliamente validadas
+o conversiones entre ensamblados. En vista de las circunstancias, estos
+resultados obtenidos ofrecen una comparativa más consistente entre los
+distintos \emph{pipelines} abordados.
+
+Finalmente, los distntos resultados dejan en claro que la elección del
+método para obtener los conteos de lecturas por gen es altamente
+\emph{contexto-dependiente} y en un escenario real se verá determinada
+por factores como la complejidad del genoma, la calidad y disponibilidad
+de las anotaciones y los objetivos específicos del análisis.
+
+\section{Conclusiones}\label{conclusiones}
+
+El uso de \emph{pseudoalineadores} destacó por su \textbf{eficiencia
+computacional}, reduciendo notoriamente los tiempos de ejecución,
+mientras que los métodos basados en \emph{alineamientos} permitieron
+obtener información adicional a nivel genómico, como los perfiles de
+cobertura (\emph{pileups}). Asimismo, el uso de lecturas \emph{PE}
+incrementó el costo computacional, mientras que no mostró una mejora en
+cuanto a las tasas de mapeo.
+
+En conjunto y a excepción del impacto del modo de secuenciación, los
+resultados obtenidos son consistentes con lo esperado para cada enfoque
+y establecen una base adecuada para análisis posteriores, como estudios
+de expresión diferencial, al tiempo que enuncian las ventajas y
+limitaciones de cada método, ponderadas según los objetivos y recursos,
+en el contexto de datos de \emph{RNA-seq bulk}.
+
+\section*{Referencias}\label{referencias}
+\addcontentsline{toc}{section}{Referencias}
+
+\phantomsection\label{refs}
+\begin{CSLReferences}{1}{0}
+\bibitem[\citeproctext]{ref-amemiya-2019}
+Amemiya, H. M., Kundaje, A., \& Boyle, A. P. (2019). {The ENCODE
+Blacklist: identification of problematic regions of the genome}.
+\emph{Scientific Reports}, \emph{9}(1), 9354.
+\url{https://doi.org/10.1038/s41598-019-45839-z}
+
+\bibitem[\citeproctext]{ref-dobin-2012}
+Dobin, A., Davis, C. A., Schlesinger, F., Drenkow, J., Zaleski, C., Jha,
+S., Batut, P., Chaisson, M., \& Gingeras, T. R. (2012). {STAR: ultrafast
+universal RNA-seq aligner}. \emph{Bioinformatics}, \emph{29}(1), 15--21.
+\url{https://doi.org/10.1093/bioinformatics/bts635}
+
+\bibitem[\citeproctext]{ref-cozzuto-2021}
+\emph{{GTF format}}. (n.d.). Retrieved
+\url{https://biocorecrg.github.io/PhD_course_genomics_format_2021/gtf_format.html}
+
+\bibitem[\citeproctext]{ref-gencode2012}
+Harrow, J., Frankish, A., Gonzalez, J. M., Tapanari, E., Diekhans, M.,
+Kokocinski, F., Aken, B. L., Barrell, D., Zadissa, A., Searle, S., et
+al. (2012). GENCODE: The reference human genome annotation for the
+ENCODE project. \emph{Genome Research}, \emph{22}(9), 1760--1774.
+
+\bibitem[\citeproctext]{ref-kim-2019}
+Kim, D., Paggi, J. M., Park, C., Bennett, C., \& Salzberg, S. L. (2019).
+{Graph-based genome alignment and genotyping with HISAT2 and
+HISAT-genotype}. \emph{Nature Biotechnology}, \emph{37}(8), 907--915.
+\url{https://doi.org/10.1038/s41587-019-0201-4}
+
+\bibitem[\citeproctext]{ref-li-2009}
+Li, H., Handsaker, B., Wysoker, A., Fennell, T., Ruan, J., Homer, N.,
+Marth, G., Abecasis, G., Durbin, R., \& Subgroup, G. P. D. P. (2009).
+{The Sequence Alignment/Map format and SAMtools}. \emph{Bioinformatics},
+\emph{25}(16), 2078--2079.
+\url{https://doi.org/10.1093/bioinformatics/btp352}
+
+\bibitem[\citeproctext]{ref-liao-2013}
+Liao, Y., Smyth, G. K., \& Shi, W. (2013). {featureCounts: an efficient
+general purpose program for assigning sequence reads to genomic
+features}. \emph{Bioinformatics}, \emph{30}(7), 923--930.
+\url{https://doi.org/10.1093/bioinformatics/btt656}
+
+\bibitem[\citeproctext]{ref-ctb-2017}
+Michael Love {[}Cre Aut{]}, M. R., Charlotte Soneson {[}Aut{]}. (2017).
+{tximport}. \emph{NCI BioConductor}.
+\url{https://doi.org/10.18129/b9.bioc.tximport}
+
+\bibitem[\citeproctext]{ref-patro-2017}
+Patro, R., Duggal, G., Love, M. I., Irizarry, R. A., \& Kingsford, C.
+(2017). {Salmon provides fast and bias-aware quantification of
+transcript expression}. \emph{Nature Methods}, \emph{14}(4), 417--419.
+\url{https://doi.org/10.1038/nmeth.4197}
+
+\bibitem[\citeproctext]{ref-ramirez-2016}
+Ramírez, F., Ryan, D. P., Grüning, B., Bhardwaj, V., Kilpert, F.,
+Richter, A. S., Heyne, S., Dündar, F., \& Manke, T. (2016). {deepTools2:
+a next generation web server for deep-sequencing data analysis}.
+\emph{Nucleic Acids Research}, \emph{44}(W1), W160--W165.
+\url{https://doi.org/10.1093/nar/gkw257}
+
+\bibitem[\citeproctext]{ref-robinson-2011}
+Robinson, J. T., Thorvaldsdóttir, H., Winckler, W., Guttman, M., Lander,
+E. S., Getz, G., \& Mesirov, J. P. (2011). {Integrative genomics
+viewer}. \emph{Nature Biotechnology}, \emph{29}(1), 24--26.
+\url{https://doi.org/10.1038/nbt.1754}
+
+\bibitem[\citeproctext]{ref-schaum-2020}
+Schaum, N., Lehallier, B., Hahn, O., Pálovics, R., Hosseinzadeh, S.,
+Lee, S. E., Sit, R., Lee, D. P., Losada, P. M., Zardeneta, M. E.,
+Fehlmann, T., Webber, J. T., McGeever, A., Calcuttawala, K., Zhang, H.,
+Berdnik, D., Mathur, V., Tan, W., Zee, A., \ldots{} Wyss-Coray, T.
+(2020). {Ageing hallmarks exhibit organ-specific temporal signatures}.
+\emph{Nature}, \emph{583}(7817), 596--602.
+\url{https://doi.org/10.1038/s41586-020-2499-y}
+
+\end{CSLReferences}
+
+
+
+
+\end{document}

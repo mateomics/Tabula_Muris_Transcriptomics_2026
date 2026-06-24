@@ -1,0 +1,2 @@
+Starting SAM to BAM conversion on chaac.lcg.unam.mx
+Successfully converted ./results/aligned/hisat2_SE/*.sam to ./results/aligned/hisat2_SE/*.bam and removed the SAM file

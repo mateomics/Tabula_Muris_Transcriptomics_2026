@@ -1,0 +1,1607 @@
+% Options for packages loaded elsewhere
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+%
+\documentclass[
+  10pt,
+  letterpaper,
+  DIV=11,
+  numbers=noendperiod]{scrartcl}
+\usepackage{xcolor}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{5}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+% Make \paragraph and \subparagraph free-standing
+\makeatletter
+\ifx\paragraph\undefined\else
+  \let\oldparagraph\paragraph
+  \renewcommand{\paragraph}{
+    \@ifstar
+      \xxxParagraphStar
+      \xxxParagraphNoStar
+  }
+  \newcommand{\xxxParagraphStar}[1]{\oldparagraph*{#1}\mbox{}}
+  \newcommand{\xxxParagraphNoStar}[1]{\oldparagraph{#1}\mbox{}}
+\fi
+\ifx\subparagraph\undefined\else
+  \let\oldsubparagraph\subparagraph
+  \renewcommand{\subparagraph}{
+    \@ifstar
+      \xxxSubParagraphStar
+      \xxxSubParagraphNoStar
+  }
+  \newcommand{\xxxSubParagraphStar}[1]{\oldsubparagraph*{#1}\mbox{}}
+  \newcommand{\xxxSubParagraphNoStar}[1]{\oldsubparagraph{#1}\mbox{}}
+\fi
+\makeatother
+
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{241,243,245}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.40,0.45,0.13}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\BuiltInTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\ExtensionTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.28,0.35,0.67}{#1}}
+\newcommand{\ImportTok}[1]{\textcolor[rgb]{0.00,0.46,0.62}{#1}}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\RegionMarkerTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.07,0.07,0.07}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+
+
+% definitions for citeproc citations
+\NewDocumentCommand\citeproctext{}{}
+\NewDocumentCommand\citeproc{mm}{%
+  \begingroup\def\citeproctext{#2}\cite{#1}\endgroup}
+\makeatletter
+ % allow citations to break across lines
+ \let\@cite@ofmt\@firstofone
+ % avoid brackets around text for \cite:
+ \def\@biblabel#1{}
+ \def\@cite#1#2{{#1\if@tempswa , #2\fi}}
+\makeatother
+\newlength{\cslhangindent}
+\setlength{\cslhangindent}{1.5em}
+\newlength{\csllabelwidth}
+\setlength{\csllabelwidth}{3em}
+\newenvironment{CSLReferences}[2] % #1 hanging-indent, #2 entry-spacing
+ {\begin{list}{}{%
+  \setlength{\itemindent}{0pt}
+  \setlength{\leftmargin}{0pt}
+  \setlength{\parsep}{0pt}
+  % turn on hanging indent if param 1 is 1
+  \ifodd #1
+   \setlength{\leftmargin}{\cslhangindent}
+   \setlength{\itemindent}{-1\cslhangindent}
+  \fi
+  % set entry spacing
+  \setlength{\itemsep}{#2\baselineskip}}}
+ {\end{list}}
+\usepackage{calc}
+\newcommand{\CSLBlock}[1]{\hfill\break\parbox[t]{\linewidth}{\strut\ignorespaces#1\strut}}
+\newcommand{\CSLLeftMargin}[1]{\parbox[t]{\csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLRightInline}[1]{\parbox[t]{\linewidth - \csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLIndent}[1]{\hspace{\cslhangindent}#1}
+
+
+
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+
+ 
+
+
+% Código
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{
+  breaklines=true,
+  breakanywhere=true,
+  commandchars=\\\{\}
+}
+
+% Interlineado ligeramente compacto
+\usepackage{setspace}
+\setstretch{1.05}
+
+% Manejo de figuras
+\usepackage{float}
+\usepackage{placeins}
+\KOMAoption{captions}{tableheading}
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\AtBeginDocument{%
+\ifdefined\contentsname
+  \renewcommand*\contentsname{Table of contents}
+\else
+  \newcommand\contentsname{Table of contents}
+\fi
+\ifdefined\listfigurename
+  \renewcommand*\listfigurename{List of Figures}
+\else
+  \newcommand\listfigurename{List of Figures}
+\fi
+\ifdefined\listtablename
+  \renewcommand*\listtablename{List of Tables}
+\else
+  \newcommand\listtablename{List of Tables}
+\fi
+\ifdefined\figurename
+  \renewcommand*\figurename{Figure}
+\else
+  \newcommand\figurename{Figure}
+\fi
+\ifdefined\tablename
+  \renewcommand*\tablename{Table}
+\else
+  \newcommand\tablename{Table}
+\fi
+}
+\@ifpackageloaded{float}{}{\usepackage{float}}
+\floatstyle{ruled}
+\@ifundefined{c@chapter}{\newfloat{codelisting}{h}{lop}}{\newfloat{codelisting}{h}{lop}[chapter]}
+\floatname{codelisting}{Listing}
+\newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
+\makeatother
+\makeatletter
+\makeatother
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
+\makeatother
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  colorlinks=true,
+  linkcolor={blue},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={Blue},
+  pdfcreator={LaTeX via pandoc}}
+
+
+\author{}
+\date{}
+\begin{document}
+
+\begin{titlepage}
+
+    % Logos alineados izquierda y derecha
+    \begin{minipage}{0.45\textwidth}
+        \raggedright
+        \includegraphics[width=7cm]{data/images/Logo_UNAM.png}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.45\textwidth}
+        \raggedleft
+        \includegraphics[width=3.4cm]{data/images/Logo_LCG.png}
+    \end{minipage}
+
+    \centering
+    \vspace*{2cm}
+
+    % Título
+    {\Huge\bfseries Tarea 5: Anotación funcional \par}
+    \vspace{2cm}
+
+    % Subtítulo
+    {\Large Tabula Muris Senis: RNA-seq bulk \par}
+    \vspace{1.5cm}
+
+    % Materia
+    {\Large Transcriptómica \par}
+    \vspace{1cm}
+
+    % Materia
+    {\Large LCG22 \par}
+    \vspace{1cm}
+
+    % Autor
+    {\Large Mateo Jiménez Sotelo \par}
+    \vspace{1cm}
+
+    % Fecha
+    {\Large 20-05-2026 \par}
+
+    \vfill
+
+\end{titlepage}
+
+\renewcommand*\contentsname{Table of contents}
+{
+\hypersetup{linkcolor=}
+\setcounter{tocdepth}{3}
+\tableofcontents
+}
+
+\begin{verbatim}
+Tarea en el path:
+/export/space3/users/majiso/LCG_Gen22/\ 
+LCG_Sem4/Transcriptomica/Tabula_Muris_Transcriptomics_2026
+\end{verbatim}
+
+\begin{quote}
+Servidor: \texttt{Chaac}
+\end{quote}
+
+\newpage
+
+\section{Introducción}\label{introducciuxf3n}
+
+\subsection{Planteamiento}\label{planteamiento}
+
+El \textbf{análisis de expresión diferencial} constituye una primera
+aproximación para la interpretación de datos de RNA-seq, pero suele
+complementarse con otras estrategias en aras de obtener un panorama
+biológico más integral, puesto que los genes diferencialmente expresados
+(\emph{DEG}) por sí solos suelen ser difíciles de vincular
+funcionalmente. En este contexto, resulta relevante implementar métodos
+de \textbf{anotación funcional} capaces de identificar procesos
+biológicos, vías metabólicas o redes regulatorias asociadas con los
+cambios de expresión inicialmente observados {[}1{]}.
+
+Entre las estrategias utilizadas para esto, se encuentran los análisis
+de enriquecimiento funcional basado en términos de \textbf{Gene
+Ontology} (GO) y \textbf{KEGG}, los análisis de enriquecimiento a partir
+del \emph{ranking} global como \textbf{Gene Set Enrichment Analysis}
+(GSEA), o la reconstrucción de las redes de interacción
+\emph{proteína-proteína} mediante \textbf{STRING} {[}2{]}.
+
+Anteriormente se realizó una variedad de análisis de expresión
+diferencial, usando la combinación de distintas estrategias de
+cuantificación, tipos de lecturas y algoritmos estadísticos
+(\texttt{HISAT2} \textbar{} \texttt{star} \textbar{} \texttt{salmon} +
+\texttt{PE} \textbar{} \texttt{SE} + \texttt{DESeq2} \textbar{}
+\texttt{edgeR}). A partir de dichos resultados, ahora se selecciona el
+\emph{dataset} derivado del \emph{set} de condiciones más óptimo, para
+llevar a cabo los análisis funcionales \emph{downstream} sobre los DEG
+entre muestras de hígado de ratón de 1 y 15 meses de edad del proyecto
+\emph{Tabula Muris Senis} {[}3{]}.
+
+\subsection{Objetivos}\label{objetivos}
+
+\textbf{Objetivo general}
+
+\begin{itemize}
+\tightlist
+\item
+  Realizar análisis de anotación funcional y enriquecimiento biológico a
+  partir de datos de expresión diferencial de \emph{RNA-seq bulk}.
+\end{itemize}
+
+\textbf{Objetivos específicos}
+
+\begin{itemize}
+\item
+  Realizar análisis de enriquecimiento funcional mediante \emph{Gene
+  Ontology} y rutas de \texttt{KEGG}.
+\item
+  Evaluar ptenciales redes de interacción proteína-proteína con
+  \texttt{STRING}.
+\item
+  Llevar a cabo un análisis de enriquecimiento global mediante
+  \texttt{GSEA}.
+\item
+  Interpretar los resultados obtenidos en el contexto biológico de las
+  conclusiones dadas.
+\item
+  Familiarizarse con las estrategias de anotación funcional y
+  enriquecimiento biológico, así como con las herramientas
+  bioinformáticas utilizadas para ello.
+\end{itemize}
+
+\section{Procedimiento}\label{procedimiento}
+
+\subsection{Datos}\label{datos}
+
+\subsubsection{Selección de de conjunto de
+datos}\label{selecciuxf3n-de-de-conjunto-de-datos}
+
+Para los análisis de anotación funcional se seleccionó el \emph{dataset}
+correspondiente a las lecturas PE alineadas con \texttt{STAR} y
+analizadas mediante \texttt{DESeq2}, con base en los resultados que
+presentaron estabilidad estadística, precisión en el alineamiento y
+comparabilidad biológica entre muestras.
+
+El uso de lecturas \emph{paired-end}, como se investigó previamente
+(\texttt{./tarea\_1.pdf} \textbar{} \texttt{./tarea\_2.pdf}), incrementa
+la cantidad de lecturas \emph{mapeadas} al genoma y reduce ambigüedades
+durante el alineamiento, particularmente en genes largos, regiones
+repetitivas o transcritos con isoformas. Consecuentemente, las matrices
+derivadas de lecturas PE tienden a presentar menor ruido y una
+cuantificación más robusta respecto a \emph{datasets} SE.
+
+Por su parte, \texttt{STAR} realiza alineamientos contra el genoma de
+referencia, permitiendo conservar información posicional y de estructura
+génica que puede resultar relevante para análisis \emph{downstream}.
+Asimismo, las matrices derivadas de \texttt{featureCounts} corresponden
+a conteos discretos directamente asociados a regiones génicas, siendo
+consistente con los supuestos estadísticos utilizados posteriormente por
+\texttt{DESeq2}. Si bien todo lo anterior aplica también para
+\texttt{HISAT2}, programa que emplea menos recursos computacionales, se
+optó por usar \texttt{STAR}, que ofrece alta precisión y sensibilidad en
+PE, y cuyos resultados ya han sido previamente obtenidos.
+
+Finalmente, se optó por usar \texttt{DESeq2}, debido a que implementa
+estimaciones moderadas de dispersión y \emph{log2 fold-change},
+produciendo resultados robustos, particularmente en \emph{datasets} con
+tamaños de muestra relativamente pequeños. Esto favorece la obtención de
+listas de DEG menos susceptibles a falsos positivos y con una separación
+estadística más clara, facilitando análisis posteriores de
+enriquecimiento funcional, interacción génica e interpretación
+biológica.
+
+\subsubsection{DEG}\label{deg}
+
+De acuerdo con el análisis de expresión diferencial previamente
+realizado, se añade la siguiente función al \emph{pipeline} de análisis
+en \texttt{JimenezSotelo\_Mateo\_Tarea\_4.qmd} para guardar como
+archivos de texto las listas de genes diferencialmente expresados, así
+como la tabla rankeada de resultados DE y la expresión normalizada (TPM
+log2) de todos lo genes, para su uso en análisis de enriquecimiento
+funcional y anotación biológica \emph{downstream}.
+
+\begin{quote}
+El bloque se integra a modo de función en el pipeline completo de
+DESeq2, por lo que se guardan los resultados de todos los
+\emph{datasets} analizados en \texttt{./results/GO/} con ese algoritmo.
+\end{quote}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{export\_results }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(res, log2\_tpm, dataset\_name) \{}
+  \CommentTok{\# Recibe: tabla de DEG, de expresión normalizada (TPM log2) y nombre del dataset}
+  \CommentTok{\# Función: exporta listas de genes UP, DOWN y DEG, tabla rankeada de }
+  \CommentTok{\# resultados DE y expresión normalizada de DEG para análisis GO y GSEA}
+  \CommentTok{\# Devuelve: archivos de texto con resultados DE para anotaciones}
+
+\NormalTok{  path }\OtherTok{\textless{}{-}} \StringTok{"./results/GO/DESeq2"}
+
+  \CommentTok{\# Crear directorio si no existe}
+  \FunctionTok{dir.create}\NormalTok{(path, }\AttributeTok{recursive =} \ConstantTok{TRUE}\NormalTok{)}
+
+  \CommentTok{\# Quitar versiones de todas las filas}
+  \FunctionTok{rownames}\NormalTok{(res) }\OtherTok{\textless{}{-}} \FunctionTok{sub}\NormalTok{(}\StringTok{"}\SpecialCharTok{\textbackslash{}\textbackslash{}}\StringTok{..*"}\NormalTok{, }\StringTok{""}\NormalTok{, }\FunctionTok{rownames}\NormalTok{(res))}
+  \FunctionTok{rownames}\NormalTok{(log2\_tpm) }\OtherTok{\textless{}{-}} \FunctionTok{sub}\NormalTok{(}\StringTok{"}\SpecialCharTok{\textbackslash{}\textbackslash{}}\StringTok{..*"}\NormalTok{, }\StringTok{""}\NormalTok{, }\FunctionTok{rownames}\NormalTok{(log2\_tpm))}
+
+  \CommentTok{\# Exportar listas UP, DOWN, DEG y ALL para análisis GO}
+\NormalTok{  up\_genes }\OtherTok{\textless{}{-}} \FunctionTok{rownames}\NormalTok{(res[res}\SpecialCharTok{$}\NormalTok{DE }\SpecialCharTok{==} \StringTok{"UP"}\NormalTok{, ])}
+\NormalTok{  down\_genes }\OtherTok{\textless{}{-}} \FunctionTok{rownames}\NormalTok{(res[res}\SpecialCharTok{$}\NormalTok{DE }\SpecialCharTok{==} \StringTok{"DOWN"}\NormalTok{, ])}
+\NormalTok{  deg\_genes }\OtherTok{\textless{}{-}} \FunctionTok{rownames}\NormalTok{(res[res}\SpecialCharTok{$}\NormalTok{DE }\SpecialCharTok{!=} \StringTok{"NO"}\NormalTok{, ])}
+\NormalTok{  all\_genes }\OtherTok{\textless{}{-}} \FunctionTok{rownames}\NormalTok{(log2\_tpm)}
+
+  \FunctionTok{write.table}\NormalTok{(up\_genes, }\FunctionTok{paste0}\NormalTok{(path, }\StringTok{"/"}\NormalTok{, dataset\_name, }\StringTok{"\_up\_genes.tsv"}\NormalTok{),}
+    \AttributeTok{quote =} \ConstantTok{FALSE}\NormalTok{, }\AttributeTok{row.names =} \ConstantTok{FALSE}\NormalTok{, }\AttributeTok{col.names =} \ConstantTok{FALSE}\NormalTok{, }\AttributeTok{sep =} \StringTok{"}\SpecialCharTok{\textbackslash{}t}\StringTok{"}
+\NormalTok{  )}
+  \FunctionTok{write.table}\NormalTok{(down\_genes, }\FunctionTok{paste0}\NormalTok{(path, }\StringTok{"/"}\NormalTok{, dataset\_name, }\StringTok{"\_down\_genes.tsv"}\NormalTok{),}
+    \AttributeTok{quote =} \ConstantTok{FALSE}\NormalTok{, }\AttributeTok{row.names =} \ConstantTok{FALSE}\NormalTok{, }\AttributeTok{col.names =} \ConstantTok{FALSE}\NormalTok{, }\AttributeTok{sep =} \StringTok{"}\SpecialCharTok{\textbackslash{}t}\StringTok{"}
+\NormalTok{  )}
+  \FunctionTok{write.table}\NormalTok{(deg\_genes, }\FunctionTok{paste0}\NormalTok{(path, }\StringTok{"/"}\NormalTok{, dataset\_name, }\StringTok{"\_deg\_genes.tsv"}\NormalTok{),}
+    \AttributeTok{quote =} \ConstantTok{FALSE}\NormalTok{, }\AttributeTok{row.names =} \ConstantTok{FALSE}\NormalTok{, }\AttributeTok{col.names =} \ConstantTok{FALSE}\NormalTok{, }\AttributeTok{sep =} \StringTok{"}\SpecialCharTok{\textbackslash{}t}\StringTok{"}
+\NormalTok{  )}
+  \FunctionTok{write.table}\NormalTok{(all\_genes, }\FunctionTok{paste0}\NormalTok{(path, }\StringTok{"/"}\NormalTok{, dataset\_name, }\StringTok{"\_all\_genes.tsv"}\NormalTok{),}
+    \AttributeTok{quote =} \ConstantTok{FALSE}\NormalTok{, }\AttributeTok{row.names =} \ConstantTok{FALSE}\NormalTok{, }\AttributeTok{col.names =} \ConstantTok{FALSE}\NormalTok{, }\AttributeTok{sep =} \StringTok{"}\SpecialCharTok{\textbackslash{}t}\StringTok{"}
+\NormalTok{  )}
+
+  \CommentTok{\# Exportar tabla rankeada de resultados DE para análisis GSEA}
+\NormalTok{  rank\_metric }\OtherTok{\textless{}{-}}\NormalTok{ res}\SpecialCharTok{$}\NormalTok{stat}
+  \FunctionTok{names}\NormalTok{(rank\_metric) }\OtherTok{\textless{}{-}} \FunctionTok{rownames}\NormalTok{(res)}
+
+\NormalTok{  rank\_metric }\OtherTok{\textless{}{-}} \FunctionTok{sort}\NormalTok{(rank\_metric, }\AttributeTok{decreasing =} \ConstantTok{TRUE}\NormalTok{)}
+  \CommentTok{\# .rnk para coincidir con formato canónico de GSEA}
+  \FunctionTok{write.table}\NormalTok{(rank\_metric, }\FunctionTok{paste0}\NormalTok{(path, }\StringTok{"/"}\NormalTok{, dataset\_name, }\StringTok{"\_rank\_metric.rnk"}\NormalTok{),}
+    \AttributeTok{quote =} \ConstantTok{FALSE}\NormalTok{, }\AttributeTok{row.names =} \ConstantTok{TRUE}\NormalTok{, }\AttributeTok{col.names =} \ConstantTok{FALSE}\NormalTok{, }\AttributeTok{sep =} \StringTok{"}\SpecialCharTok{\textbackslash{}t}\StringTok{"}
+\NormalTok{  )}
+
+  \CommentTok{\# Exportar matriz de expresión normalizada (TPM log2)}
+  \FunctionTok{write.table}\NormalTok{(log2\_tpm, }\FunctionTok{paste0}\NormalTok{(path, }\StringTok{"/"}\NormalTok{, dataset\_name, }\StringTok{"\_log2\_tpm.tsv"}\NormalTok{), }
+    \AttributeTok{sep =} \StringTok{"}\SpecialCharTok{\textbackslash{}t}\StringTok{"}\NormalTok{, }\AttributeTok{quote =} \ConstantTok{FALSE}
+\NormalTok{  )}
+
+\NormalTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+Las tablas resultantes son las siguientes:
+
+\begin{quote}
+Solo se muestran las correspondientes al \emph{dataset} seleccionado.
+\end{quote}
+
+\begin{verbatim}
+results/GO/DESeq2/star_PE_all_genes.tsv
+results/GO/DESeq2/star_PE_deg_genes.tsv
+results/GO/DESeq2/star_PE_down_genes.tsv
+results/GO/DESeq2/star_PE_log2_tpm.tsv
+results/GO/DESeq2/star_PE_rank_metric.rnk
+results/GO/DESeq2/star_PE_up_genes.tsv
+\end{verbatim}
+
+\subsection{Gene Ontology}\label{gene-ontology}
+
+El análisis de enriquecimiento funcional mediante \textbf{Gene Ontology}
+(GO) es una estrategia ampliamente utilizada para interpretar listas de
+DEG en términos de procesos biológicos, funciones moleculares y
+componentes celulares. GO proporciona un marco estructurado y controlado
+para clasificar genes y sus productos en categorías jerárquicas, lo que
+facilita la identificación de patrones funcionales subyacentes a los
+cambios de expresión observados.
+
+GO se organiza en tres ontologías principales:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Biological Process} (BP), que describe procesos biológicos
+  coordinados asociados al gen.
+\item
+  \textbf{Molecular Function} (MF), que se refiere a las actividades
+  moleculares de los genes.
+\item
+  \textbf{Cellular Component} (CC), que indica la localización
+  subcelular de los productos génicos.
+\end{itemize}
+
+\subsubsection{Background}\label{background}
+
+Un aspecto importante en el análisis de GO es la selección de un
+\emph{background} o conjunto de referencia adecuado, que generalmente
+corresponde a todos los genes detectados en el experimento. Este resulta
+crucial para evitar sesgos en la identificación de términos GO
+enriquecidos, ya que funge como el \emph{universo de genes} contra el
+cual se evalúa la significancia de los términos asociados a los DEG.
+
+El \emph{background} se definió como el conjunto de genes presentes tras
+el filtrado de baja expresión realizado durante el análisis de DE,
+correspondientes al archivo
+\texttt{./results/GO/star\_PE\_all\_genes.tsv}, Este permite restringir
+el universo estadístico a genes con evidencia de expresión en el
+experimento y condiciones dadas, reduciendo sesgos derivados de genes no
+detectados o inclusive no cuantificables.
+
+\begin{quote}
+Para las secciones posteriores, el \emph{background} se refiere a través
+de la liga simbólica \texttt{./results/GO/background.tsv} para efectos
+de claridad en el análisis
+\end{quote}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{ln} \AttributeTok{{-}s} \VariableTok{$(}\BuiltInTok{pwd}\VariableTok{)}\NormalTok{/results/GO/DESeq2/star\_PE\_all\_genes.tsv }\VariableTok{$(}\BuiltInTok{pwd}\VariableTok{)}\NormalTok{/results/GO/DESeq2/background.tsv}
+\end{Highlighting}
+\end{Shaded}
+
+\subsubsection{KEGG}\label{kegg}
+
+\texttt{KEGG} (\emph{Kyoto Encyclopedia of Genes and Genomes}) es una
+base de datos orientada a la integración genómica, funcional y
+metabólica mediante representaciones jerárquicas de rutas celulares y
+moleculares {[}4{]}. A diferencia de GO, que organiza genes en términos
+funcionales independientes, \texttt{KEGG} agrupa genes y proteínas
+dentro de vías correspondientes a procesos biológicos coordinados, tales
+como metabolismo, señalización celular, respuesta inmune o demás.
+
+De este modo, \texttt{KEGG} es ideal para evaluar si ciertos conjuntos
+funcionales de genes se encuentran enriquecidos entre los DEG
+identificados experimentalmente, lo que facilita a su vez la
+interpretación de cambios de expresión, no únicamente a nivel génico
+individual, sino también como alteraciones coordinadas de procesos
+biológicos.
+
+Debido a su estructura basada en rutas metabólicas y regulatorias,
+\texttt{KEGG} resulta particularmente útil para contextualizar fenómenos
+fisiológicos complejos, entre los que se encuentran
+\textbf{envejecimiento}, inflamación, \textbf{metabolismo hepático} o
+estrés celular, permitiendo identificar procesos globales afectados
+entre condiciones experimentales.
+
+\begin{quote}
+Aunque en la tarea no se realice un análisis específico de
+enriquecimiento KEGG, esta base de datos se encuentra integrada en las
+plataformas de análisis funcional utilizadas \emph{downstream}, por lo
+que sus resultados se reflejan indirectamente.
+\end{quote}
+
+\subsubsection{DAVID}\label{david}
+
+\texttt{DAVID} (\emph{Database for Annotation, Visualization and
+Integrated Discovery}) es una plataforma de anotación funcional diseñada
+para interpretar listas extensas de genes mediante análisis de
+enriquecimiento biológico {[}5,6{]}. Esta integra múltiples bases de
+datos funcionales, incluyendo GO, \texttt{KEGG} y anotaciones proteicas,
+permitiendo identificar términos biológicos sobre-representados entre
+conjuntos de genes de interés al comparar la \textbf{frecuencia
+observada} de anotaciones funcionales dentro de una lista de genes
+respecto a un \emph{background} de referencia. Esto, aunado a la
+amplitud de bases de datos soportadas, ocasionan que \texttt{DAVID} se
+mantenga como una de las plataformas más utilizadas para anotación
+funcional de DEG derivados de RNA-seq {[}1,2{]}.
+
+\paragraph{Anotación funcional}\label{anotaciuxf3n-funcional}
+
+Para el análisis de anotación funcional en
+\href{https://davidbioinformatics.nih.gov/workspace.html}{\texttt{DAVID}},
+se define \emph{Mus musculus (house mouse)} como taxonomía y se cargan
+las listas de DEG, separando los análisis en \emph{UP} y \emph{DOWN}
+{[}2{]} (\texttt{./results/GO/DESeq2/star\_PE\_\{up,down\}*}) y
+utilizando, en ambos casos, el conjunto de genes detectados tras el
+filtrado de baja expresión (\texttt{results/GO/DESeq2/background.tsv})
+como \emph{background}.
+
+Tras el análisis, se descargan las \emph{Functional Annotation Chart}s
+en formato \texttt{csv} para los genes UP y DOWN en
+\texttt{./results/GO/DAVID}. Estas tablas contienen los términos GO y
+\texttt{KEGG} enriquecidos, junto con sus respectivas métricas de
+significancia estadística, número de genes asociados y más información
+relevante para su interpretación biológica.
+
+\paragraph{Functional Annotation
+Chart}\label{functional-annotation-chart}
+
+Por comodidad visual, se cambia el delimitador de \texttt{,} a
+\texttt{\textbackslash{}t} en los archivos descargados.
+
+\begin{quote}
+El código no se muestra en el archivo renderizado pero se encuentra en
+\texttt{./JimenezSotelo\_Mateo\_Tarea\_5.qmd} para su consulta.
+\end{quote}
+
+Se muestran las tablas de DAVID de anotaciones:
+
+\begin{verbatim}
+results/GO/DAVID/DAVIDChartReport_star_PE_down_genes_2026-05-20.tsv
+results/GO/DAVID/DAVIDChartReport_star_PE_up_genes_2026-05-20.tsv
+\end{verbatim}
+
+Los archivos contienen las siguientes columnas:
+
+\begin{verbatim}
+1. Category     2. Term
+3. Count        4. List Total
+5. Pop Hits     6. Pop Total
+7. P-Value      8. Benjamini
+9. Fold Enrichment      10. Bonferroni
+11. FDR     12. Fisher Exact
+\end{verbatim}
+
+De todas estas, se optó por conservar las más relevantes para la
+contextualización biológica de los resultados, quedando las siguientes
+columnas para su análisis {[}5,7{]}:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Category}: indica la base de datos funcional a la que
+  corresponde el término enriquecido (\emph{GO\_BP}, \emph{GO\_MF},
+  \emph{GO\_CC}, \emph{KEGG\_PATHWAY}\ldots).
+\item
+  \textbf{Term}: el término funcional enriquecido, con su respectiva
+  descripción.
+\item
+  \textbf{Count}: número de genes de la lista de interés (UP o DOWN)
+  asociados con el término enriquecido.
+\item
+  \textbf{Benjamini}: valor de p ajustado mediante el método de
+  Benjamini-Hochberg para controlar la tasa de falsos descubrimientos.
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Se optó por usar este valor de \textbf{p ajustado} para evitar
+    falsos positivos en los términos identificados dada la cantidad de
+    pruebas realizadas durante el análisis de enriquecimiento.
+  \item
+    El uso específico de \textbf{Benjamini-Hochberg} por sobre
+    \textbf{Bonferroni} se debe a que este método es menos conservador,
+    lo que permite identificar un mayor número de términos enriquecidos
+    sin comprometer excesivamente la tasa de falsos positivos {[}8{]}.
+  \end{itemize}
+\item
+  \textbf{Fold Enrichment}: cuantifica la magnitud del enriquecimiento
+  del término.
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Proporción de genes asociados al término en la lista respecto a en
+    el \emph{background}.
+  \end{itemize}
+\end{itemize}
+
+Asimismo, se conservan solo los términos con un valor de
+\textbf{Benjamini} menor a 0.05 para asegurar la significancia
+estadística de los resultados, así como los las categorías de términos
+correspondientes a GO (MF, BP, CC) y \texttt{KEGG} para facilitar su
+interpretación biológica.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Categorías funcionales a conservar}
+\NormalTok{valid\_categories }\OperatorTok{=}\NormalTok{ [}\StringTok{"GOTERM\_BP\_DIRECT"}\NormalTok{, }\StringTok{"GOTERM\_CC\_DIRECT"}\NormalTok{, }\StringTok{"GOTERM\_MF\_DIRECT"}\NormalTok{, }\StringTok{"KEGG\_PATHWAY"}\NormalTok{]}
+
+\CommentTok{\# Directorios}
+\NormalTok{input\_dir }\OperatorTok{=} \StringTok{"./results/GO/DAVID"}
+\NormalTok{output\_dir }\OperatorTok{=} \StringTok{"./results/GO/DAVID/filtered"}
+
+\NormalTok{os.makedirs(output\_dir, exist\_ok}\OperatorTok{=}\VariableTok{True}\NormalTok{)}
+
+\CommentTok{\# Procesar archivos DAVID}
+\ControlFlowTok{for} \BuiltInTok{file} \KeywordTok{in}\NormalTok{ os.listdir(input\_dir):}
+  \CommentTok{\# Solo TSVs}
+  \ControlFlowTok{if} \KeywordTok{not} \BuiltInTok{file}\NormalTok{.endswith(}\StringTok{".tsv"}\NormalTok{):}
+    \ControlFlowTok{continue}
+
+  \CommentTok{\# Leer tabla}
+\NormalTok{  df }\OperatorTok{=}\NormalTok{ pd.read\_csv(}\SpecialStringTok{f"}\SpecialCharTok{\{}\NormalTok{input\_dir}\SpecialCharTok{\}}\SpecialStringTok{/}\SpecialCharTok{\{}\BuiltInTok{file}\SpecialCharTok{\}}\SpecialStringTok{"}\NormalTok{, sep}\OperatorTok{=}\StringTok{"}\CharTok{\textbackslash{}t}\StringTok{"}\NormalTok{)}
+  \CommentTok{\# Conservar categorías relevantes y significancia}
+\NormalTok{  df }\OperatorTok{=}\NormalTok{ df[}
+\NormalTok{    (df[}\StringTok{"Category"}\NormalTok{].isin(valid\_categories)) }\OperatorTok{\&}
+\NormalTok{    (df[}\StringTok{"Benjamini"}\NormalTok{] }\OperatorTok{\textless{}} \FloatTok{0.05}\NormalTok{)}
+\NormalTok{    ]}
+
+  \CommentTok{\# Filtrar términos con muy pocos genes para visualización e interpretabilidad}
+\NormalTok{  df }\OperatorTok{=}\NormalTok{ df[df[}\StringTok{"Count"}\NormalTok{] }\OperatorTok{\textgreater{}=} \DecValTok{3}\NormalTok{]}
+
+  \CommentTok{\# Conservar columnas relevantes}
+\NormalTok{  df }\OperatorTok{=}\NormalTok{ df[[}\StringTok{"Category"}\NormalTok{, }\StringTok{"Term"}\NormalTok{, }\StringTok{"Count"}\NormalTok{, }\StringTok{"Benjamini"}\NormalTok{, }\StringTok{"Fold Enrichment"}\NormalTok{]]}
+
+  \CommentTok{\# Ordenar por Benjamini}
+\NormalTok{  df }\OperatorTok{=}\NormalTok{ df.sort\_values(by}\OperatorTok{=}\StringTok{"Benjamini"}\NormalTok{, ascending}\OperatorTok{=}\VariableTok{True}\NormalTok{)}
+
+  \CommentTok{\# Guardar tabla filtrada}
+\NormalTok{  output\_file }\OperatorTok{=}\NormalTok{ (}\SpecialStringTok{f"}\SpecialCharTok{\{}\NormalTok{output\_dir}\SpecialCharTok{\}}\SpecialStringTok{/"f"}\SpecialCharTok{\{}\BuiltInTok{file}\SpecialCharTok{.}\NormalTok{replace(}\StringTok{\textquotesingle{}.tsv\textquotesingle{}}\NormalTok{, }\StringTok{\textquotesingle{}\_filtered.tsv\textquotesingle{}}\NormalTok{)}\SpecialCharTok{\}}\SpecialStringTok{"}\NormalTok{)}
+\NormalTok{  df.to\_csv(output\_file, sep}\OperatorTok{=}\StringTok{"}\CharTok{\textbackslash{}t}\StringTok{"}\NormalTok{, index}\OperatorTok{=}\VariableTok{False}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+Las tablas resultantes tras el filtrado son las siguientes:
+
+\begin{verbatim}
+results/GO/DAVID/filtered/DAVIDChartReport_star_PE_down_genes_2026-05-20_filtered.tsv
+results/GO/DAVID/filtered/DAVIDChartReport_star_PE_up_genes_2026-05-20_filtered.tsv
+\end{verbatim}
+
+Es importante notar que aunque se identificaron múltiples rutas KEGG
+asociadas a genes sobreexpresados, ninguna alcanzó significancia
+estadística tras la corrección por pruebas múltiples (Benjamini
+\textless{} 0.05), por lo que \textbf{no} hay resultados de
+enriquecimiento KEGG para genes sobreexpresados.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{grep}\NormalTok{ KEGG results/GO/DAVID/filtered/}\PreprocessorTok{*}\NormalTok{up}\PreprocessorTok{*}\NormalTok{.tsv }\KeywordTok{||} \BuiltInTok{echo} \StringTok{"No se identificaron rutas KEGG significativas para genes sobreexpresados."}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+No se identificaron rutas KEGG significativas para genes sobreexpresados.
+\end{verbatim}
+
+Finalmente, se generan los \emph{plots} de los términos y los conteos
+asociados.
+
+\begin{quote}
+El código para generar los gráficos no se muestra en el archivo
+renderizado pero se encuentra en
+\texttt{./JimenezSotelo\_Mateo\_Tarea\_5.qmd} para su consulta.
+\end{quote}
+
+\subsubsection{ShinyGO}\label{shinygo}
+
+\texttt{ShinyGO} es una plataforma interactiva de análisis de
+enriquecimiento funcional, desarrollada para facilitar la interpretación
+biológica de listas génicas mediante una interfaz gráfica intuitiva
+{[}2{]}. Implementa análisis de enriquecimiento basados en GO y
+\texttt{KEGG} al tiempo que integra distintas estrategias de
+visualización para representar relaciones funcionales entre términos
+enriquecidos {[}9{]}.
+
+\texttt{ShinyGO} compara listas de genes de interés respecto a,
+igualmente, un background dado por el usuario o por la propia
+plataforma, e identifica categorías biológicas estadísticamente
+sobrerrepresentadas. Es idónea para integrar análisis funcionales
+rápidos y visualmente interpretables con facilidad sin requerir
+implementaciones computacionales complejas, lo que la hace
+particularmente útil para exploración inicial de resultados e
+identificación preliminar de procesos asociados con los DEG observados
+{[}1{]}.
+
+Dado que el análisis de enriquecimiento funcional ya se realizó mediante
+\texttt{DAVID}, se opta usar
+\href{https://bioinformatics.sdstate.edu/go/}{\texttt{ShinyGO}} de
+manera complementaria para visualizar y contextualizar funcionalmente
+dichos resultados. Para ello, se cargan igualmente las listas de DEG UP
+y DOWN, junto con el mismo \emph{background} definido previamente,
+utilizando también \emph{Mus musculus} como organismo de referencia. Se
+guardan las visualizaciones de los términos enriquecidos, así como las
+rutas KEGG enriquecidas en \texttt{./results/GO/ShinyGO/} para su
+interpretación biológica posterior.
+
+\subsection{STRING}\label{string}
+
+\texttt{STRING} (\emph{Search Tool for the Retrieval of Interacting
+Genes/Proteins}) es una base de datos orientada en la reconstrucción de
+\textbf{redes de interacción proteína-proteína} a través de información
+experimental, predicciones computacionales, coexpresión y evidencia
+derivada de literatura científica {[}10{]}. La plataforma permite
+evaluar posibles asociaciones funcionales entre genes o proteínas
+identificados experimentalmente.
+
+En análisis transcriptómicos, \texttt{STRING} es útil para explorar si
+los DEG forman módulos funcionales o redes regulatorias potencialmente
+asociadas con procesos biológicos concretos. Estas interacciones
+representadas no necesariamente corresponden a uniones físicas directas,
+sino a asociaciones funcionales inferidas mediante las distintas fuentes
+de evidencia {[}2,10{]}.
+
+Adicionalmente, \texttt{STRING} incorpora análisis automáticos de
+enriquecimiento funcional y agrupamiento de redes, facilitando la
+identificación de procesos celulares, complejos proteicos o rutas
+metabólicas asociados con los genes analizados y postulándolo como una
+herramienta complementaria a los análisis de GO y \texttt{KEGG} que
+brinda una perspectiva relacional y sistémica de los cambios observados.
+
+\subsubsection{Integrative Gene Regulatory Network
+Reconstruction}\label{integrative-gene-regulatory-network-reconstruction}
+
+Existen estrategias más complejas de reconstrucción de redes
+regulatorias, como \texttt{PANDA} o \texttt{LIONESS}, que permiten
+inferir cambios regulatorios entre condiciones biológicas {[}2{]}. Sin
+embargo, debido al tamaño limitado de las muestras y al enfoque de la
+tarea, no se implementan estas herramientas.
+
+\subsubsection{Reconstrucción de redes de
+interacción}\label{reconstrucciuxf3n-de-redes-de-interacciuxf3n}
+
+Para el análisis en \href{https://string-db.org/}{\texttt{STRING}}, se
+carga inicialmente la \textbf{lista completa de DEG}
+(\texttt{./results/GO/DESeq2/star\_PE\_deg\_genes.tsv}), utilizando
+\emph{Mus musculus} como organismo de referencia. Se empleó la red
+completa de interacciones provista por la plataforma, que toma en cuenta
+asociaciones derivadas de evidencia experimental, bases de datos,
+coexpresión y minería de literatura.
+
+Buscando explorar relaciones funcionales globales entre los DEG
+identificados, se utiliza un umbral de confianza medio (\emph{medium
+confidence}, 0.4), que prmite conservar conectividad suficiente entre
+genes y facilitar la identificación de módulos funcionales
+potencialmente asociados con \textbf{metabolismo hepático}, así como con
+estrés oxidativo, detoxificación o procesos extracelulares.
+
+Finalmente, se guardan las visualizaciones de redes y los análisis
+automáticos de enriquecimiento funcional generados por la plataforma en
+\texttt{./results/GO/STRING/} para su posterior interpretación.
+
+\subsection{GSEA}\label{gsea}
+
+\texttt{GSEA} (\emph{Gene Set Enrichment Analysis}) es una estrategia de
+enriquecimiento funcional basada en el análisis del perfil de expresión
+génica a nivel global, en lugar de solamente listas discretas de DEG. El
+método evalúa si conjuntos predefinidos de genes poseen distribuciones
+\textbf{no aleatorias} dentro de un \emph{ranking} global derivado de
+las métricas de DE {[}11{]}.
+
+A diferencia de los análisis \emph{estándar} de enriquecimiento,
+\texttt{GSEA} no requiere definir umbrales arbitrarios de significancia
+para seleccionar DEG, permitiendo detectar cambios coordinados, aún si
+sutiles, en procesos biológicos completos, lo que lo hace
+particularmente útil en situaciones donde múltiples genes presentan
+alteraciones moderadas pero consistentes dentro de una misma vía
+funcional {[}2,11{]}.
+
+A nivel algoritmo, \texttt{GSEA} calcula un \emph{enrichment score} que
+cuantifica el grado de acumulación de genes pertenecientes a un conjunto
+funcional específico dentro de los extremos del \emph{ranking}, para
+luego estimar la significancia estadística mediante permutaciones
+aleatorias. Gracias a esto, GSEA constituye una aproximación cuando
+menos robusta para interpretar cambios globales de expresión en estudios
+transcriptómicos complejos {[}1,11{]}.
+
+\subsubsection{Enriquecimiento funcional basado en ranking
+global}\label{enriquecimiento-funcional-basado-en-ranking-global}
+
+Para el análisis con \texttt{GSEA}, se utiliza el \emph{ranking} global
+de genes generado a partir de los resultados de DE obtenidos con
+\texttt{DESeq2}, evitando restringir el análisis únicamente a genes
+clasificados como difrencialmente expresados bajo umbrales de
+significancia que no dejan de ser arbitrarios.
+
+Como métrica de \emph{ordenamiento} para este, se emplea el estadístico
+derivado del análisis de DE (\texttt{stat}), pues este integra
+simultáneamente la dirección y magnitud del cambio de expresión, junto
+con su soporte estadístico. El \emph{ranking} completo fue exportado en
+formato tabular
+(\texttt{./results/GO/DESeq2/star\_PE\_rank\_metric.rnk}) y utilizado
+como entrada principal para el análisis contra las colecciones Hallmark
+de MSigDB para ratón.
+
+\texttt{GSEA} evalúa si los genes pertenecientes a un conjunto funcional
+específico tienden a concentrarse hacia alguno de los extremos del
+ranking global, correspondientes a genes con estadísticos positivos
+(POS) o negativos (NEG) {[}11{]}.
+
+\begin{quote}
+Se conservan únicamente las rutas con valores de FDR menores a 0.05 y se
+generan visualizaciones de enriquecimiento para los conjuntos
+funcionales más representativos.
+\end{quote}
+
+Se hace la equivalencia \texttt{gene\_id}-\texttt{gene\_name} para
+compatibilidad con el formato esperado por \texttt{GSEA}, recuperando el
+archivo ya geerado \texttt{./results/DEG/gene\_id-gene\_name.tsv}.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Tabla de equivalencias}
+\NormalTok{gene\_name\_map }\OtherTok{\textless{}{-}} \FunctionTok{read.delim}\NormalTok{(}\StringTok{"./results/DEG/gene\_id{-}gene\_name.tsv"}\NormalTok{)}
+\CommentTok{\# Ranking original}
+\NormalTok{rnk }\OtherTok{\textless{}{-}} \FunctionTok{read.delim}\NormalTok{(}\StringTok{"./results/GO/DESeq2/star\_PE\_rank\_metric.rnk"}\NormalTok{, }\AttributeTok{header =} \ConstantTok{FALSE}\NormalTok{)}
+\FunctionTok{colnames}\NormalTok{(rnk) }\OtherTok{\textless{}{-}} \FunctionTok{c}\NormalTok{(}\StringTok{"Geneid"}\NormalTok{, }\StringTok{"stat"}\NormalTok{)}
+
+\CommentTok{\# Mapear gene\_name}
+\NormalTok{rnk}\SpecialCharTok{$}\NormalTok{Gene\_name }\OtherTok{\textless{}{-}}\NormalTok{ gene\_name\_map[}
+  \FunctionTok{match}\NormalTok{(rnk}\SpecialCharTok{$}\NormalTok{Geneid, gene\_name\_map}\SpecialCharTok{$}\NormalTok{Geneid),}
+  \StringTok{"Gene\_name"}
+\NormalTok{]}
+
+\CommentTok{\# Quitar genes sin nombre}
+\NormalTok{rnk }\OtherTok{\textless{}{-}}\NormalTok{ rnk[}\SpecialCharTok{!}\FunctionTok{is.na}\NormalTok{(rnk}\SpecialCharTok{$}\NormalTok{Gene\_name), ]}
+\CommentTok{\# Quitar duplicados de símbolos}
+\NormalTok{rnk }\OtherTok{\textless{}{-}}\NormalTok{ rnk[}\SpecialCharTok{!}\FunctionTok{duplicated}\NormalTok{(rnk}\SpecialCharTok{$}\NormalTok{Gene\_name), ]}
+\CommentTok{\# Conservar solo symbol + stat}
+\NormalTok{rnk }\OtherTok{\textless{}{-}}\NormalTok{ rnk[, }\FunctionTok{c}\NormalTok{(}\StringTok{"Gene\_name"}\NormalTok{, }\StringTok{"stat"}\NormalTok{)]}
+
+\CommentTok{\# Guardar nuevo .rnk}
+\FunctionTok{write.table}\NormalTok{(}
+\NormalTok{  rnk,}
+  \StringTok{"./results/GO/GSEA/star\_PE\_rank\_metric\_symbols.rnk"}\NormalTok{,}
+  \AttributeTok{sep =} \StringTok{"}\SpecialCharTok{\textbackslash{}t}\StringTok{"}\NormalTok{,}
+  \AttributeTok{quote =} \ConstantTok{FALSE}\NormalTok{,}
+  \AttributeTok{row.names =} \ConstantTok{FALSE}\NormalTok{,}
+  \AttributeTok{col.names =} \ConstantTok{FALSE}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+Y se comprueba que el formato del nuevo archivo \texttt{.rnk} es el
+esperado por \texttt{GSEA}:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{head}\NormalTok{ ./results/GO/GSEA/star\_PE\_rank\_metric\_symbols.rnk}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Clstn3  15.3472985914939
+Cidec   13.790820658783
+Serpina7    13.1168494670636
+Fitm1   11.5647424750512
+Aatk    10.9656210399881
+Dhrs7l  10.6398019331153
+Ar  10.5670747080767
+Snhg11  10.3699580425091
+Serpine2    10.2296803725941
+Plekhb1 9.94490862075968
+\end{verbatim}
+
+El análisis propiamente se realiza mediante el \emph{software} de
+escritorio de
+\href{https://www.gsea-msigdb.org/gsea/downloads.jsp}{\texttt{GSEA}} en
+modo \emph{Preranked}, utilizando como entrada el ranking global. Se
+emplean las colecciones \emph{Hallmark} para ratón
+(\texttt{mh.all.v2026.1.Mm.symbols.gmt}) obtenidas desde \texttt{MSigDB}
+{[}11,12{]}.
+
+La significancia estadística de los enriquecimientos se estima mediante
+\textbf{1000 permutaciones} sobre conjuntos génicos (\emph{gene\_set
+permutations}), utilizando un rango mínimo y máximo de tamaño de
+conjunto de 15 y 500 genes, respectivamente. Se conservaron únicamente
+las rutas con valores de FDR \textless{} 0.05.
+
+\section{Resultados}\label{resultados}
+
+\subsection{DAVID}\label{david-1}
+
+\subsubsection{GO: Biological Process}\label{go-biological-process}
+
+\begin{figure}
+
+\begin{minipage}{0.50\linewidth}
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{./results/GO/DAVID/plots/DAVIDChart_PE_up_genes_2026-05-20_filtered_GOTERM_BP_DIRECT.png}}
+
+}
+
+\subcaption{Resultados de enriquecimiento funcional mediante GO
+Biological Process para genes sobreexpresados (UP) obtenidos mediante
+DAVID.}
+
+\end{figure}%
+
+\end{minipage}%
+%
+\begin{minipage}{0.50\linewidth}
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{./results/GO/DAVID/plots/DAVIDChart_PE_down_genes_2026-05-20_filtered_GOTERM_BP_DIRECT.png}}
+
+}
+
+\subcaption{Resultados de enriquecimiento funcional mediante GO
+Biological Process para genes subexpresados (DOWN) obtenidos mediante
+DAVID.}
+
+\end{figure}%
+
+\end{minipage}%
+
+\end{figure}%
+
+\FloatBarrier
+
+\subsubsection{GO: Cellular Component}\label{go-cellular-component}
+
+\begin{figure}
+
+\begin{minipage}{0.50\linewidth}
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{./results/GO/DAVID/plots/DAVIDChart_PE_up_genes_2026-05-20_filtered_GOTERM_CC_DIRECT.png}}
+
+}
+
+\subcaption{Resultados de enriquecimiento funcional mediante GO Cellular
+Component para genes sobreexpresados (UP) obtenidos mediante DAVID.}
+
+\end{figure}%
+
+\end{minipage}%
+%
+\begin{minipage}{0.50\linewidth}
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{./results/GO/DAVID/plots/DAVIDChart_PE_down_genes_2026-05-20_filtered_GOTERM_CC_DIRECT.png}}
+
+}
+
+\subcaption{Resultados de enriquecimiento funcional mediante GO Cellular
+Component para genes subexpresados (DOWN) obtenidos mediante DAVID.}
+
+\end{figure}%
+
+\end{minipage}%
+
+\end{figure}%
+
+\FloatBarrier
+
+\subsubsection{GO: Molecular Function}\label{go-molecular-function}
+
+\begin{figure}
+
+\begin{minipage}{0.50\linewidth}
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{./results/GO/DAVID/plots/DAVIDChart_PE_up_genes_2026-05-20_filtered_GOTERM_MF_DIRECT.png}}
+
+}
+
+\subcaption{Resultados de enriquecimiento funcional mediante GO
+Molecular Function para genes sobreexpresados (UP) obtenidos mediante
+DAVID.}
+
+\end{figure}%
+
+\end{minipage}%
+%
+\begin{minipage}{0.50\linewidth}
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{./results/GO/DAVID/plots/DAVIDChart_PE_down_genes_2026-05-20_filtered_GOTERM_MF_DIRECT.png}}
+
+}
+
+\subcaption{Resultados de enriquecimiento funcional mediante GO
+Molecular Function para genes subexpresados (DOWN) obtenidos mediante
+DAVID.}
+
+\end{figure}%
+
+\end{minipage}%
+
+\end{figure}%
+
+\FloatBarrier
+
+\subsection{ShinyGO}\label{shinygo-1}
+
+\subsubsection{Enrichment plots}\label{enrichment-plots}
+
+\begin{figure}
+
+\begin{minipage}{0.50\linewidth}
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{./results/GO/ShinyGO/ShinyGO_enrichment_plot_UP.png}}
+
+}
+
+\subcaption{Resultados globales de enriquecimiento funcional para genes
+sobreexpresados (UP) obtenidos mediante ShinyGO.}
+
+\end{figure}%
+
+\end{minipage}%
+%
+\begin{minipage}{0.50\linewidth}
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{./results/GO/ShinyGO/ShinyGO_enrichment_plot_DOWN.png}}
+
+}
+
+\subcaption{Resultados globales de enriquecimiento funcional para genes
+subexpresados (DOWN) obtenidos mediante ShinyGO.}
+
+\end{figure}%
+
+\end{minipage}%
+
+\end{figure}%
+
+\FloatBarrier
+
+\subsubsection{KEGG pathways}\label{kegg-pathways}
+
+\begin{figure}
+
+\begin{minipage}{0.50\linewidth}
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{./results/GO/ShinyGO/KEGG_glutathione_pathway.png}}
+
+}
+
+\subcaption{Visualización de la ruta KEGG correspondiente al metabolismo
+de glutatión enriquecida en genes sobreexpresados (UP) mediante
+ShinyGO.}
+
+\end{figure}%
+
+\end{minipage}%
+%
+\begin{minipage}{0.50\linewidth}
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{./results/GO/ShinyGO/KEGG_retinol_pathway.png}}
+
+}
+
+\subcaption{Visualización de la ruta KEGG correspondiente al metabolismo
+de retinol enriquecida en genes subexpresados (DOWN) mediante ShinyGO.}
+
+\end{figure}%
+
+\end{minipage}%
+
+\end{figure}%
+
+\FloatBarrier
+
+\subsection{STRING}\label{string-1}
+
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+Categoría & Término enriquecido & Count & FDR \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+GO\_BP & Regulation of lipid storage & 11 & 7.07e-07 \\
+GO\_BP & Xenobiotic metabolic process & 13 & 1.04e-06 \\
+GO\_BP & Cellular response to xenobiotic stimulus & 15 & 3.52e-06 \\
+KEGG & Retinol metabolism & 13 & 4.27e-09 \\
+KEGG & Drug metabolism - cytochrome P450 & 8 & 9.03e-05 \\
+KEGG & Metabolism of xenobiotics by cytochrome P450 & 7 & 6.30e-04 \\
+\end{longtable}
+
+\begin{quote}
+Tabla 1. Principales términos funcionales enriquecidos identificados
+mediante STRING para la red de proteínas derivada de los genes
+diferencialmente expresados. Se muestran términos GO\_BP (Biological
+Process) y rutas KEGG asociados principalmente con metabolismo lipídico,
+respuesta a xenobióticos y procesos de detoxificación hepática. El valor
+de FDR corresponde a la corrección por múltiples pruebas implementada
+por STRING.
+\end{quote}
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=0.75\linewidth,height=\textheight,keepaspectratio]{./results/GO/STRING/STRING_interactions_network_image.png}
+
+}
+
+\caption{Red de interacción proteína-proteína generada mediante STRING a
+partir de genes diferencialmente expresados. Los nodos representan
+proteínas y las aristas corresponden a asociaciones funcionales o
+físicas conocidas y predichas entre ellas.}
+
+\end{figure}%
+
+\FloatBarrier
+
+\begin{figure}
+
+\begin{minipage}{0.50\linewidth}
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{./results/GO/STRING/STRING_enrichment_BP_graph.png}}
+
+}
+
+\subcaption{Resultados de enriquecimiento funcional correspondientes a
+términos GO Biological Process identificados mediante STRING para la red
+de interacción proteína-proteína analizada.}
+
+\end{figure}%
+
+\end{minipage}%
+%
+\begin{minipage}{0.50\linewidth}
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{./results/GO/STRING/STRING_enrichment_KEGG_graph.png}}
+
+}
+
+\subcaption{Resultados de enriquecimiento funcional correspondientes a
+rutas KEGG identificadas mediante STRING para la red de interacción
+proteína-proteína analizada.}
+
+\end{figure}%
+
+\end{minipage}%
+
+\end{figure}%
+
+\FloatBarrier
+
+\subsection{GSEA}\label{gsea-1}
+
+\begin{figure}
+
+\begin{minipage}{0.50\linewidth}
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{./results/GO/GSEA/enplot_HALLMARK_BILE_ACID_METABOLISM_7.png}}
+
+}
+
+\subcaption{Enriquecimiento negativo de la ruta Hallmark Bile Acid
+Metabolism identificado mediante GSEA prerankeado. La distribución de
+genes asociados sugiere alteraciones en metabolismo hepático y
+homeostasis de ácidos biliares en muestras envejecidas.}
+
+\end{figure}%
+
+\end{minipage}%
+%
+\begin{minipage}{0.50\linewidth}
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{./results/GO/GSEA/enplot_HALLMARK_INFLAMMATORY_RESPONSE_67.png}}
+
+}
+
+\subcaption{Enriquecimiento positivo de la ruta Hallmark Inflammatory
+Response identificado mediante GSEA prerankeado. El resultado evidencia
+activación de procesos inflamatorios asociados al envejecimiento
+hepático.}
+
+\end{figure}%
+
+\end{minipage}%
+\newline
+\begin{minipage}{0.50\linewidth}
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{./results/GO/GSEA/enplot_HALLMARK_INTERFERON_GAMMA_RESPONSE_49.png}}
+
+}
+
+\subcaption{Enriquecimiento positivo de la ruta Hallmark Interferon
+Gamma Response identificado mediante GSEA prerankeado. La distribución
+de genes indica incremento en señalización inmune e inflamatoria en
+muestras envejecidas.}
+
+\end{figure}%
+
+\end{minipage}%
+%
+\begin{minipage}{0.50\linewidth}
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{./results/GO/GSEA/enplot_HALLMARK_XENOBIOTIC_METABOLISM_11.png}}
+
+}
+
+\subcaption{Enriquecimiento negativo de la ruta Hallmark Xenobiotic
+Metabolism identificado mediante GSEA prerankeado. El resultado sugiere
+disminución en procesos de detoxificación y metabolismo de xenobióticos
+asociados al envejecimiento hepático.}
+
+\end{figure}%
+
+\end{minipage}%
+
+\end{figure}%
+
+\FloatBarrier
+
+\section{Discusión}\label{discusiuxf3n}
+
+Los análisis de anotación funcional realizados con \texttt{DAVID},
+\texttt{ShinyGO}, \texttt{STRING} y \texttt{GSEA} permiten
+contextualizar biológicamente los cambios de expresión identificados
+previamente entre muestras de \textbf{hígado de ratón de 1 y 15 meses}.
+En conjunto, los resultados muestran que el envejecimiento hepático se
+asocia tanto con alteraciones metabólicas como con cambios relacionados
+con inflamación, respuesta inmune y detoxificación celular, lo que
+concuerda con fenómenos descritos previamente para envejecimiento en
+hígado y otros tejidos {[}3{]}.
+
+Asimismo, los análisis de enriquecimiento GO mediante \texttt{DAVID}
+muestran tendencias funcionales notoriamente diferenciadas entre genes
+sobre y subexpresados. Los genes UP presentan enriquecimiento en
+procesos relacionados con \textbf{metabolismo lipídico},
+\textbf{regulación de almacenamiento de lípidos}, \textbf{metabolismo
+energético} y \textbf{respuesta a vitaminas}, sugiriendo cambios
+metabólicos asociados con alguna suerte de remodelación hepática durante
+el envejecimiento. De igual manera, los términos enriquecidos de
+\emph{Cellular Component} asociados con \textbf{espacio extracelular},
+\textbf{retículo endoplásmico} y \textbf{membranas del retículo}
+sugieren una participación relevante de procesos \textbf{secretorios} y
+\textbf{metabólicos} del hígado.
+
+Por otra parte, los genes DOWN mostraron enriquecimiento en procesos
+relacionados con \textbf{respuesta a bacterias}, \textbf{respuesta a
+virus} y \textbf{metabolismo de xenobióticos}, así como rutas asociadas
+a \textbf{citocromos P450}. Estos resultados son particularmente
+interesantes debido a que el hígado constituye uno de los principales
+órganos de detoxificación, por lo que la disminución en la expresión de
+genes involucrados en metabolismo de xenobióticos podría reflejar una
+reducción funcional progresiva asociada al envejecimiento {[}13{]}. De
+manera similar, el enriquecimiento negativo de rutas relacionadas con
+\textbf{metabolismo de retinol} y \textbf{ácido araquidónico} también
+sugiere alteraciones en funciones metabólicas especializadas del tejido
+hepático envejecido.
+
+Los resultados obtenidos mediante \texttt{ShinyGO} fueron consistentes
+con los observados en \texttt{DAVID}, concretamente respecto al
+enriquecimiento de metabolismo de glutatión, metabolismo de retinol y
+procesos asociados con detoxificación. En contraste, la disminución de
+rutas relacionadas con metabolismo de xenobióticos y citocromos
+\textbf{P450} coincide con la pérdida progresiva de capacidad
+detoxificante reportada en hígado envejecudo {[}3,14{]}.
+
+De igual manera, la reconstrucción de redes proteína-proteína con
+\texttt{STRING} mostró que una proporción importante de los DEG forma
+módulos funcionalmente conectados, particularmente asociados con
+metabolismo lipídico, metabolismo de xenobióticos y detoxificación
+hepática. Ello apunta a que los cambios observados no corresponden
+únicamente a genes aislados, sino a alteraciones coordinadas de redes
+funcionales en sí mismas. Aunado, el enriquecimiento significativo de
+rutas \texttt{KEGG} como \emph{Retinol metabolism} y \emph{Drug
+metabolism - cytochrome P450} respalda la relevancia biológica de los
+procesos identificados mediante GO y \texttt{ShinyGO}.
+
+Los resultados de \texttt{GSEA} complementan las observaciones
+anteriores al considerar el ranking global completo de expresión génica,
+evitando depender exclusivamente de umbrales arbitrarios de
+significancia para definir DEG. Interesantemente, \texttt{GSEA} mostró
+enriquecimiento negativo en rutas relacionadas con metabolismo de
+\emph{ácidos biliares} y metabolismo de \emph{xenobióticos}, reforzando
+así la idea de \textbf{deterioro funcional hepático} en función de la
+edad.
+
+En conjunto, los distintos enfoques de anotación funcional utilizados
+muestran resultados que resultan consistentes entre sí, consiguiendo
+que, a pesar de las diferencias metodológicas que presentan, todos
+apunten a procesos biológicos relacionados con metabolismo hepático,
+detoxificación, respuesta inflamatoria y estrés oxidativo. Todo esto
+puede implicar que la señal biológica subyacente de las muestras es
+suficientemente robusta para ser detectada mediante estas distintas
+estrategias de análiss.
+
+\section{Conclusiones}\label{conclusiones}
+
+Los análisis de anotación funcional permitieron interpretar
+biológicamente los cambios de expresión diferencial previamente
+identificados entre muestras de hígado de ratón jóvenes y envejecidas.
+En general, los distintos enfoques utilizados mostraron resultados
+consistentes, identificando procesos asociados principalmente con
+metabolismo hepático, detoxificación, inflamación y respuesta inmune.
+
+Los análisis GO y KEGG realizados mediante \texttt{DAVID} y
+\texttt{ShinyGO} evidenciaron alteraciones en rutas relacionadas con
+metabolismo de lípidos, metabolismo de xenobióticos, metabolismo de
+retinol y metabolismo de glutatión, al tiempo que \texttt{STRING} mostró
+que muchos de los DEG forman redes funcionalmente conectadas,
+particularmente asociadas con detoxificación hepática y metabolismo
+celular especializado. Por su parte, \texttt{GSEA} permitió identificar
+cambios coordinados a una escala global del transcriptoma, mostrando
+enriquecimiento positivo de rutas inflamatorias e inmunes, así como
+disminución de procesos relacionados con metabolismo hepático y
+detoxificación.
+
+En conjunto, los resultados obtenidos sugieren que el
+\textbf{envejecimiento hepático} implica tanto alteraciones metabólicas
+como incremento de procesos inflamatorios y reducción en mecanismos de
+homeostasis celular y detoxificación. Finalmente, la consistencia
+observada entre las distintas herramientas de enriquecimiento funcional
+destaca los beneficios de integrar múltiples estrategias para
+interpretar resultados biológicos de forma integral y robusta.
+
+\newpage
+
+\section{Referencias}\label{referencias}
+
+\phantomsection\label{refs}
+\begin{CSLReferences}{0}{1}
+\bibitem[\citeproctext]{ref-vallegarcia2026curso}
+\CSLLeftMargin{1. }%
+\CSLRightInline{David Valle-García. Curso de transcriptómica. 2026.}
+
+\bibitem[\citeproctext]{ref-vallegarcia2026anotaciones}
+\CSLLeftMargin{2. }%
+\CSLRightInline{David Valle-García. Clase 10 - anotaciones funcionales.
+2026.}
+
+\bibitem[\citeproctext]{ref-schaum-2020}
+\CSLLeftMargin{3. }%
+\CSLRightInline{Nicholas Schaum, Benoit Lehallier, Oliver Hahn, Róbert
+Pálovics, Shayan Hosseinzadeh, Song E. Lee, Rene Sit, Davis P. Lee,
+Patricia Morán Losada, Macy E. Zardeneta, Tobias Fehlmann, James T.
+Webber, Aaron McGeever, Kruti Calcuttawala, Hui Zhang, Daniela Berdnik,
+Vidhu Mathur, Weilun Tan, Alexander Zee, Michelle Tan, Nicole Almanzar,
+Jane Antony, Ankit S. Baghel, Isaac Bakerman, Ishita Bansal, Ben A.
+Barres, Philip A. Beachy, Daniela Berdnik, Biter Bilen, Douglas
+Brownfield, Corey Cain, Charles K. F. Chan, Michelle B. Chen, Michael F.
+Clarke, Stephanie D. Conley, Spyros Darmanis, Aaron Demers, Kubilay
+Demir, Antoine De Morree, Tessa Divita, Haley Du Bois, Hamid Ebadi, F.
+Hernán Espinoza, Matt Fish, Qiang Gan, Benson M. George, Astrid Gillich,
+Rafael Gòmez-Sjöberg, Foad Green, Geraldine Genetiano, Xueying Gu,
+Gunsagar S. Gulati, Oliver Hahn, Michael Seamus Haney, Yan Hang, Lincoln
+Harris, Mu He, Shayan Hosseinzadeh, Albin Huang, Kerwyn Casey Huang, Tal
+Iram, Taichi Isobe, Feather Ives, Robert Jones, Kevin S. Kao, Jim
+Karkanias, Guruswamy Karnam, Andreas Keller, Aaron M. Kershner, Nathalie
+Khoury, Seung K. Kim, Bernhard M. Kiss, William Kong, Mark A. Krasnow,
+Maya E. Kumar, Christin S. Kuo, Jonathan Y. Lam, Davis P. Lee, Song E.
+Lee, Benoit Lehallier, Olivia Leventhal, Guang Li, Qingyun Li, Ling Liu,
+Annie Lo, Wan-Jin Lu, Maria F. Lugo-Fagundo, Anoop Manjunath, Andrew P.
+May, Ashley Maynard, Aaron McGeever, Marina McKay, M. Windy McNerney,
+Bryan Merrill, Ross J. Metzger, Marco Mignardi, Dullei Min, Ahmad N.
+Nabhan, Norma F. Neff, Katharine M. Ng, Patricia K. Nguyen, Joseph Noh,
+Roel Nusse, Róbert Pálovics, Rasika Patkar, Weng Chuan Peng, Lolita
+Penland, Angela Oliveira Pisco, Katherine Pollard, Robert Puccinelli,
+Zhen Qi, Stephen R. Quake, Thomas A. Rando, Eric J. Rulifson, Nicholas
+Schaum, Joe M. Segal, Shaheen S. Sikandar, Rahul Sinha, Rene V. Sit,
+Justin Sonnenburg, Daniel Staehli, Krzysztof Szade, Michelle Tan, Weilun
+Tan, Cristina Tato, Krissie Tellez, Laughing Bear Torrez Dulgeroff, Kyle
+J. Travaglini, Carolina Tropini, Margaret Tsui, Lucas Waldburger, Bruce
+M. Wang, Linda J. Van Weele, Kenneth Weinberg, Irving L. Weissman,
+Michael N. Wosczyna, Sean M. Wu, Tony Wyss-Coray, Jinyi Xiang, Soso Xue,
+Kevin A. Yamauchi, Andrew C. Yang, Lakshmi P. Yerra, Justin
+Youngyunpipatkul, Brian Yu, Fabio Zanini, Macy E. Zardeneta, Alexander
+Zee, Chunyu Zhao, Fan Zhang, Hui Zhang, Martin Jinye Zhang, Lu Zhou,
+James Zou, Angela Oliveira Pisco, Jim Karkanias, Norma F. Neff, Andreas
+Keller, Spyros Darmanis, Stephen R. Quake, Tony Wyss-Coray. {Ageing
+hallmarks exhibit organ-specific temporal signatures}. Nature. 2020
+Jul;583(7817):596--602.
+doi:\href{https://doi.org/10.1038/s41586-020-2499-y}{10.1038/s41586-020-2499-y}}
+
+\bibitem[\citeproctext]{ref-kanehisa-2020}
+\CSLLeftMargin{4. }%
+\CSLRightInline{Minoru Kanehisa, Miho Furumichi, Yoko Sato, Mari
+Ishiguro-Watanabe, Mao Tanabe. {KEGG: integrating viruses and cellular
+organisms}. Nucleic Acids Research. 2020 Oct;49(D1):D545--51.
+doi:\href{https://doi.org/10.1093/nar/gkaa970}{10.1093/nar/gkaa970}}
+
+\bibitem[\citeproctext]{ref-huang-2008}
+\CSLLeftMargin{5. }%
+\CSLRightInline{Da Wei Huang, Brad T Sherman, Richard A Lempicki.
+{Systematic and integrative analysis of large gene lists using DAVID
+bioinformatics resources}. Nature Protocols. 2008 Dec;4(1):44--57.
+doi:\href{https://doi.org/10.1038/nprot.2008.211}{10.1038/nprot.2008.211}}
+
+\bibitem[\citeproctext]{ref-sherman-2022}
+\CSLLeftMargin{6. }%
+\CSLRightInline{Brad T Sherman, Ming Hao, Ju Qiu, Xiaoli Jiao, Michael W
+Baseler, H Clifford Lane, Tomozumi Imamichi, Weizhong Chang. {DAVID: a
+web server for functional enrichment analysis and functional annotation
+of gene lists (2021~update)}. Nucleic Acids Research. 2022
+Mar;50(W1):W216--21.
+doi:\href{https://doi.org/10.1093/nar/gkac194}{10.1093/nar/gkac194}}
+
+\bibitem[\citeproctext]{ref-david_tutorial_2015}
+\CSLLeftMargin{7. }%
+\CSLRightInline{BCH-M628. Using DAVID bioinformatics resources
+{[}Internet{]}. 2015. Available from:
+\url{http://david.abcc.ncifcrf.gov}}
+
+\bibitem[\citeproctext]{ref-tallarico-2026}
+\CSLLeftMargin{8. }%
+\CSLRightInline{Marco Hening Tallarico, Marco Hening Tallarico.
+{Bonferroni vs. Benjamini-Hochberg: Choosing Your P-Value Correction
+\&\#x007C; Towards Data Science} {[}Internet{]}. 2026 Feb. Available
+from:
+\url{https://towardsai.net/p/machine-learning/bonferroni-vs-benjamini-hochberg-choosing-your-p-value-correction-towards-data-science}}
+
+\bibitem[\citeproctext]{ref-ge-2019}
+\CSLLeftMargin{9. }%
+\CSLRightInline{Steven Xijin Ge, Dongmin Jung, Runan Yao. {ShinyGO: a
+graphical gene-set enrichment tool for animals and plants}.
+Bioinformatics. 2019 Dec;36(8):2628--9.
+doi:\href{https://doi.org/10.1093/bioinformatics/btz931}{10.1093/bioinformatics/btz931}}
+
+\bibitem[\citeproctext]{ref-szklarczyk-2022}
+\CSLLeftMargin{10. }%
+\CSLRightInline{Damian Szklarczyk, Rebecca Kirsch, Mikaela Koutrouli,
+Katerina Nastou, Farrokh Mehryary, Radja Hachilif, Annika L Gable, Tao
+Fang, Nadezhda T Doncheva, Sampo Pyysalo, Peer Bork, Lars J Jensen,
+Christian Von Mering. {The STRING database in 2023: protein--protein
+association networks and functional enrichment analyses for any
+sequenced genome of interest}. Nucleic Acids Research. 2022
+Nov;51(D1):D638--46.
+doi:\href{https://doi.org/10.1093/nar/gkac1000}{10.1093/nar/gkac1000}}
+
+\bibitem[\citeproctext]{ref-subramanian-2005}
+\CSLLeftMargin{11. }%
+\CSLRightInline{Aravind Subramanian, Pablo Tamayo, Vamsi K. Mootha,
+Sayan Mukherjee, Benjamin L. Ebert, Michael A. Gillette, Amanda
+Paulovich, Scott L. Pomeroy, Todd R. Golub, Eric S. Lander, Jill P.
+Mesirov. {Gene set enrichment analysis: A knowledge-based approach for
+interpreting genome-wide expression profiles}. Proceedings of the
+National Academy of Sciences. 2005 Sep;102(43):15545--50.
+doi:\href{https://doi.org/10.1073/pnas.0506580102}{10.1073/pnas.0506580102}}
+
+\bibitem[\citeproctext]{ref-mootha-2003}
+\CSLLeftMargin{12. }%
+\CSLRightInline{Vamsi K Mootha, Cecilia M Lindgren, Karl-Fredrik
+Eriksson, Aravind Subramanian, Smita Sihag, Joseph Lehar, Pere
+Puigserver, Emma Carlsson, Martin Ridderstråle, Esa Laurila, Nicholas
+Houstis, Mark J Daly, Nick Patterson, Jill P Mesirov, Todd R Golub,
+Pablo Tamayo, Bruce Spiegelman, Eric S Lander, Joel N Hirschhorn, David
+Altshuler, Leif C Groop. {PGC-1α-responsive genes involved in oxidative
+phosphorylation are coordinately downregulated in human diabetes}.
+Nature Genetics. 2003 Jun;34(3):267--73.
+doi:\href{https://doi.org/10.1038/ng1180}{10.1038/ng1180}}
+
+\bibitem[\citeproctext]{ref-zhou-2022}
+\CSLLeftMargin{13. }%
+\CSLRightInline{Yi-Hui Zhou, Paul J. Gallins, Amy S. Etheridge, Dereje
+Jima, Elizabeth Scholl, Fred A. Wright, Federico Innocenti. {A resource
+for integrated genomic analysis of the human liver}. Scientific Reports.
+2022 Sep;12(1):15151.
+doi:\href{https://doi.org/10.1038/s41598-022-18506-z}{10.1038/s41598-022-18506-z}}
+
+\bibitem[\citeproctext]{ref-grant-1991}
+\CSLLeftMargin{14. }%
+\CSLRightInline{D. M. Grant. {Detoxification pathways in the liver}.
+Journal of Inherited Metabolic Disease. 1991 Jul;14(4):421--30.
+doi:\href{https://doi.org/10.1007/bf01797915}{10.1007/bf01797915}}
+
+\end{CSLReferences}
+
+
+
+
+\end{document}

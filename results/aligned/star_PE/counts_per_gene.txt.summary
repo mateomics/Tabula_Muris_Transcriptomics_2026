@@ -1,0 +1,15 @@
+Status	./results/aligned/star_PE/SRR9126677_Aligned.sortedByCoord.out.fs.bam	./results/aligned/star_PE/SRR9126772_Aligned.sortedByCoord.out.fs.bam	./results/aligned/star_PE/SRR9127017_Aligned.sortedByCoord.out.fs.bam	./results/aligned/star_PE/SRR9127099_Aligned.sortedByCoord.out.fs.bam	./results/aligned/star_PE/SRR9127297_Aligned.sortedByCoord.out.fs.bam	./results/aligned/star_PE/SRR9127313_Aligned.sortedByCoord.out.fs.bam	./results/aligned/star_PE/SRR9127346_Aligned.sortedByCoord.out.fs.bam	./results/aligned/star_PE/SRR9127505_Aligned.sortedByCoord.out.fs.bam
+Assigned	14287521	16268023	12541136	17444686	8505684	19723054	12133735	11048429
+Unassigned_Unmapped	0	0	0	0	0	0	0	0
+Unassigned_Read_Type	0	0	0	0	0	0	0	0
+Unassigned_Singleton	0	0	0	0	0	0	0	0
+Unassigned_MappingQuality	0	0	0	0	0	0	0	0
+Unassigned_Chimera	0	0	0	0	0	0	0	0
+Unassigned_FragmentLength	0	0	0	0	0	0	0	0
+Unassigned_Duplicate	0	0	0	0	0	0	0	0
+Unassigned_MultiMapping	0	0	0	0	0	0	0	0
+Unassigned_Secondary	0	0	0	0	0	0	0	0
+Unassigned_NonSplit	0	0	0	0	0	0	0	0
+Unassigned_NoFeatures	20695679	22986609	18661446	29804198	13472071	27095114	19520221	18278580
+Unassigned_Overlapping_Length	0	0	0	0	0	0	0	0
+Unassigned_Ambiguity	113162	139711	97448	146486	62284	191045	104173	98167

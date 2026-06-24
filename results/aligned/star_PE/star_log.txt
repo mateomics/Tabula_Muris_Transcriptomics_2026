@@ -1,0 +1,5 @@
+Starting job on chaac.lcg.unam.mx
+STAR alignment
+	Mode: PE
+	Sample: SRR9127505
+Date: Tue Apr  7 12:07:37 AM CST 2026

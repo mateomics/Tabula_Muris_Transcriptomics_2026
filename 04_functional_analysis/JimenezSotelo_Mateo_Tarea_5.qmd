@@ -1,0 +1,641 @@
+---
+format:
+  pdf:
+    keep-tex: true
+    pdf-engine: xelatex
+    subfigure: false
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    code-overflow: wrap
+
+    # Tamaño de figuras
+    fig-width: 5.5
+    fig-height: 3.5
+    fig-pos: "H"
+
+    # Geometría y tipografía
+    geometry:
+      - margin=2cm
+
+    fontsize: 10pt
+
+    include-in-header:
+      text: |
+        % Código
+        \usepackage{fvextra}
+        \DefineVerbatimEnvironment{Highlighting}{Verbatim}{
+          breaklines=true,
+          breakanywhere=true,
+          commandchars=\\\{\}
+        }
+
+        % Interlineado ligeramente compacto
+        \usepackage{setspace}
+        \setstretch{1.05}
+
+        % Manejo de figuras
+        \usepackage{float}
+        \usepackage{placeins}
+
+    include-before-body: ./docs/cover_5.tex
+
+bibliography: ./docs/referencias.bib
+csl: ./docs/vancouver.csl
+
+execute:
+  echo: true
+  eval: true
+  warning: false
+  message: false
+
+editor: visual
+---
+
+```{python Librerías de python}
+#| echo: false
+import os
+import subprocess as sp
+import pandas as pd
+import glob
+import re
+import seaborn as sns
+import matplotlib.pyplot as plt
+import numpy as np
+import gzip
+from pathlib import Path
+import gseapy as gp
+```
+
+```{r Librerías de R}
+#| echo: false
+library(DESeq2)
+library(ggplot2)
+library(ComplexHeatmap)
+library(dplyr)
+library(tibble)
+library(edgeR)
+library(patchwork)
+library(limma)
+library(biomaRt)
+```
+
+```{python Path de la tarea}
+#| echo: false
+print(f"Tarea en el path:\n{(project_path := os.getcwd())[:38]}\\ \n{project_path[38:]}")
+```
+
+> Servidor: `Chaac`
+
+\newpage
+
+# Introducción
+
+## Planteamiento
+
+El **análisis de expresión diferencial** constituye una primera aproximación para la interpretación de datos de RNA-seq, pero suele complementarse con otras estrategias en aras de obtener un panorama biológico más integral, puesto que los genes diferencialmente expresados (*DEG*) por sí solos suelen ser difíciles de vincular funcionalmente. En este contexto, resulta relevante implementar métodos de **anotación funcional** capaces de identificar procesos biológicos, vías metabólicas o redes regulatorias asociadas con los cambios de expresión inicialmente observados [@vallegarcia2026curso].
+
+Entre las estrategias utilizadas para esto, se encuentran los análisis de enriquecimiento funcional basado en términos de **Gene Ontology** (GO) y **KEGG**, los análisis de enriquecimiento a partir del *ranking* global como **Gene Set Enrichment Analysis** (GSEA), o la reconstrucción de las redes de interacción *proteína-proteína* mediante **STRING** [@vallegarcia2026anotaciones].
+
+Anteriormente se realizó una variedad de análisis de expresión diferencial, usando la combinación de distintas estrategias de cuantificación, tipos de lecturas y algoritmos estadísticos (`HISAT2` | `star` | `salmon` + `PE` | `SE` + `DESeq2` | `edgeR`). A partir de dichos resultados, ahora se selecciona el *dataset* derivado del *set* de condiciones más óptimo, para llevar a cabo los análisis funcionales *downstream* sobre los DEG entre muestras de hígado de ratón de 1 y 15 meses de edad del proyecto *Tabula Muris Senis* [@schaum-2020].
+
+
+## Objetivos
+
+**Objetivo general**
+
+- Realizar análisis de anotación funcional y enriquecimiento biológico a partir de datos de expresión diferencial de *RNA-seq bulk*.
+
+**Objetivos específicos**
+
+- Realizar análisis de enriquecimiento funcional mediante *Gene Ontology* y rutas de `KEGG`.
+
+- Evaluar ptenciales redes de interacción proteína-proteína con `STRING`.
+
+- Llevar a cabo un análisis de enriquecimiento global mediante `GSEA`.
+
+- Interpretar los resultados obtenidos en el contexto biológico de las conclusiones dadas.
+
+- Familiarizarse con las estrategias de anotación funcional y enriquecimiento biológico, así como con las herramientas bioinformáticas utilizadas para ello.
+
+# Procedimiento
+
+## Datos
+
+### Selección de de conjunto de datos
+
+Para los análisis de anotación funcional se seleccionó el *dataset* correspondiente a las lecturas PE alineadas con `STAR` y analizadas mediante `DESeq2`, con base en los resultados que presentaron estabilidad estadística, precisión en el alineamiento y comparabilidad biológica entre muestras.
+
+El uso de lecturas *paired-end*, como se investigó previamente (`./tarea_1.pdf` | `./tarea_2.pdf`), incrementa la cantidad de lecturas *mapeadas* al genoma y reduce ambigüedades durante el alineamiento, particularmente en genes largos, regiones repetitivas o transcritos con isoformas. Consecuentemente, las matrices derivadas de lecturas PE tienden a presentar menor ruido y una cuantificación más robusta respecto a *datasets* SE.
+
+Por su parte, `STAR` realiza alineamientos contra el genoma de referencia, permitiendo conservar información posicional y de estructura génica que puede resultar relevante para análisis *downstream*. Asimismo, las matrices derivadas de `featureCounts` corresponden a conteos discretos directamente asociados a regiones génicas, siendo consistente con los supuestos estadísticos utilizados posteriormente por `DESeq2`. Si bien todo lo anterior aplica también para `HISAT2`, programa que emplea menos recursos computacionales, se optó por usar `STAR`, que ofrece alta precisión y sensibilidad en PE, y cuyos resultados ya han sido previamente obtenidos.
+
+Finalmente, se optó por usar `DESeq2`, debido a que implementa estimaciones moderadas de dispersión y *log2 fold-change*, produciendo resultados robustos, particularmente en *datasets* con tamaños de muestra relativamente pequeños. Esto favorece la obtención de listas de DEG menos susceptibles a falsos positivos y con una separación estadística más clara, facilitando análisis posteriores de enriquecimiento funcional, interacción génica e interpretación biológica.
+
+### DEG
+
+De acuerdo con el análisis de expresión diferencial previamente realizado, se añade la siguiente función al *pipeline* de análisis en `JimenezSotelo_Mateo_Tarea_4.qmd` para guardar como archivos de texto las listas de genes diferencialmente expresados, así como la tabla rankeada de resultados DE y la expresión normalizada (TPM log2) de todos lo genes, para su uso en análisis de enriquecimiento funcional y anotación biológica *downstream*.
+
+> El bloque se integra a modo de función en el pipeline completo de DESeq2, por lo que se guardan los resultados de todos los *datasets* analizados en `./results/GO/` con ese algoritmo.
+
+```{r Función para guardado de DEG}
+#| eval: false
+
+export_results <- function(res, log2_tpm, dataset_name) {
+  # Recibe: tabla de DEG, de expresión normalizada (TPM log2) y nombre del dataset
+  # Función: exporta listas de genes UP, DOWN y DEG, tabla rankeada de 
+  # resultados DE y expresión normalizada de DEG para análisis GO y GSEA
+  # Devuelve: archivos de texto con resultados DE para anotaciones
+
+  path <- "./results/GO/DESeq2"
+
+  # Crear directorio si no existe
+  dir.create(path, recursive = TRUE)
+
+  # Quitar versiones de todas las filas
+  rownames(res) <- sub("\\..*", "", rownames(res))
+  rownames(log2_tpm) <- sub("\\..*", "", rownames(log2_tpm))
+
+  # Exportar listas UP, DOWN, DEG y ALL para análisis GO
+  up_genes <- rownames(res[res$DE == "UP", ])
+  down_genes <- rownames(res[res$DE == "DOWN", ])
+  deg_genes <- rownames(res[res$DE != "NO", ])
+  all_genes <- rownames(log2_tpm)
+
+  write.table(up_genes, paste0(path, "/", dataset_name, "_up_genes.tsv"),
+    quote = FALSE, row.names = FALSE, col.names = FALSE, sep = "\t"
+  )
+  write.table(down_genes, paste0(path, "/", dataset_name, "_down_genes.tsv"),
+    quote = FALSE, row.names = FALSE, col.names = FALSE, sep = "\t"
+  )
+  write.table(deg_genes, paste0(path, "/", dataset_name, "_deg_genes.tsv"),
+    quote = FALSE, row.names = FALSE, col.names = FALSE, sep = "\t"
+  )
+  write.table(all_genes, paste0(path, "/", dataset_name, "_all_genes.tsv"),
+    quote = FALSE, row.names = FALSE, col.names = FALSE, sep = "\t"
+  )
+
+  # Exportar tabla rankeada de resultados DE para análisis GSEA
+  rank_metric <- res$stat
+  names(rank_metric) <- rownames(res)
+
+  rank_metric <- sort(rank_metric, decreasing = TRUE)
+  # .rnk para coincidir con formato canónico de GSEA
+  write.table(rank_metric, paste0(path, "/", dataset_name, "_rank_metric.rnk"),
+    quote = FALSE, row.names = TRUE, col.names = FALSE, sep = "\t"
+  )
+
+  # Exportar matriz de expresión normalizada (TPM log2)
+  write.table(log2_tpm, paste0(path, "/", dataset_name, "_log2_tpm.tsv"), 
+    sep = "\t", quote = FALSE
+  )
+
+}
+```
+
+Las tablas resultantes son las siguientes:
+
+> Solo se muestran las correspondientes al *dataset* seleccionado.
+
+```{bash Listado de tablas generadas}
+#| echo: false
+ls results/GO/DESeq2/star_PE_*
+```
+
+## Gene Ontology
+
+El análisis de enriquecimiento funcional mediante **Gene Ontology** (GO) es una estrategia ampliamente utilizada para interpretar listas de DEG en términos de procesos biológicos, funciones moleculares y componentes celulares. GO proporciona un marco estructurado y controlado para clasificar genes y sus productos en categorías jerárquicas, lo que facilita la identificación de patrones funcionales subyacentes a los cambios de expresión observados.
+
+GO se organiza en tres ontologías principales:
+
+- **Biological Process** (BP), que describe procesos biológicos coordinados asociados al gen.
+- **Molecular Function** (MF), que se refiere a las actividades moleculares de los genes.
+- **Cellular Component** (CC), que indica la localización subcelular de los productos génicos.
+
+### Background
+
+Un aspecto importante en el análisis de GO es la selección de un *background* o conjunto de referencia adecuado, que generalmente corresponde a todos los genes detectados en el experimento. Este resulta crucial para evitar sesgos en la identificación de términos GO enriquecidos, ya que funge como el *universo de genes* contra el cual se evalúa la significancia de los términos asociados a los DEG.
+
+El *background* se definió como el conjunto de genes presentes tras el filtrado de baja expresión realizado durante el análisis de DE, correspondientes al archivo `./results/GO/star_PE_all_genes.tsv`, Este permite restringir el universo estadístico a genes con evidencia de expresión en el experimento y condiciones dadas, reduciendo sesgos derivados de genes no detectados o inclusive no cuantificables.
+
+> Para las secciones posteriores, el *background* se refiere a través de la liga simbólica `./results/GO/background.tsv` para efectos de claridad en el análisis
+
+```{bash Definición de background}
+#| eval: false
+ln -s $(pwd)/results/GO/DESeq2/star_PE_all_genes.tsv $(pwd)/results/GO/DESeq2/background.tsv
+```
+
+### KEGG
+
+`KEGG` (*Kyoto Encyclopedia of Genes and Genomes*) es una base de datos orientada a la integración genómica, funcional y metabólica mediante representaciones jerárquicas de rutas celulares y moleculares [@kanehisa-2020]. A diferencia de GO, que organiza genes en términos funcionales independientes, `KEGG` agrupa genes y proteínas dentro de vías correspondientes a procesos biológicos coordinados, tales como metabolismo, señalización celular, respuesta inmune o demás.
+
+De este modo, `KEGG` es ideal para evaluar si ciertos conjuntos funcionales de genes se encuentran enriquecidos entre los DEG identificados experimentalmente, lo que facilita a su vez la interpretación de cambios de expresión, no únicamente a nivel génico individual, sino también como alteraciones coordinadas de procesos biológicos.
+
+Debido a su estructura basada en rutas metabólicas y regulatorias, `KEGG` resulta particularmente útil para contextualizar fenómenos fisiológicos complejos, entre los que se encuentran **envejecimiento**, inflamación, **metabolismo hepático** o estrés celular, permitiendo identificar procesos globales afectados entre condiciones experimentales.
+
+> Aunque en la tarea no se realice un análisis específico de enriquecimiento KEGG, esta base de datos se encuentra integrada en las plataformas de análisis funcional utilizadas *downstream*, por lo que sus resultados se reflejan indirectamente.
+
+### DAVID
+
+`DAVID` (*Database for Annotation, Visualization and Integrated Discovery*) es una plataforma de anotación funcional diseñada para interpretar listas extensas de genes mediante análisis de enriquecimiento biológico [@huang-2008; @sherman-2022]. Esta integra múltiples bases de datos funcionales, incluyendo GO, `KEGG` y anotaciones proteicas, permitiendo identificar términos biológicos sobre-representados entre conjuntos de genes de interés al comparar la **frecuencia observada** de anotaciones funcionales dentro de una lista de genes respecto a un *background* de referencia. Esto, aunado a la amplitud de bases de datos soportadas, ocasionan que `DAVID` se mantenga como una de las plataformas más utilizadas para anotación funcional de DEG derivados de RNA-seq [@vallegarcia2026anotaciones; @vallegarcia2026curso].
+
+#### Anotación funcional
+
+Para el análisis de anotación funcional en [`DAVID`](https://davidbioinformatics.nih.gov/workspace.html), se define *Mus musculus (house mouse)* como taxonomía y se cargan las listas de DEG, separando los análisis en *UP* y *DOWN* [@vallegarcia2026anotaciones] (`./results/GO/DESeq2/star_PE_{up,down}*`) y utilizando, en ambos casos, el conjunto de genes detectados tras el filtrado de baja expresión (`results/GO/DESeq2/background.tsv`) como *background*.
+
+Tras el análisis, se descargan las *Functional Annotation Chart*s en formato `csv` para los genes UP y DOWN en `./results/GO/DAVID`. Estas tablas contienen los términos GO y `KEGG` enriquecidos, junto con sus respectivas métricas de significancia estadística, número de genes asociados y más información relevante para su interpretación biológica.
+
+#### Functional Annotation Chart
+
+Por comodidad visual, se cambia el delimitador de `,` a `\t` en los archivos descargados.
+
+> El código no se muestra en el archivo renderizado pero se encuentra en `./JimenezSotelo_Mateo_Tarea_5.qmd` para su consulta.
+
+```{python Cambio de delimitador en archivos DAVID}
+#| echo: false
+#| eval: false
+
+for file in os.listdir("./results/GO/DAVID"):
+  if file.endswith(".csv"):
+    df = pd.read_csv(f"./results/GO/DAVID/{file}")
+    df.to_csv(f"./results/GO/DAVID/{file.replace('.csv', '.tsv')}", sep="\t", index=False)
+```
+
+Se muestran las tablas de DAVID de anotaciones:
+
+```{bash Listar tablas DAVID}
+#| echo: false
+ls results/GO/DAVID/*.tsv
+```
+
+Los archivos contienen las siguientes columnas:
+
+```{python Columnas de las tablas DAVID}
+#| echo: false
+# Leer el tsv de UP
+df = pd.read_csv("./results/GO/DAVID/DAVIDChartReport_star_PE_up_genes_2026-05-20.tsv", sep="\t")
+columns = df.columns.tolist()
+
+for i in range(0, len(columns)-1, 2):
+  print(f"{i+1}. {columns[i]}\t\t{i+2}. {columns[i+1]}")
+```
+
+De todas estas, se optó por conservar las más relevantes para la contextualización biológica de los resultados, quedando las siguientes columnas para su análisis [@huang-2008; @david_tutorial_2015]:
+
+- **Category**: indica la base de datos funcional a la que corresponde el término enriquecido (*GO_BP*, *GO_MF*, *GO_CC*, *KEGG_PATHWAY*...).
+- **Term**: el término funcional enriquecido, con su respectiva descripción.
+- **Count**: número de genes de la lista de interés (UP o DOWN) asociados con el término enriquecido.
+- **Benjamini**: valor de p ajustado mediante el método de Benjamini-Hochberg para controlar la tasa de falsos descubrimientos.
+  - Se optó por usar este valor de **p ajustado** para evitar falsos positivos en los términos identificados dada la cantidad de pruebas realizadas durante el análisis de enriquecimiento.
+  - El uso específico de **Benjamini-Hochberg** por sobre **Bonferroni** se debe a que este método es menos conservador, lo que permite identificar un mayor número de términos enriquecidos sin comprometer excesivamente la tasa de falsos positivos [@tallarico-2026].
+- **Fold Enrichment**: cuantifica la magnitud del enriquecimiento del término.
+  - Proporción de genes asociados al término en la lista respecto a en el *background*.
+
+Asimismo, se conservan solo los términos con un valor de **Benjamini** menor a 0.05 para asegurar la significancia estadística de los resultados, así como los las categorías de términos correspondientes a GO (MF, BP, CC) y `KEGG` para facilitar su interpretación biológica.
+
+```{python Filtrado de términos DAVID}
+#| eval: false
+
+# Categorías funcionales a conservar
+valid_categories = ["GOTERM_BP_DIRECT", "GOTERM_CC_DIRECT", "GOTERM_MF_DIRECT", "KEGG_PATHWAY"]
+
+# Directorios
+input_dir = "./results/GO/DAVID"
+output_dir = "./results/GO/DAVID/filtered"
+
+os.makedirs(output_dir, exist_ok=True)
+
+# Procesar archivos DAVID
+for file in os.listdir(input_dir):
+  # Solo TSVs
+  if not file.endswith(".tsv"):
+    continue
+
+  # Leer tabla
+  df = pd.read_csv(f"{input_dir}/{file}", sep="\t")
+  # Conservar categorías relevantes y significancia
+  df = df[
+    (df["Category"].isin(valid_categories)) &
+    (df["Benjamini"] < 0.05)
+    ]
+
+  # Filtrar términos con muy pocos genes para visualización e interpretabilidad
+  df = df[df["Count"] >= 3]
+
+  # Conservar columnas relevantes
+  df = df[["Category", "Term", "Count", "Benjamini", "Fold Enrichment"]]
+
+  # Ordenar por Benjamini
+  df = df.sort_values(by="Benjamini", ascending=True)
+
+  # Guardar tabla filtrada
+  output_file = (f"{output_dir}/"f"{file.replace('.tsv', '_filtered.tsv')}")
+  df.to_csv(output_file, sep="\t", index=False)
+```
+
+Las tablas resultantes tras el filtrado son las siguientes:
+
+```{bash Listar tablas filtradas DAVID}
+#| echo: false
+ls results/GO/DAVID/filtered/*.tsv
+```
+
+Es importante notar que aunque se identificaron múltiples rutas KEGG asociadas a genes sobreexpresados, ninguna alcanzó significancia estadística tras la corrección por pruebas múltiples (Benjamini < 0.05), por lo que **no** hay resultados de enriquecimiento KEGG para genes sobreexpresados.
+
+```{bash Términos de KEGG en genes sobreexpresados}
+grep KEGG results/GO/DAVID/filtered/*up*.tsv || echo "No se identificaron rutas KEGG significativas para genes sobreexpresados."
+```
+
+Finalmente, se generan los *plots* de los términos y los conteos asociados.
+
+> El código para generar los gráficos no se muestra en el archivo renderizado pero se encuentra en `./JimenezSotelo_Mateo_Tarea_5.qmd` para su consulta.
+
+```{python Plots de términos DAVID}
+#| echo: false
+#| eval: true
+
+# Directorios
+input_dir = "./results/GO/DAVID/filtered"
+output_dir = "./results/GO/DAVID/plots"
+os.makedirs(output_dir, exist_ok=True)
+
+# Categorías a visualizar
+categories = ["GOTERM_BP_DIRECT", "GOTERM_CC_DIRECT", "GOTERM_MF_DIRECT", "KEGG_PATHWAY"]
+
+# Procesar tablas filtradas
+for file in os.listdir(input_dir):
+  # Solo TSV
+  if not file.endswith(".tsv"):
+    continue
+
+  # Leer tabla
+  df = pd.read_csv(f"{input_dir}/{file}", sep="\t")
+
+  # Nombre para título y archivo de salida
+  base_name = (title_name := file.replace(".tsv", "").replace("Report_star", "")).replace("_", "")
+
+  # Procesar cada categoría
+  for category in categories:
+    # Subset categoría
+    cat_df = df[df["Category"] == category]
+
+    # Saltar categorías vacías
+    if cat_df.empty:
+      continue
+
+    # Top términos por Count
+    cat_df = cat_df.sort_values(by="Count", ascending=False).head(10)
+
+    # Crear figura
+    plt.figure(figsize=(10, 6))
+
+    # Barplot
+    sns.barplot(data=cat_df, y="Term", x="Count")
+
+    # Labels
+    plt.title(f"{base_name}\n{category}")
+    plt.xlabel("Gene count")
+    plt.ylabel("Enriched term")
+
+    plt.tight_layout()
+
+    # Guardar figura
+    plt.savefig(f"{output_dir}/{title_name}_{category}.png", dpi=300, bbox_inches="tight")
+
+    plt.close()
+```
+
+### ShinyGO
+
+`ShinyGO` es una plataforma interactiva de análisis de enriquecimiento funcional, desarrollada para facilitar la interpretación biológica de listas génicas mediante una interfaz gráfica intuitiva [@vallegarcia2026anotaciones]. Implementa análisis de enriquecimiento basados en GO y `KEGG` al tiempo que integra distintas estrategias de visualización para representar relaciones funcionales entre términos enriquecidos [@ge-2019].
+
+`ShinyGO` compara listas de genes de interés respecto a, igualmente, un background dado por el usuario o por la propia plataforma, e identifica categorías biológicas estadísticamente sobrerrepresentadas. Es idónea para integrar análisis funcionales rápidos y visualmente interpretables con facilidad sin requerir implementaciones computacionales complejas, lo que la hace particularmente útil para exploración inicial de resultados e identificación preliminar de procesos asociados con los DEG observados [@vallegarcia2026curso].
+
+Dado que el análisis de enriquecimiento funcional ya se realizó mediante `DAVID`, se opta usar [`ShinyGO`](https://bioinformatics.sdstate.edu/go/) de manera complementaria para visualizar y contextualizar funcionalmente dichos resultados. Para ello, se cargan igualmente las listas de DEG UP y DOWN, junto con el mismo *background* definido previamente, utilizando también *Mus musculus* como organismo de referencia. Se guardan las visualizaciones de los términos enriquecidos, así como las rutas KEGG enriquecidas en `./results/GO/ShinyGO/` para su interpretación biológica posterior.
+
+## STRING
+
+`STRING` (*Search Tool for the Retrieval of Interacting Genes/Proteins*) es una base de datos orientada en la reconstrucción de **redes de interacción proteína-proteína** a través de información experimental, predicciones computacionales, coexpresión y evidencia derivada de literatura científica [@szklarczyk-2022]. La plataforma permite evaluar posibles asociaciones funcionales entre genes o proteínas identificados experimentalmente.
+
+En análisis transcriptómicos, `STRING` es útil para explorar si los DEG forman módulos funcionales o redes regulatorias potencialmente asociadas con procesos biológicos concretos. Estas interacciones representadas no necesariamente corresponden a uniones físicas directas, sino a asociaciones funcionales inferidas mediante las distintas fuentes de evidencia [@vallegarcia2026anotaciones; @szklarczyk-2022].
+
+Adicionalmente, `STRING` incorpora análisis automáticos de enriquecimiento funcional y agrupamiento de redes, facilitando la identificación de procesos celulares, complejos proteicos o rutas metabólicas asociados con los genes analizados y postulándolo como una herramienta complementaria a los análisis de GO y `KEGG` que brinda una perspectiva relacional y sistémica de los cambios observados.
+
+### Integrative Gene Regulatory Network Reconstruction 
+
+Existen estrategias más complejas de reconstrucción de redes regulatorias, como `PANDA` o `LIONESS`, que permiten inferir cambios regulatorios entre condiciones biológicas [@vallegarcia2026anotaciones]. Sin embargo, debido al tamaño limitado de las muestras y al enfoque de la tarea, no se implementan estas herramientas.
+
+### Reconstrucción de redes de interacción
+
+Para el análisis en [`STRING`](https://string-db.org/), se carga inicialmente la **lista completa de DEG** (`./results/GO/DESeq2/star_PE_deg_genes.tsv`), utilizando *Mus musculus* como organismo de referencia. Se empleó la red completa de interacciones provista por la plataforma, que toma en cuenta asociaciones derivadas de evidencia experimental, bases de datos, coexpresión y minería de literatura.
+
+Buscando explorar relaciones funcionales globales entre los DEG identificados, se utiliza un umbral de confianza medio (*medium confidence*, 0.4), que prmite conservar conectividad suficiente entre genes y facilitar la identificación de módulos funcionales potencialmente asociados con **metabolismo hepático**, así como con estrés oxidativo, detoxificación o procesos extracelulares.
+
+Finalmente, se guardan las visualizaciones de redes y los análisis automáticos de enriquecimiento funcional generados por la plataforma en `./results/GO/STRING/` para su posterior interpretación.
+
+## GSEA
+
+`GSEA` (*Gene Set Enrichment Analysis*) es una estrategia de enriquecimiento funcional basada en el análisis del perfil de expresión génica a nivel global, en lugar de solamente listas discretas de DEG. El método evalúa si conjuntos predefinidos de genes poseen distribuciones **no aleatorias** dentro de un *ranking* global derivado de las métricas de DE [@subramanian-2005].
+
+A diferencia de los análisis *estándar* de enriquecimiento, `GSEA` no requiere definir umbrales arbitrarios de significancia para seleccionar DEG, permitiendo detectar cambios coordinados, aún si sutiles, en procesos biológicos completos, lo que lo hace particularmente útil en situaciones donde múltiples genes presentan alteraciones moderadas pero consistentes dentro de una misma vía funcional [@subramanian-2005; @vallegarcia2026anotaciones].
+
+A nivel algoritmo, `GSEA` calcula un *enrichment score* que cuantifica el grado de acumulación de genes pertenecientes a un conjunto funcional específico dentro de los extremos del *ranking*, para luego estimar la significancia estadística mediante permutaciones aleatorias. Gracias a esto, GSEA constituye una aproximación cuando menos robusta para interpretar cambios globales de expresión en estudios transcriptómicos complejos [@subramanian-2005; @vallegarcia2026curso].
+
+### Enriquecimiento funcional basado en ranking global
+
+Para el análisis con `GSEA`, se utiliza el *ranking* global de genes generado a partir de los resultados de DE obtenidos con `DESeq2`, evitando restringir el análisis únicamente a genes clasificados como difrencialmente expresados bajo umbrales  de significancia que no dejan de ser arbitrarios.
+
+Como métrica de *ordenamiento* para este, se emplea el estadístico derivado del análisis de DE (`stat`), pues este integra simultáneamente la dirección y magnitud del cambio de expresión, junto con su soporte estadístico. El *ranking* completo fue exportado en formato tabular (`./results/GO/DESeq2/star_PE_rank_metric.rnk`) y utilizado como entrada principal para el análisis contra las colecciones Hallmark de MSigDB para ratón.
+
+`GSEA` evalúa si los genes pertenecientes a un conjunto funcional específico tienden a concentrarse hacia alguno de los extremos del ranking global, correspondientes a genes con estadísticos positivos (POS) o negativos (NEG) [@subramanian-2005].
+
+> Se conservan únicamente las rutas con valores de FDR menores a 0.05 y se generan visualizaciones de enriquecimiento para los conjuntos funcionales más representativos.
+
+```{bash Directorios de salida de GSEA}
+#| echo: false
+#| eval: false
+mkdir -p ./results/GO/GSEA/GO_BP ./results/GO/GSEA/KEGG
+```
+
+Se hace la equivalencia `gene_id`-`gene_name` para compatibilidad con el formato esperado por `GSEA`, recuperando el archivo ya geerado `./results/DEG/gene_id-gene_name.tsv`.
+
+```{r Equivalencia gene_id-gene_name para GSEA}
+# Tabla de equivalencias
+gene_name_map <- read.delim("./results/DEG/gene_id-gene_name.tsv")
+# Ranking original
+rnk <- read.delim("./results/GO/DESeq2/star_PE_rank_metric.rnk", header = FALSE)
+colnames(rnk) <- c("Geneid", "stat")
+
+# Mapear gene_name
+rnk$Gene_name <- gene_name_map[
+  match(rnk$Geneid, gene_name_map$Geneid),
+  "Gene_name"
+]
+
+# Quitar genes sin nombre
+rnk <- rnk[!is.na(rnk$Gene_name), ]
+# Quitar duplicados de símbolos
+rnk <- rnk[!duplicated(rnk$Gene_name), ]
+# Conservar solo symbol + stat
+rnk <- rnk[, c("Gene_name", "stat")]
+
+# Guardar nuevo .rnk
+write.table(
+  rnk,
+  "./results/GO/GSEA/star_PE_rank_metric_symbols.rnk",
+  sep = "\t",
+  quote = FALSE,
+  row.names = FALSE,
+  col.names = FALSE
+)
+```
+
+Y se comprueba que el formato del nuevo archivo `.rnk` es el esperado por `GSEA`:
+
+```{bash Comprobar formato del .rnk para GSEA}
+head ./results/GO/GSEA/star_PE_rank_metric_symbols.rnk
+```
+
+El análisis propiamente se realiza mediante el *software* de escritorio de [`GSEA`](https://www.gsea-msigdb.org/gsea/downloads.jsp) en modo *Preranked*, utilizando como entrada el ranking global. Se emplean las colecciones *Hallmark* para ratón (`mh.all.v2026.1.Mm.symbols.gmt`) obtenidas desde `MSigDB` [@subramanian-2005; @mootha-2003].
+
+La significancia estadística de los enriquecimientos se estima mediante **1000 permutaciones** sobre conjuntos génicos (*gene_set permutations*), utilizando un rango mínimo y máximo de tamaño de conjunto de 15 y 500 genes, respectivamente. Se conservaron únicamente las rutas con valores de FDR < 0.05.
+
+# Resultados
+
+## DAVID
+
+### GO: Biological Process
+
+::: {layout-ncol=2}
+
+![Resultados de enriquecimiento funcional mediante GO Biological Process para genes sobreexpresados (UP) obtenidos mediante DAVID.](./results/GO/DAVID/plots/DAVIDChart_PE_up_genes_2026-05-20_filtered_GOTERM_BP_DIRECT.png){fig-pos="H"}
+
+![Resultados de enriquecimiento funcional mediante GO Biological Process para genes subexpresados (DOWN) obtenidos mediante DAVID.](./results/GO/DAVID/plots/DAVIDChart_PE_down_genes_2026-05-20_filtered_GOTERM_BP_DIRECT.png){fig-pos="H"}
+
+:::
+
+\FloatBarrier
+
+### GO: Cellular Component
+
+::: {layout-ncol=2}
+
+![Resultados de enriquecimiento funcional mediante GO Cellular Component para genes sobreexpresados (UP) obtenidos mediante DAVID.](./results/GO/DAVID/plots/DAVIDChart_PE_up_genes_2026-05-20_filtered_GOTERM_CC_DIRECT.png){fig-pos="H"}
+
+![Resultados de enriquecimiento funcional mediante GO Cellular Component para genes subexpresados (DOWN) obtenidos mediante DAVID.](./results/GO/DAVID/plots/DAVIDChart_PE_down_genes_2026-05-20_filtered_GOTERM_CC_DIRECT.png){fig-pos="H"}
+
+:::
+
+\FloatBarrier
+
+### GO: Molecular Function
+
+::: {layout-ncol=2}
+
+![Resultados de enriquecimiento funcional mediante GO Molecular Function para genes sobreexpresados (UP) obtenidos mediante DAVID.](./results/GO/DAVID/plots/DAVIDChart_PE_up_genes_2026-05-20_filtered_GOTERM_MF_DIRECT.png){fig-pos="H"}
+
+![Resultados de enriquecimiento funcional mediante GO Molecular Function para genes subexpresados (DOWN) obtenidos mediante DAVID.](./results/GO/DAVID/plots/DAVIDChart_PE_down_genes_2026-05-20_filtered_GOTERM_MF_DIRECT.png){fig-pos="H"}
+
+:::
+
+\FloatBarrier
+
+## ShinyGO
+
+### Enrichment plots
+
+::: {layout-ncol=2}
+
+![Resultados globales de enriquecimiento funcional para genes sobreexpresados (UP) obtenidos mediante ShinyGO.](./results/GO/ShinyGO/ShinyGO_enrichment_plot_UP.png){fig-pos="H"}
+
+![Resultados globales de enriquecimiento funcional para genes subexpresados (DOWN) obtenidos mediante ShinyGO.](./results/GO/ShinyGO/ShinyGO_enrichment_plot_DOWN.png){fig-pos="H"}
+
+:::
+
+\FloatBarrier
+
+### KEGG pathways
+
+::: {layout-ncol=2}
+
+![Visualización de la ruta KEGG correspondiente al metabolismo de glutatión enriquecida en genes sobreexpresados (UP) mediante ShinyGO.](./results/GO/ShinyGO/KEGG_glutathione_pathway.png){fig-pos="H"}
+
+![Visualización de la ruta KEGG correspondiente al metabolismo de retinol enriquecida en genes subexpresados (DOWN) mediante ShinyGO.](./results/GO/ShinyGO/KEGG_retinol_pathway.png){fig-pos="H"}
+
+:::
+
+\FloatBarrier
+
+## STRING
+
+| Categoría | Término enriquecido | Count | FDR |
+|---|---|---|---|
+| GO_BP | Regulation of lipid storage | 11 | 7.07e-07 |
+| GO_BP | Xenobiotic metabolic process | 13 | 1.04e-06 |
+| GO_BP | Cellular response to xenobiotic stimulus | 15 | 3.52e-06 |
+| KEGG | Retinol metabolism | 13 | 4.27e-09 |
+| KEGG | Drug metabolism - cytochrome P450 | 8 | 9.03e-05 |
+| KEGG | Metabolism of xenobiotics by cytochrome P450 | 7 | 6.30e-04 |
+
+> Tabla 1. Principales términos funcionales enriquecidos identificados mediante STRING para la red de proteínas derivada de los genes diferencialmente expresados. Se muestran términos GO_BP (Biological Process) y rutas KEGG asociados principalmente con metabolismo lipídico, respuesta a xenobióticos y procesos de detoxificación hepática. El valor de FDR corresponde a la corrección por múltiples pruebas implementada por STRING.
+
+![Red de interacción proteína-proteína generada mediante STRING a partir de genes diferencialmente expresados. Los nodos representan proteínas y las aristas corresponden a asociaciones funcionales o físicas conocidas y predichas entre ellas.](./results/GO/STRING/STRING_interactions_network_image.png){width=75% fig-pos="H"}
+
+\FloatBarrier
+
+::: {layout-ncol=2}
+
+![Resultados de enriquecimiento funcional correspondientes a términos GO Biological Process identificados mediante STRING para la red de interacción proteína-proteína analizada.](./results/GO/STRING/STRING_enrichment_BP_graph.png){fig-pos="H"}
+
+![Resultados de enriquecimiento funcional correspondientes a rutas KEGG identificadas mediante STRING para la red de interacción proteína-proteína analizada.](./results/GO/STRING/STRING_enrichment_KEGG_graph.png){fig-pos="H"}
+
+:::
+
+\FloatBarrier
+
+## GSEA
+
+::: {layout-ncol=2}
+
+![Enriquecimiento negativo de la ruta Hallmark Bile Acid Metabolism identificado mediante GSEA prerankeado. La distribución de genes asociados sugiere alteraciones en metabolismo hepático y homeostasis de ácidos biliares en muestras envejecidas.](./results/GO/GSEA/enplot_HALLMARK_BILE_ACID_METABOLISM_7.png){fig-pos="H"}
+
+![Enriquecimiento positivo de la ruta Hallmark Inflammatory Response identificado mediante GSEA prerankeado. El resultado evidencia activación de procesos inflamatorios asociados al envejecimiento hepático.](./results/GO/GSEA/enplot_HALLMARK_INFLAMMATORY_RESPONSE_67.png){fig-pos="H"}
+
+![Enriquecimiento positivo de la ruta Hallmark Interferon Gamma Response identificado mediante GSEA prerankeado. La distribución de genes indica incremento en señalización inmune e inflamatoria en muestras envejecidas.](./results/GO/GSEA/enplot_HALLMARK_INTERFERON_GAMMA_RESPONSE_49.png){fig-pos="H"}
+
+![Enriquecimiento negativo de la ruta Hallmark Xenobiotic Metabolism identificado mediante GSEA prerankeado. El resultado sugiere disminución en procesos de detoxificación y metabolismo de xenobióticos asociados al envejecimiento hepático.](./results/GO/GSEA/enplot_HALLMARK_XENOBIOTIC_METABOLISM_11.png){fig-pos="H"}
+
+:::
+
+\FloatBarrier
+
+# Discusión
+
+Los análisis de anotación funcional realizados con `DAVID`, `ShinyGO`, `STRING` y `GSEA` permiten contextualizar biológicamente los cambios de expresión identificados previamente entre muestras de **hígado de ratón de 1 y 15 meses**. En conjunto, los resultados muestran que el envejecimiento hepático se asocia tanto con alteraciones metabólicas como con cambios relacionados con inflamación, respuesta inmune y detoxificación celular, lo que concuerda con fenómenos descritos previamente para envejecimiento en hígado y otros tejidos [@schaum-2020].
+
+Asimismo, los análisis de enriquecimiento GO mediante `DAVID` muestran tendencias funcionales notoriamente diferenciadas entre genes sobre y subexpresados. Los genes UP presentan enriquecimiento en procesos relacionados con **metabolismo lipídico**, **regulación de almacenamiento de lípidos**, **metabolismo energético** y **respuesta a vitaminas**, sugiriendo cambios metabólicos asociados con alguna suerte de remodelación hepática durante el envejecimiento. De igual manera, los términos enriquecidos de *Cellular Component* asociados con **espacio extracelular**, **retículo endoplásmico** y **membranas del retículo** sugieren una participación relevante de procesos **secretorios** y **metabólicos** del hígado.
+
+Por otra parte, los genes DOWN mostraron enriquecimiento en procesos relacionados con **respuesta a bacterias**, **respuesta a virus** y **metabolismo de xenobióticos**, así como rutas asociadas a **citocromos P450**. Estos resultados son particularmente interesantes debido a que el hígado constituye uno de los principales órganos de detoxificación, por lo que la disminución en la expresión de genes involucrados en metabolismo de xenobióticos podría reflejar una reducción funcional progresiva asociada al envejecimiento [@zhou-2022]. De manera similar, el enriquecimiento negativo de rutas relacionadas con **metabolismo de retinol** y **ácido araquidónico** también sugiere alteraciones en funciones metabólicas especializadas del tejido hepático envejecido.
+
+Los resultados obtenidos mediante `ShinyGO` fueron consistentes con los observados en `DAVID`, concretamente respecto al enriquecimiento de metabolismo de glutatión, metabolismo de retinol y procesos asociados con detoxificación. En contraste, la disminución de rutas relacionadas con metabolismo de xenobióticos y citocromos **P450** coincide con la pérdida progresiva de capacidad detoxificante reportada en hígado envejecudo [@grant-1991; @schaum-2020].
+
+De igual manera, la reconstrucción de redes proteína-proteína con `STRING` mostró que una proporción importante de los DEG forma módulos funcionalmente conectados, particularmente asociados con metabolismo lipídico, metabolismo de xenobióticos y detoxificación hepática. Ello apunta a que los cambios observados no corresponden únicamente a genes aislados, sino a alteraciones coordinadas de redes funcionales en sí mismas. Aunado, el enriquecimiento significativo de rutas `KEGG` como *Retinol metabolism* y *Drug metabolism - cytochrome P450* respalda la relevancia biológica de los procesos identificados mediante GO y `ShinyGO`.
+
+Los resultados de `GSEA` complementan las observaciones anteriores al considerar el ranking global completo de expresión génica, evitando depender exclusivamente de umbrales arbitrarios de significancia para definir DEG. Interesantemente, `GSEA` mostró enriquecimiento negativo en rutas relacionadas con metabolismo de *ácidos biliares* y metabolismo de *xenobióticos*, reforzando así la idea de **deterioro funcional hepático** en función de la edad.
+
+En conjunto, los distintos enfoques de anotación funcional utilizados muestran resultados que resultan consistentes entre sí, consiguiendo que, a pesar de las diferencias metodológicas que presentan, todos apunten a procesos biológicos relacionados con metabolismo hepático, detoxificación, respuesta inflamatoria y estrés oxidativo. Todo esto puede implicar que la señal biológica subyacente de las muestras es suficientemente robusta para ser detectada mediante estas distintas estrategias de análiss.
+
+# Conclusiones
+
+Los análisis de anotación funcional permitieron interpretar biológicamente los cambios de expresión diferencial previamente identificados entre muestras de hígado de ratón jóvenes y envejecidas. En general, los distintos enfoques utilizados mostraron resultados consistentes, identificando procesos asociados principalmente con metabolismo hepático, detoxificación, inflamación y respuesta inmune.
+
+Los análisis GO y KEGG realizados mediante `DAVID` y `ShinyGO` evidenciaron alteraciones en rutas relacionadas con metabolismo de lípidos, metabolismo de xenobióticos, metabolismo de retinol y metabolismo de glutatión, al tiempo que `STRING` mostró que muchos de los DEG forman redes funcionalmente conectadas, particularmente asociadas con detoxificación hepática y metabolismo celular especializado. Por su parte, `GSEA` permitió identificar cambios coordinados a una escala global del transcriptoma, mostrando enriquecimiento positivo de rutas inflamatorias e inmunes, así como disminución de procesos relacionados con metabolismo hepático y detoxificación.
+
+En conjunto, los resultados obtenidos sugieren que el **envejecimiento hepático** implica tanto alteraciones metabólicas como incremento de procesos inflamatorios y reducción en mecanismos de homeostasis celular y detoxificación. Finalmente, la consistencia observada entre las distintas herramientas de enriquecimiento funcional destaca los beneficios de integrar múltiples estrategias para interpretar resultados biológicos de forma integral y robusta.
+
+\newpage
+
+# Referencias
+
+::: {#refs}
+:::

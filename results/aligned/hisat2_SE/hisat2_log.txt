@@ -1,0 +1,5 @@
+Starting job on chaac.lcg.unam.mx
+HISAT2 alignment
+	Mode: SE
+	Sample: SRR9127505
+Date: Fri Apr  3 02:19:37 AM CST 2026

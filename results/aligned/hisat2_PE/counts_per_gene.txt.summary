@@ -1,0 +1,15 @@
+Status	./results/aligned/hisat2_PE/SRR9126677.fs.bam	./results/aligned/hisat2_PE/SRR9126772.fs.bam	./results/aligned/hisat2_PE/SRR9127017.fs.bam	./results/aligned/hisat2_PE/SRR9127099.fs.bam	./results/aligned/hisat2_PE/SRR9127297.fs.bam	./results/aligned/hisat2_PE/SRR9127313.fs.bam	./results/aligned/hisat2_PE/SRR9127346.fs.bam	./results/aligned/hisat2_PE/SRR9127505.fs.bam
+Assigned	14143562	16022699	12283135	17155083	8383794	19617516	12090790	11003543
+Unassigned_Unmapped	0	0	0	0	0	0	0	0
+Unassigned_Read_Type	0	0	0	0	0	0	0	0
+Unassigned_Singleton	0	0	0	0	0	0	0	0
+Unassigned_MappingQuality	0	0	0	0	0	0	0	0
+Unassigned_Chimera	0	0	0	0	0	0	0	0
+Unassigned_FragmentLength	0	0	0	0	0	0	0	0
+Unassigned_Duplicate	0	0	0	0	0	0	0	0
+Unassigned_MultiMapping	0	0	0	0	0	0	0	0
+Unassigned_Secondary	0	0	0	0	0	0	0	0
+Unassigned_NonSplit	0	0	0	0	0	0	0	0
+Unassigned_NoFeatures	21860549	24013050	19238528	29916525	13784254	28162938	20387546	19331694
+Unassigned_Overlapping_Length	0	0	0	0	0	0	0	0
+Unassigned_Ambiguity	119009	145860	101689	152957	66669	198448	108283	102317

@@ -1,0 +1,1211 @@
+---
+format:
+  pdf:
+    keep-tex: true
+    pdf-engine: xelatex
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    code-overflow: wrap
+
+    # Geometría y tipografía
+    geometry:
+      - margin=2cm
+
+    fontsize: 10pt
+
+    include-in-header:
+      text: |
+        % Código
+        \usepackage{fvextra}
+        \DefineVerbatimEnvironment{Highlighting}{Verbatim}{
+          breaklines=true,
+          breakanywhere=true,
+          commandchars=\\\{\}
+        }
+
+        % Interlineado ligeramente compacto
+        \usepackage{setspace}
+        \setstretch{1.05}
+
+        % Manejo de figuras
+        \usepackage{float}
+        \usepackage{placeins}
+
+    include-before-body: ./docs/cover.tex
+
+bibliography: ./docs/referencias.bib
+csl: ./docs/vancouver.csl
+
+execute:
+  echo: true
+  eval: true
+  warning: false
+  message: false
+
+editor: visual
+---
+
+```{python Librerías de python}
+#| echo: false
+import os
+import subprocess as sp
+import pandas as pd
+import glob
+import re
+import seaborn as sns
+import matplotlib.pyplot as plt
+import numpy as np
+import gzip
+from pathlib import Path
+```
+
+```{r Librerías de R}
+#| echo: false
+library(DESeq2)
+library(ggplot2)
+library(ComplexHeatmap)
+library(dplyr)
+library(tibble)
+library(edgeR)
+library(patchwork)
+library(limma)
+```
+
+```{python Path de la tarea}
+#| echo: false
+print(f"Tarea en el path:\n{(project_path := os.getcwd())[:38]}\\ \n{project_path[38:]}")
+```
+
+> Servidor: `Chaac`
+
+# Introducción
+
+## Planteamiento
+
+El análisis de expresión diferencial (*DE*) constituye una de las aplicaciones centrales de los datos de *RNA-seq bulk*, permitiendo identificar aquellos genes cuya expresión cambia significativamente entre distintas condiciones biológicas. Los datos derivados de *RNA-seq* corresponden a conteos discretos de lecturas asignadas a genes o transcritos, por lo que se requieren modelos estadísticos capaces de representar de forma adecuada la variabilidad inherente al proceso de secuenciación [@anders-2010; @love-2014].
+
+Así, métodos como `DESeq`/`DESeq2` [@anders-2010; @love-2014] y `edgeR` [@robinson-2009] modelan los conteos mediante *distribuciones binomiales negativas* (NB), incorporando estimaciones para manejar la sobredispersión inherente a los datos de expresión génica. Si bien ambos métodos parten de principios estadísticos similares, estos difieren en aspectos como la normalización, estimación de dispersión y ajuste de cambios de expresión (*fold-change*), lo que puede repercutir de manera directa en el número y composición de **genes** identificados como **diferencialmente expresados** (*DEG*) [@anders-2010; @robinson-2009].
+
+Asimismo, los resultados de expresión diferencial no dependen únicamente del algoritmo estadístico utilizado, sino de las estrategias elegidas durante el procesamiento *río arriba* de los datos. Existen, como se abordó en la *Tarea 2* (`./tarea_2.qmd`), distintos métodos de cuantificación: alineamientos tradicionales con el genoma, seguido de conteo de lecturas; o pseudoalineamientos con transcriptomas, que pueden generar matrices de conteos con propiedades distintas. La elección específica de estos métodos, así como el uso de lecturas *paired-end* (*PE*) o *single-end* (*SE*), puede modificar la precisión del mapeo o la cuantificación transcriptómica, repercutiendo a su vez en los análisis subsecuentes [@schaum-2020].
+
+Previamente se realizó el procesamiento inicial de muestras del proyecto *Tabula Muris Senis* [@schaum-2020], incluyendo control de calidad, alineamientos, pseudoalineamientos y generación de matrices de conteos. A partir de dichos resultados, ahora se implementa el análisis de expresión diferencial utilizando *DESeq2* y *edgeR*, comparando el efecto del algoritmo con el tipo de lectura y el método de cuantificación sobre los genes identificados como diferencialmente expresados.
+
+## Objetivos
+
+**Objetivo general**
+
+- Hacer un análisis de expresión diferencial sobre los datos de *RNA-seq bulk* del proyecto *Tabula Muris Senis*.
+
+**Objetivos específicos**
+
+- Realizar un análisis de expresión diferencial con *edgeR* y *DESeq*.
+
+- Comparar los análisis a lo largo de los tipos de lecturas y métodos de cuantificación.
+
+- Evaluar la concordancia entre las listas de genes obtenidas según el algoritmo de *DEG* y los datos utilizados.
+
+- Identificar qué factores repercuten en mayor medida sobre los resultados observados.
+
+- Familiarizarse con las herramientas utilizadas.
+
+# Procedimiento
+
+## Datos
+
+Se continúan usando las ocho muestras de los datos del proyecto [Tabula Muris Senis](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE132040) [@schaum-2020] correspondientes a las siguientes características:
+
+- Condiciones: 1 y 15 meses
+- Tejido: Hígado
+- Sexo: Masculino
+
+Los `fastq` ya limpios y libres de adaptadores se encuentran en `./data/trimmed/`, mientras que los resultados de los alineamientos y pseudoalineamientos, así como las matrices de conteos, se encuentran en `./results/aligned/*{SE,PE}`.
+
+> Los alineamientos se realizaron con `hisat2` y `star`, mientras que los pseudoalineamientos se hicieron con `salmon`. Para cada método, se generaron matrices de conteos tanto para lecturas *paired-end* (*PE*) como *single-end* (*SE*), siguiendo las estrategias presentadas en el curso.
+
+## Matrices de conteos
+
+En primera instancia, es necesario homogenizar el formato de las matrices pertenecientes a los distintos métodos de cuantificación. En particular, los programas de *DE* requieren que las filas de la matriz correspondan únicamente a los genes y las columnas a las muestras, sin metadatos.
+
+La matriz de `salmon` ya cuenta con el formato adecuado, salvo por los conteos con decimales debido a que `salmon` y `tximport` producen conteos estimados. Por su parte, tanto la matriz de `hisat2` como la de `star`, productos de `featureCounts`, contienen varias columnas de información adicional extra. Adicionalmente, es necesario homogenizar los nombres de las muestras entre las tres matrices, así como el orden de las columnas. Se utiliza el siguiente script de `python` con `pandas`:
+
+```{python Homogenización de matrices}
+# Path de los archivos de conteo
+RESULTS_DIR = Path("./results/aligned")
+
+# Lista de cuantificadores (SE y PE)
+cuants = ["hisat2_PE", "hisat2_SE", "star_PE", "star_SE", "salmon_PE", "salmon_SE"]
+
+# Dict de los paths de cada matriz
+count_files = {cuant: RESULTS_DIR / cuant / "counts_per_gene.txt" for cuant in cuants}
+
+# Path para guardar matrices homogenizadas
+OUTPUT_DIR = Path("./results/DEG/count_matrices")
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+
+# Limpieza de matrices
+def clean_matrix(df) -> pd.DataFrame:
+  """
+  Pasos generales de homogenización para matrices de conteos.
+  """
+  # Limpiar nombres de muestras
+  df.columns = clean_sample_names(df.columns)
+  # Convertir el input a numérico
+  df = df.apply(pd.to_numeric)
+  # Siempre valores enteros (salmon tiene floats)
+  df = df.round().astype(int)
+  
+  return df
+
+# Limpieza de nombres de muestras
+def clean_sample_names(columns) -> list:
+  """
+  Homogeniza los nombres de las muestras a partir de los nombres de las columnas,
+  eliminando partes comunes y dejando solo el identificador de la muestra.
+  """
+  # Lista de nombres limpios
+  cleaned = []
+
+  for col in columns:
+    # Quitar path y dejar solo el nombre del archivo
+    sample = re.sub(r".*/", "", col)
+    # Quitar sufijos de las tablas de STAR
+    sample = re.sub(r"_Aligned.sortedByCoord.out.fs.bam", "", sample)
+    # Quitar sufijos de las tablas de HISAT2
+    sample = re.sub(r"\.fs\.bam", "", sample)
+
+    cleaned.append(sample)
+
+  return cleaned
+
+# Carga de matrices de featureCounts
+def load_featurecounts_matrix(path) -> pd.DataFrame:
+  """
+  Carga matriz de conteos de featureCounts, eliminando columnas de metadatos y
+  homogenizando nombres de muestras.
+  """
+  # Cargar tabla de conteos
+  df = pd.read_csv(path, sep="\t", comment="#")
+  # Quitar columnas no necesarias, si existen
+  df = df.drop(columns=["Chr", "Start", "End", "Strand", "Length"], errors="ignore")
+  # gene_id como índice
+  df = df.set_index("Geneid")
+
+  return clean_matrix(df)
+
+# Si es de Salmon
+def load_salmon_matrix(path) -> pd.DataFrame:
+  """
+  Carga matriz de conteos de salmon.
+  """
+  df = pd.read_csv(path, sep="\t", index_col=0)
+
+  return clean_matrix(df)
+
+def load_matrix(path, method="featureCounts") -> pd.DataFrame:
+  """
+  Wrapper para cargar matrices de conteos, dependiendo del método de cuantificación utilizado.
+  """
+  if method.lower() == "salmon": # todo en minúscula para evitar errores
+    return load_salmon_matrix(path)
+
+  return load_featurecounts_matrix(path)
+
+# Pipeline de homogenización
+
+# Dict para las matrices de conteos
+matrices = {}
+
+for dataset, path in count_files.items():
+  # Método según el nombre del dataset 
+  method = "salmon" if "salmon" in dataset.lower() else "featureCounts"
+  # Guardar matriz limpia en el dict
+  matrices[dataset] = load_matrix(path, method)
+
+# Encontrar genes comunes entre las matrices
+# '*' desempaqueta la lista de sets para ser argumento del set
+common_genes = set.intersection(*[set(df.index) for df in matrices.values()])
+
+# Ordenar los genes
+common_genes = sorted(common_genes)
+
+print(f"Genes comunes entre las matrices: {len(common_genes)}")
+
+for dataset in matrices:
+  df = matrices[dataset]
+
+  # Solo las filas de los genes comunes
+  df = df.loc[common_genes]
+  # Ordenar columnas alfabéticamente --> Iguales entre matrices
+  df = df[sorted(df.columns)]
+  # Matriz filtrada y ordenada en el dict
+  matrices[dataset] = df
+
+  print(f"{dataset}: {df.shape}")
+
+# Guardar matrices homogenizadas
+for dataset, df in matrices.items():
+  output_file = OUTPUT_DIR / f"{dataset}_counts.tsv"
+  df.to_csv(output_file, sep="\t")
+```
+
+Las matrices homogenizadas se guardan en `./results/DEG/count_matrices/` con el formato adecuado para los análisis de expresión diferencial:
+
+```{bash Matrices homogenizadas listadas}
+ls ./results/DEG/count_matrices/
+```
+
+## Anotaciones y archivos auxiliares
+
+Además de las matrices de conteos homogenizadas, el análisis de *DE* requiere archivos auxiliares, derivados del archivo `data/gtf/mm39.gencode.M36.PRI.gtf.gz`, correspondiente a la anotación de *GENCODE* **M36** del genoma de ratón **mm39**, que fue utilizada previamente para los alineamientos, pseudoalineamientos y cuantificación de lecturas. Así, el archivo GTF constituye la fuente primaria de anotación biológica del *pipeline*, a partir de la cual se derivan tanto las estructuras utilizadas para el alineamiento y la cuantificación, como este tipo de archivos utilizados *downstream* en el análisis [@gencode2012].
+
+A partir del archivo GTF se generan dos tablas auxiliares principales:
+
+### Tabla de correspondencia gene_id-gene_name
+
+La primera tabla consiste en un mapeo entre los *ID*s estables de *Ensembl* (`gene_id`) y los nombres *legibles* de los genes (`gene_name`).
+Esta tiene fines meramente interpretativos y de visualización, permitiendo reemplazar *ID*s por nombres génicos fácilmente interpretables para figuras y tablas (como heatmaps, PCA o tablas de resultados de *DE*).
+
+Un GTF tiene 9 columnas para describir cada anotación (fila). En este se especifica si la anotación corresponde a un gen u otro elemento en la **columna 2** (`gene`), mientras que el `gene_id` y el `gene_name` se encuentran subsecuentes a las secciones homónimas, dentro de la sección de *attributes* y correspondiente a la **columna 8** (Índice *0-based*) [@cozzuto-2021].
+
+```{python Generación de tabla gene_id-gene_name}
+# Archivo GTF
+gtf_file = Path("data/gtf/mm39.gencode.M36.PRI.gtf.gz")
+
+# Output
+output_file = Path("results/DEG/gene_id-gene_name.tsv")
+output_file.parent.mkdir(parents=True, exist_ok=True)
+
+# Lista para mappings
+records = []
+
+# Abrir GTF (comprimido, modo lectura de texto)
+with gzip.open(gtf_file, "rt") as gtf:
+  # Se recorre cada anotación...
+  for line in gtf:
+    # Saltar comentarios
+    if line.startswith("#"):
+      continue
+
+    # Lista con los campos
+    fields = line.strip().split("\t")
+
+    # Solo entradas tipo 'gene'
+    feature = fields[2]
+    if feature != "gene":
+      continue
+
+    # Columna de atributos --> gene_id, gene_name, etc...
+    attributes = fields[8]
+
+    # Regex para capturar group con el valor entre comillas que sigue del atributo:
+
+    # Extraer gene_id
+    gene_id_match = re.search(r'gene_id "([^"]+)"', attributes)
+
+    # Extraer gene_name
+    gene_name_match = re.search(r'gene_name "([^"]+)"', attributes)
+
+
+    # Agregar a lista si ambos existen
+    if gene_id_match and gene_name_match:
+
+      # EL grupo 1 es el capturado por '()'
+      gene_id = gene_id_match.group(1)
+      # Sin versiones del ID de Ensembl --> Todo después del punto
+      gene_id = gene_id.split(".")[0]
+
+      gene_name = gene_name_match.group(1)
+
+      # Agregar a registros
+      records.append([gene_id, gene_name])
+
+# Convertir a DF
+gene_name_map = pd.DataFrame(records, columns=["Geneid", "Gene_name"])
+```
+
+```{python Registros sin duplicados}
+#| echo: false
+print(f"Antes de quitar duplicados: {gene_name_map.shape}")
+```
+
+```{python Quitar duplicados}
+# Quitar duplicados por si hubiera genes con el mismo nombre o ID
+gene_name_map = gene_name_map.drop_duplicates()
+```
+
+```{python Registros sin duplicados y estructura}
+#| echo: false
+print(f"Después de quitar duplicados: {gene_name_map.shape}")
+print(f"\nEstructura de la tabla gene_id-gene_name:\n{gene_name_map.head()}")
+```
+
+```{python Guardar tabla gene_id-gene_name}
+gene_name_map.to_csv(output_file, sep="\t", index=False)
+```
+
+```{python Confirmación de guardado de tabla gene_id-gene_name}
+#| echo: false
+print(f"Tabla guardada en:\n{output_file}")
+```
+
+### Tabla de anotación de longitudes génicas
+
+La tabla de anotación de longitudes génicas contiene el `gene_id` y la longitud exónica total del gen, derivada de las coordenadas *exon-génicas* reportadas en el GTF. Estas longitudes son necesarias para calcular distintas métricas **normalizadas** como TPM (*Transcripts Per Million*) y FPKM (*Fragments Per Kilobase per Million*). Si bien estas métricas no se utilizan directamente para la *DE*, se genera la tabla de longitudes para análisis posteriores [@vallegarcia2026curso; @vallegarcia2026deseq2].
+
+Las longitudes utilizadas son las reportadas por `featureCounts` para cada gen (`Geneid`) en la columna `Length` de sus tablas de conteo, que corresponden a su vez a la suma de las longitudes de los exones de cada gen en la anotación del GTF [@liao-2013]:
+
+> Dado que el GTF es el mismo para ambos alineamientos, se utiliza el archivo de `featureCounts` de `hisat2_PE` (`./results/aligned/hisat2_PE/counts_per_gene.txt`).
+
+```{python Longitudes génicas listadas}
+
+# Archivo de featureCounts
+counts_file = Path("results/aligned/hisat2_PE/counts_per_gene.txt")
+
+# Output
+output_file = Path("results/DEG/lengths.tsv")
+output_file.parent.mkdir(parents=True, exist_ok=True)
+
+# Cargar tabla de featureCounts
+annotation = pd.read_csv(counts_file, sep="\t", comment="#")
+
+# Conservar solo id y longitud
+annotation = annotation[["Geneid", "Length"]]
+
+# Igualmente quitar verisiones de Ensembl
+annotation["Geneid"] = (annotation["Geneid"].str.split(".").str[0])
+
+# Y de nuevo quitar duplicados
+annotation = annotation.drop_duplicates()
+
+# Guardar
+annotation.to_csv(output_file, sep="\t", index=False)
+```
+
+```{python Confirmación de guardado de tabla de longitudes génicas}
+#| echo: false
+
+# Verificación
+print(f"Forma de la tabla: {annotation.shape}")
+
+print(f"Tabla guardada en:\n{output_file}")
+```
+
+## Metadatos
+
+Para modelar adecuadamente la variabilidad entre las muestras, definir las condiciones experimentales y generar los contrastes del análisis de expresión diferencial, es necesario derivar antes una **tabla de metadatos** con la condición biológica de cada muestra (en este caso, edad en meses). Esta tabla debe tener exactamente el mismo orden de filas que el de las columnas de la tabla de conteos, de modo que los algoritmos de *DE* puedan asociar correctamente cada muestra con su información correspondiente [@vallegarcia2026deseq2].
+
+La condición biológica se obtiene a partir del archivo de metadatos original,
+```
+./data/GSE132040_MACA_Bulk_metadata.csv
+```
+, respetando el orden de las columnas de las matrices de conteos:
+
+> Se utiliza nuevamente la matriz de `hisat2_PE` para obtener el orden de las muestras, dado que este es consistente a lo largo de todas las matrices.
+
+```{python Extracción de condición biológica}
+# Archivo de metadatos original
+muris_metadata = pd.read_csv("./data/GSE132040_MACA_Bulk_metadata.csv")
+
+# Filtrado de muestras de interés
+muris_filtered = muris_metadata[
+    (muris_metadata["characteristics: age"].isin(["1", "15"])) &
+    (muris_metadata["characteristics: sex"] == "m") &
+    (muris_metadata["source name"].str.contains("Liver"))
+]
+
+# Matriz de conteos con orden de muestras
+count_matrix = pd.read_csv(
+    "./results/DEG/count_matrices/hisat2_PE_counts.tsv",
+    sep="\t",
+    index_col=0
+)
+
+# Orden de muestras en matrices de conteos
+samples_ordered = count_matrix.columns.tolist()
+```
+
+```{python Orden de muestras en matrices de conteos}
+#| echo: false
+print(f"Orden de muestras en las matrices de conteos:\n{samples_ordered[:4]}\n{samples_ordered[4:]}")
+```
+
+```{python Extracción y ordenamiento de metadatos}
+# Extraer columnas de interés para metadatos
+metadata = muris_filtered[["raw file", "characteristics: age"]].copy()
+
+# Renombrar columnas
+metadata.columns = ["sample", "condition"]
+
+# Renombrar condiciones a formato m<n>
+metadata["condition"] = ("m" + metadata["condition"].astype(str))
+
+# Reordenar metadatos según el orden de las matrices
+metadata = (metadata.set_index("sample").loc[samples_ordered].reset_index())
+
+# Guardar metadatos ordenados
+metadata.to_csv((path := "./results/DEG/metadata.tsv"), sep="\t", index=False)
+```
+
+```{python Confirmación de metadatos}
+#| echo: false
+
+# Verificar consistencia
+if all(metadata["sample"] == samples_ordered):
+  print("Se confirmó que el orden de las muestras en las filas de los\nmetadatos coincide con el de las columnas de las matrices de conteos.")
+
+print(f"Metadatos experimentales ordenados:\n{metadata}")
+
+print(f"Archivo de metadatos con condiciones guardado en:\n{path}")
+```
+
+Se observa que las muestras no están ordenadas por condición, sino que siguen el orden alfabético de las matrices de conteos pero esto no supone un problema para el análisis de *DE*, siendo que los algoritmos asocian cada muestra con su condición según el orden de las filas, y este se mantiene consistente [@vallegarcia2026deseq2].
+
+## Análisis de expresión diferencial
+
+Una vez obtenidas las 6 matrices de conteos de los datasets, las tablas auxiliares y los metadatos, se procede propiamente al análisis de *DE*, tanto con `DESeq2` como con `edgeR`.
+
+Con el objetivo de comparar los efectos del método de cuantificación, tipo de lectura y algoritmo estadístico sobre los genes identificados como diferencialmente expresados, todos los análisis se realizan utilizando:
+
+- Mismo diseño experimental
+  - Diseño con intersección en 0
+
+- Mismo contraste
+  - Comparación entre muestras de 1 y 15 meses de edad
+
+- Mismo criterio de significancia
+  - FDR (*False Discovery Rate*) $\rightarrow$ *p-value* ajustado
+  - *Log2 fold-change*
+
+### Distribución Binomial Negativa
+
+Los datos de *RNA-seq* corresponden a conteos discretos de lecturas que se encuentran asignadas a genes, por lo que **no siguen distribuciones normales continuas**. En principio, estos conteos pueden modelarse mediante una distribución de *Poisson*, donde la media y la varianza son iguales ($\mu = \sigma^2$). Sin embargo, se ha observado que los datos reales de expresión génica suelen presentar una variabilidad mayor a la esperada bajo dicho modelo, fenómeno denominado como sobredispersión (*overdispersion*), derivado tanto de variabilidad biológica como técnica [@anders-2010; @robinson-2009].
+
+Para modelar adecuadamente esta sobredispersión, tanto `DESeq2` como `edgeR` utilizan modelos basados en distribuciones binomiales negativas (*Negative Binomial*, NB). Esta permite calcular, en lugar de los éxitos en $n$ intentos como la distribución binomial, el número de intentos necesario para conseguir $r$ éxitos. Aún así, en el contexto de modelos de DE funcionan como una distribución de *Poisson* pero incorporando un parámetro adicional de dispersión, permitiéndole desacoplar la varianza respecto a la media [@love-2014; @robinson-2009].
+
+De esta forma, el análisis de expresión diferencial consiste, en esencia, en comparar los niveles de expresión entre condiciones biológicas mediante modelos NB ajustados para cada gen, considerando simultáneamente profundidad de secuenciación, variabilidad entre muestras y dispersión estimada de los conteos.
+
+### FDR
+
+El FDR (*False Discovery Rate*) es una métrica de significancia estadística que representa la proporción de falsos positivos entre los resultados considerados como significativos. Los DEG se identifican aplicando un umbral de FDR. Este criterio es fundamental para controlar la tasa de errores en estudios de expresión diferencial, donde se realizan múltiples pruebas estadísticas simultáneamente [@vallegarcia2026curso].
+
+Siendo un parámetro arbitrario, este umbral se define en función del contexto biológico o la tolerancia al error del estudio [@vallegarcia2026curso].
+En este análisis se utiliza un umbral de **FDR < 0.05**, lo que implica que se espera que el 5% de los genes identificados como diferencialmente expresados sean falsos positivos.
+
+### Estrategia del análisis
+
+El análisis se realiza de forma independiente para cada una de las matrices de conteos, siguiendo tanto las estrategias presentadas en el curso [@vallegarcia2026curso; @vallegarcia2026deseq2], como materiales auxiliares concretamente para análisis con `edgeR` [@rueda2015edger].
+
+Para cada *dataset*, el flujo del análisis consiste en:
+
+1. Cargado de matriz de conteos asociada.
+2. Construcción del objeto estadístico correspondiente (`DESeqDataSet` o `DGEList`).
+3. Filtrado de genes con baja expresión.
+4. Análisis exploratorio mediante PCA.
+5. Normalización y modelado de dispersión.
+6. Transformación de matrices para análisis exploratorio.
+7. Ajuste de un modelo *binomial negativo* con diseño `~ 0 + condition`
+8.  Contrastes entre muestras de 1 y 15 meses de edad.
+9. Extracción de los genes DE con criterios consistentes de significancia estadística y magnitud de cambio de expresión (FDR y *Log2 fold-change*).
+10. Visualización de resultados mediante *volcano plots* y *heatmaps*.
+
+### Pipeline
+
+#### Carga de datos
+
+```{r Pipeline de análisis}
+# Condiciones experimentales
+metadata <- read.delim("./results/DEG/metadata.tsv", row.names = 1)
+metadata$condition <- factor(metadata$condition, levels = c("m1", "m15"))
+
+# Longitudes génicas
+lengths <- read.delim("./results/DEG/lengths.tsv", row.names = 1)
+
+# Tabla gene_id-gene_name
+gene_name_map <- read.delim("./results/DEG/gene_id-gene_name.tsv")
+
+# Paths de matrices de conteos
+count_files <- list.files(
+    "./results/DEG/count_matrices/",
+    pattern = "_counts.tsv$",
+    full.names = TRUE
+)
+
+# Nombres de datasets
+dataset_names <- gsub("_counts.tsv", "", basename(count_files))
+# Dict-like de matrices de conteos
+names(count_files) <- dataset_names
+```
+
+#### Funciones generales
+
+Se definen las funciones reutilizables para ambos algoritmos, buscando máxima comparabilidad entre los métodos:
+
+##### Cargado de matriz
+
+```{r Función para cargado de matriz}
+load_dataset <- function(count_path, metadata) {
+# Recibe: path de la matriz de conteos y tabla de metadatos.
+# Función: carga matriz de conteos y data.frame de metadatos.
+# Devuelve: lista con ambos objetos.
+
+  counts <- read.delim(count_path, row.names = 1)
+  return(list(counts = counts, metadata = metadata))
+}
+```
+
+##### Filtrado de genes
+
+El filtrado de genes con baja exresión se hace con la función `filterByExpr`. Esta es nativa de `edgeR`, pero se usa en ambos casos para mantener criterios de filtrado consistentes entre los métodos [@vallegarcia2026curso; @vallegarcia2026deseq2].
+
+```{r Función para filtrado de genes}
+filter_low_expression <- function(de_object, design) {
+# Recibe: objeto del algoritmo (DESeqDataSet o DGEList) y diseño experimental.
+# Función: filtra genes con baja expresión con filterByExpr.
+# Devuelve: objeto filtrado --> keep se borra al terminar la función por ser de su ámbito.
+
+  # Filtro
+  keep <- filterByExpr(de_object, design)
+  # Filtrar objeto
+  return(de_object[keep, ])
+}
+```
+
+##### PCA exploratorio
+
+Pese a que existen métodos específicos para PCA en cada algoritmo, como `vst`, en el caso de `DESeq2`, se optó por utilizar de forma generalizada la función `prcomp` del paquete `stats` de `R`. Esta toma la matriz de conteos transformada y normalizada y usa los mismos criterios de visualización para mantener la comparabilidad entre los métodos. Asimismo, el *ploteo* se hace mediante `ggplot2`.
+
+```{r Función para PCA}
+pca_plot <- function(expr_matrix, metadata, title = NULL) {
+# Recibe: matriz de expresión, tabla de metadatos y título para el gráfico.
+# Función: realiza PCA con prcomp y genera un gráfico de los PCs 1 y 2.
+# Devuelve: objeto con plot de PCA.
+
+  valid_rows <- apply(expr_matrix, 1, function(x) {
+      # No NA ni Inf
+      finite <- all(is.finite(x))
+      # Varianza positiva
+      positive_var <- var(x) > 0
+      finite & positive_var
+    }
+  )
+
+  # Filtrar matriz para PCA
+  expr_matrix <- expr_matrix[valid_rows,]
+
+  # PCA sobre muestras
+  pca <- prcomp(t(expr_matrix), scale. = TRUE)
+
+  # Dataframe con resultados
+  pca_df <- data.frame(
+    PC1 = pca$x[,1],
+    PC2 = pca$x[,2],
+    metadata
+  )
+
+  # Plot
+  p <- ggplot(pca_df, aes(PC1, PC2)) + geom_point(
+    # Color según condición experimental
+    aes(color = condition),
+      size = 4) +
+    theme_classic(base_size = 11) +
+    ggtitle(title)
+  return(p)
+}
+```
+
+##### Contrastes
+
+Para hacer los contrastes se utiliza la función `makeContrasts` de `limma`. Se define el contraste `m15 - m1` para comparar la expresión génica entre las muestras de **15 meses** y las de **1 mes** [@vallegarcia2026curso; @vallegarcia2026deseq2].
+
+```{r Función para definición de contrastes}
+create_contrasts <- function(numerator, denominator, design, variable = "condition") {
+# Recibe: Condiciones (numerador y denominador), diseño experimental y nombre de variable experimental.
+# Función: Genera matriz de contrastes con makeContrasts.
+# Devuelve: Matriz de contrastes.
+
+  # String del nombre del contraste --> "m15_vs_m1"
+  contrast_name <- paste(numerator, "_vs_", denominator, sep = "")
+  # Fórmula del contraste --> agem15-agem1
+  contrast_formula <- paste(
+    variable, numerator, "-",
+    variable, denominator, sep = ""
+    )
+
+  # Matriz de contrastes
+  contrasts <- makeContrasts(contrasts = contrast_formula, levels = design)
+  # Renombrar columna
+  colnames(contrasts) <- contrast_name
+
+  return(contrasts)
+}
+```
+
+##### Clasificado de genes DE
+
+Los genes pueden clasificarse como **UP**, **DOWN** o **NO** según sus FDR y *Log2 fold-change*. Esta información se obtiene de la tabla de resultados del análisis, se haya realizado con `DESeq2` o `edgeR`, debido a que ambos generan tablas con columnas de *Log2 fold-change* y FDR ajustado [@vallegarcia2026curso; @vallegarcia2026deseq2].
+
+```{r Función para clasificación de genes DE}
+classify_deg <- function(res, logfc_col, padj_col, lfc = 1, fdr = 0.05) {
+# Recibe:
+# - tabla de resultados de DE
+# - nombres de columnas de logFC y FDR
+# - logFC mínimo para considerar un gen como diferencialmente expresado
+# - FDR máximo para considerar un gen como diferencialmente expresado
+#
+# Función: Clasifica genes como UP, DOWN o NO.
+# Devuelve: Tabla de resultados con columna DE.
+
+  # Inicialmente todos NO
+  res$DE <- "NO"
+
+  # Upregulated
+  up <- (
+    res[[logfc_col]] > lfc &
+    res[[padj_col]] < fdr
+  )
+
+  # Downregulated
+  down <- (
+    res[[logfc_col]] < -lfc &
+    res[[padj_col]] < fdr
+  )
+
+  # Quitar NAs antes
+  up[is.na(up)] <- FALSE
+  down[is.na(down)] <- FALSE
+
+  # Clasificación
+  res$DE[up] <- "UP"
+  res$DE[down] <- "DOWN"
+
+  return(res)
+}
+```
+
+##### Volcano plot y heatmap
+
+Las funciones para generar los *volcano plots* y *heatmaps* son análogas a las presentadas en el curso [@vallegarcia2026deseq2] salvo por, de nueva cuenta, la parametrización de los nombres de las columnas de *Log2 fold-change* y FDR para mantener la comparabilidad entre los métodos. Por esta razón, se omiten los códigos de las mismas en el documento renderizado, pero permanecen en el archivo fuente (`./JimenezSotelo_Mateo_Tarea_4.qmd`) para su consulta.
+
+```{r Función para volcano plot}
+#| echo: false
+
+plot_volcano <- function(res, logfc_col, padj_col, title = NULL, lfc = 1, fdr = 0.05) {
+# Recibe: tabla de resultados DE, nombres de columnas de logFC y FDR, título del plot y thresholds de logFC y FDR.
+# Función: Genera volcano plot.
+# Devuelve: objeto con volcano plot.
+
+  # Límites automáticos para ejes --> sin NAs
+  # Valor subsecuente del máximo absoluto de logFC
+  x_limit <- ceiling(max(abs(res[[logfc_col]]), na.rm = TRUE))
+  # Valor subsecuente del máximo de -log10(FDR)
+  y_limit <- ceiling(max(-log10(res[[padj_col]]), na.rm = TRUE))
+
+  # Colores --> según conveción
+  vpcolors <- c("DOWN" = "blue", "NO" = "gray", "UP" = "red")
+
+  # Plot
+  p <- ggplot(res, aes(x = .data[[logfc_col]], y = -log10(.data[[padj_col]]), color = DE) ) + 
+          geom_point(alpha = 0.7) +
+          labs(title = title, x = "log2 fold-change", y = expression(-log[10](FDR)) ) +
+          xlim(-x_limit, x_limit) + ylim(0, y_limit) +
+          scale_color_manual(values = vpcolors) +
+          geom_vline(xintercept = c(-lfc, lfc), linetype = "longdash") +
+          geom_hline(yintercept = -log10(fdr), linetype = "longdash") +
+          theme_classic(base_size = 11) + theme(legend.position = "bottom")
+  return(p)
+}
+```
+
+```{r Función para heatmap}
+#| echo: false
+
+plot_heatmap <- function(res, expr_matrix, gene_name_map = NULL, padj_col, top_n = 20, title = NULL) {
+# Recibe:
+# - tabla de resultados DE
+# - matriz de expresión normalizada
+# - tabla gene_id-gene_name
+# - nombre de columna de FDR
+# - número de genes a mostrar
+# - título del plot
+#
+# Función: Genera heatmap de genes más significativos.
+# Devuelve: objeto con heatmap.
+
+  # Solo DEG
+  significant <- res[res$DE != "NO",]
+
+  # Ordenar por FDR
+  significant <- significant[order(significant[[padj_col]]),]
+
+  # Top <n> genes
+  top_genes <- head(rownames(significant), n = top_n)
+
+  # Matriz top genes
+  top_mat <- expr_matrix[top_genes,]
+
+  # Z-score por gen
+  zscore_mat <- t(scale(t(top_mat)))
+  # Sin NAs
+  zscore_mat <- zscore_mat[complete.cases(zscore_mat),]
+
+  # Labels
+  row_labels <- top_genes
+  # Mapear gene_id a gene_name si hay tabla
+  if (!is.null(gene_name_map)) {
+    row_labels <- gene_name_map[match(top_genes, gene_name_map[,1]), 2]
+  }
+
+  # Heatmap
+  h <- Heatmap(zscore_mat, cluster_rows = TRUE, cluster_columns = FALSE, 
+          row_labels = row_labels,
+          name = "Z-score", column_title = title,
+          width = unit(4, "cm"), height = unit(5, "cm"),
+          show_row_names = FALSE)
+  return(h)
+}
+```
+
+
+#### Exportar resultados
+
+```{r Función para guardado de DEG}
+export_results <- function(res, log2_tpm, dataset_name) {
+  # Recibe: tabla de DEG, de expresión normalizada (TPM log2) y nombre del dataset
+  # Función: exporta listas de genes UP, DOWN y DEG, tabla rankeada de 
+  # resultados DE y expresión normalizada de DEG para análisis GO y GSEA
+  # Devuelve: archivos de texto con resultados DE para anotaciones
+
+  path <- "./results/GO/DESeq2"
+
+  # Crear directorio si no existe
+  dir.create(path, recursive = TRUE)
+
+  # Quitar versiones de todas las filas
+  rownames(res) <- sub("\\..*", "", rownames(res))
+  rownames(log2_tpm) <- sub("\\..*", "", rownames(log2_tpm))
+
+  # Exportar listas UP, DOWN, DEG y ALL para análisis GO
+  up_genes <- rownames(res[res$DE == "UP", ])
+  down_genes <- rownames(res[res$DE == "DOWN", ])
+  deg_genes <- rownames(res[res$DE != "NO", ])
+  all_genes <- rownames(log2_tpm)
+
+  write.table(up_genes, paste0(path, "/", dataset_name, "_up_genes.tsv"),
+    quote = FALSE, row.names = FALSE, col.names = FALSE, sep = "\t"
+  )
+  write.table(down_genes, paste0(path, "/", dataset_name, "_down_genes.tsv"),
+    quote = FALSE, row.names = FALSE, col.names = FALSE, sep = "\t"
+  )
+  write.table(deg_genes, paste0(path, "/", dataset_name, "_deg_genes.tsv"),
+    quote = FALSE, row.names = FALSE, col.names = FALSE, sep = "\t"
+  )
+  write.table(all_genes, paste0(path, "/", dataset_name, "_all_genes.tsv"),
+    quote = FALSE, row.names = FALSE, col.names = FALSE, sep = "\t"
+  )
+
+  # Exportar tabla rankeada de resultados DE para análisis GSEA
+  rank_metric <- res$stat
+  names(rank_metric) <- rownames(res)
+
+  rank_metric <- sort(rank_metric, decreasing = TRUE)
+  # .rnk para coincidir con formato canónico de GSEA
+  write.table(rank_metric, paste0(path, "/", dataset_name, "_rank_metric.rnk"),
+    quote = FALSE, row.names = TRUE, col.names = FALSE, sep = "\t"
+  )
+
+  # Exportar matriz de expresión normalizada (TPM log2)
+  write.table(log2_tpm, paste0(path, "/", dataset_name, "_log2_tpm.tsv"), 
+    sep = "\t", quote = FALSE
+  )
+
+}
+```
+
+#### Funciones de DESeq2
+
+En general, las funciones de `DESeq2` son de alto nivel. Aún así, se definen funciones específicas por simplicidad y en aras de mantener un flujo de análisis homogéneo entre los métodos.
+
+##### DESeqDataSet
+
+Para `DESeq2`, el objeto estadístico que se utiliza para el análisis es el `DESeqDataSet`, construido a partir de la matriz de conteos, la tabla de metadatos (condiciones) y el diseño específico. Se aprovecha la misma función para generar también la matriz de diseño experimental.
+
+El diseño `~ 0 + condition` se utiliza para modelar la expresión génica sin intercepto, permitiendo comparar las condiciones de interés (1 vs 15 meses) de forma explícita, sin necesidad de establecer una condición de referencia. Este diseño facilita la interpretación de los resultados, ya que los coeficientes del modelo corresponden directamente a cada condición, en lugar de a la diferencia respecto a una condición de referencia [@vallegarcia2026curso; @vallegarcia2026deseq2].
+
+```{r Función para construcción de DESeqDataSet}
+create_dds <- function(counts, metadata, design_formula = ~ 0 + condition) {
+# Recibe: matriz de conteos, tabla de metadatos (condiciones) y fórmula de diseño.
+# Función: Construye objeto DESeqDataSet y matriz de diseño
+# Devuelve: Objeto DESeqDataSet y matriz de model.matrix.
+  dds <- DESeqDataSetFromMatrix(countData = round(counts), colData = metadata, design = design_formula)
+  design <- model.matrix(design_formula, data = metadata)
+  return(list(dds = dds, design = design))
+}
+```
+
+##### Ajuste del modelo
+
+`DESeq` es la función encargada de computar el modelo de DE. Por la simplicidad en cuanto a su sintaxis, se opta solo por renombrarla, de forma que el flujo permanezca equivalente incluso a nivel de sintaxis entre los métodos.
+
+> Debido a que la función renombrada `fit_deseq_model` realmente es `DESeq` nativa, el código de la función se omite en el documento renderizado, pero permanece en el archivo fuente (`./JimenezSotelo_Mateo_Tarea_4.qmd`) para su consulta.
+
+```{r Función para ajuste de modelo de DESeq2}
+#| echo: false
+fit_deseq_model <- function(dds) {return(DESeq(dds))}
+```
+
+
+##### Normalización a TPM
+
+La normalización a TPM se deriva de la función `fpkm` de `DESeq2`, que toma como input el objeto del algoritmo usado y la tabla de anotación de longitudes génicas. El resultado es una matriz de expresión normalizada en TPM log2, utilizada para el PCA [@vallegarcia2026curso; @vallegarcia2026deseq2].
+
+```{r Función para normalización a TPM}
+compute_tpm <- function(dds, lengths) {
+# Recibe: objeto DDS y tabla de longitudes.
+# Función: Calcula TPM log2 a partir de FPKM.
+# Devuelve: Matriz de expresión normalizada en TPM log2.
+
+  # IDs sin versiones Ensembl
+  gene_ids <- sub("\\..*", "", rownames(dds))
+
+  # Asignar longitudes génicas
+  mcols(dds)$basepairs <- lengths[gene_ids, "Length"]
+
+  # FPKM log2
+  log2_fpkm <- log2(fpkm(dds) + 0.1)
+
+  # Función de conversión FPKM -> TPM
+  fpkm2tpm_log2 <- function(fpkm) {
+    fpkm - log2(sum(2^fpkm)) + log2(1e6)
+  }
+  # Aplicar función a cada columna
+  log2_tpm <- apply(log2_fpkm, 2, fpkm2tpm_log2)
+
+  return(log2_tpm)
+}
+```
+
+#### Funciones de edgeR
+
+##### DGEList
+
+En `edgeR`, el objeto estadístico utilizado para el análisis es el `DGEList`, que se crea a partir de la matriz de conteos, los metadatos y el diseño experimental. De acuerdo al flujo, se define una función específica para su construcción [@robinson-2009; @rueda2015edger].
+
+Asimismo, se integran en la función los siguientes procedimientos que, en contraposición con `DESeq2`, se realizan de forma explícita [@robinson-2009; @datalab]:
+
+- Normalización de bibliotecas mediante TMM (Trimmed Mean of M-values) con `calcNormFactors`, para corregir diferencias de composición y profundidad.
+- Dispersión, estimada con `estimateDisp`, para modelar la sobredispersión de los conteos.
+
+```{r Función para construcción de DGEList}
+create_dgelist <- function(counts, metadata, design_formula = ~ 0 + condition) {
+# Recibe: matriz de conteos, metadatos y diseño.
+# Función: Construye objeto DGEList, normaliza con TMM y estima dispersión.
+# Devuelve: Objeto DGEList normalizado y con dispersión estimada y matriz de diseño.
+
+  # Objeto DGEList
+  dge <- DGEList(counts = counts)
+
+  # Normalización TMM
+  dge <- calcNormFactors(dge)
+
+  # Diseño experimental
+  design <- model.matrix(design_formula, data = metadata)
+
+  # Dispersión estimada
+  dge <- estimateDisp(dge, design)
+
+  return(list(dge = dge, design = design))
+}
+```
+
+##### Ajuste de modelo
+
+El ajuste del modelo de DE se realiza con la función `glmQLFit`, que ajusta un modelo lineal generalizado con el método *cuasilikelihood*, permitiendo así modelar la variabilidad adicional presente en los datos de *RNA-seq* [@robinson-2009]. Esta función recibe el objeto `DGEList` y la matriz de diseño experimental, y devuelve un objeto con el modelo ajustado listo para realizar los contrastes de expresión diferencial.
+
+> Al igual que con `DESeq`, se opta por renombrar la función nativa de `edgeR` bajo el nombre `fit_edger_model` en el archivo fuente (`./JimenezSotelo_Mateo_Tarea_4.qmd`).
+
+```{r Función para ajuste de modelo de edgeR}
+#| echo: false
+fit_edger_model <- function(dge, design) {return(glmQLFit(dge, design))}
+```
+
+##### Resultados de DE
+
+Se utiliza la función `glmQLFTest` para realizar los contrastes de DE. Esta toma como input el modelo ajustado y la matriz de contrastes generada. Regresa una tabla con los resultados de DE, incluyendo *Log2 fold-change* y FDR ajustado, que luego se clasifica con la función `classify_deg` para identificar los genes UP, DOWN o NO.
+
+```{r Función para resultados de DE}
+extract_edger_results <- function(fit, contrast, gene_name_map = NULL) {
+# Recibe: modelo ajustado, matriz de contrastes y tabla gene_id-gene_name.
+# Función: Extrae resultados de expresión diferencial.
+# Devuelve: Dataframe con resultados DE.
+
+  # Contraste de DE
+  qlf <- glmQLFTest(fit, contrast = contrast)
+
+  # Tabla de resultados con logFC y FDR
+  res <- topTags(qlf, n = Inf)$table
+  # Agregar gene_id como columna
+  res$gene_id <- rownames(res)
+
+  # De nuevo mapear gene_id a gene_name si hay tabla
+  if (!is.null(gene_name_map)) {
+    # Columna gene_name a tabla de resultados
+    res$gene_name <- gene_name_map[
+      match(res$gene_id, gene_name_map[,1]), 2
+      ]
+  }
+  # Ordenar según FDR
+  res <- res[order(res$FDR),]
+
+  return(res)
+}
+```
+
+##### logCPM
+
+Para los análisis exploratorios y visualizaciones en `edgeR`, se utiliza una matriz transformada a *logCPM* (log Counts Per Million) por la función `cpm`. Esta métrica normaliza los conteos según el tamaño de biblioteca y aplica una transformación logarítmica, permitiendo reducir parcialmente la heterocedasticidad inherente a los datos [@robinson-2009; @rueda2015edger].
+
+> La función `compute_logcpm` se encuentra en el archivo fuente (`./JimenezSotelo_Mateo_Tarea_4.qmd`).
+
+```{r Función para normalización a logCPM}
+#| echo: false
+compute_logcpm <- function(dge) {return(cpm(dge, log = TRUE))}
+```
+
+#### Implementación en DESeq2
+
+```{r Implementación en DESeq2}
+# Objetos para guardar resultados
+deseq_results <- list()
+pca_plots_deseq <- list()
+volcano_plots_deseq <- list()
+heatmaps_deseq <- list()
+
+# Loop sobre datasets
+for(dataset_name in names(count_files)) {
+  # Carga de datos
+  dataset <- load_dataset(count_files[dataset_name], metadata)
+  counts <- dataset$counts
+
+  # Construcción de DDS
+  dds_data <- create_dds(counts, metadata)
+  dds <- dds_data$dds
+  design <- dds_data$design
+
+  # Filtrado
+  dds <- filter_low_expression(dds, design)
+
+  # Ajuste del modelo
+  dds <- fit_deseq_model(dds)
+
+  # TPM
+  log2_tpm <- compute_tpm(dds, lengths)
+
+  # PCA
+  pca_plots_deseq[[dataset_name]] <- pca_plot(
+    log2_tpm, metadata, title = paste(dataset_name,"DESeq2")
+  )
+
+  # Contrastes
+  contrasts <- create_contrasts(
+    numerator = "m15", denominator = "m1", design = design
+  )
+
+  # Resultados DE
+  res <- as.data.frame(results(dds, contrast = contrasts[, "m15_vs_m1"]))
+  
+  # gene_id
+  res$gene_id <- rownames(res)
+
+  # IDs sin versiones
+  gene_ids <- sub("\\..*", "", res$gene_id)
+
+  # Match con tabla gene_name
+  res$gene_name <- gene_name_map[
+    match(gene_ids, gene_name_map[,1]), 2
+  ]
+
+  # Clasificación
+  res <- classify_deg(
+    res, logfc_col = "log2FoldChange", padj_col = "padj", fdr = 0.05
+    )
+
+  # Guardar resultados
+  deseq_results[[dataset_name]] <- res
+
+  # Volcano
+  volcano_plots_deseq[[dataset_name]] <- plot_volcano(
+    res, logfc_col = "log2FoldChange", padj_col = "padj",
+    title = paste(dataset_name, "DESeq2")
+  )
+
+  # Heatmap
+  heatmaps_deseq[[dataset_name]] <- plot_heatmap(
+    res, log2_tpm, gene_name_map, padj_col = "padj",
+    title = paste(dataset_name, "DESeq2")
+  )
+
+  # Exportar resultados para análisis GO y GSEA
+  export_results(res, log2_tpm, dataset_name)
+
+}
+```
+
+
+#### Implementación en edgeR
+
+```{r Implementación en edgeR}
+# Objetos para guardar resultados
+edger_results <- list()
+
+pca_plots_edger <- list()
+volcano_plots_edger <- list()
+heatmaps_edger <- list()
+
+# Loop sobre datasets
+for(dataset_name in names(count_files)) {
+  # Carga de datos
+  dataset <- load_dataset(count_files[dataset_name], metadata)
+  counts <- dataset$counts
+
+  # Construcción de DGEList
+  dge_data <- create_dgelist(counts, metadata)
+  dge <- dge_data$dge
+  design <- dge_data$design
+
+  # Filtrado
+  dge <- filter_low_expression(dge, design)
+
+  # Ajuste del modelo
+  fit <- fit_edger_model(dge, design)
+
+  # logCPM
+  logcpm <- compute_logcpm(dge)
+
+  # PCA
+  pca_plots_edger[[dataset_name]] <- pca_plot(
+    logcpm, metadata, 
+    title = paste(dataset_name, "edgeR")
+  )
+  # Contrastes
+  contrasts <- create_contrasts(
+    numerator = "m15", denominator = "m1", design = design
+  )
+  # Resultados DE
+  res <- extract_edger_results(
+    fit, contrasts[, "m15_vs_m1"], gene_name_map
+  )
+  # Clasificación
+  res <- classify_deg(
+    res, logfc_col = "logFC", padj_col = "FDR"
+  )
+  # Guardar resultados
+  edger_results[[dataset_name]] <- res
+
+  # Volcano
+  volcano_plots_edger[[dataset_name]] <- plot_volcano(
+    res, logfc_col = "logFC", padj_col = "FDR",
+    title = paste(dataset_name, "edgeR")
+  )
+  # Heatmap
+  heatmaps_edger[[dataset_name]] <- plot_heatmap(
+    res, logcpm, gene_name_map, padj_col = "FDR",
+    title = paste(dataset_name, "edgeR")
+  )
+}
+```
+
+# Resultados
+
+## PCAs
+
+```{r PCAs}
+#| echo: false
+#| fig-width: 14
+#| fig-height: 9
+#| fig-cap: "Análisis de componentes principales (PCA) de las muestras de hígado de ratón para cada combinación de método de cuantificación (hisat2, STAR y salmon), tipo de lectura (PE y SE) y algoritmo de expresión diferencial (DESeq2 y edgeR). Los PCA se realizaron sobre matrices transformadas y normalizadas (TPM log2 para DESeq2 y logCPM para edgeR)."
+
+(
+  wrap_plots(pca_plots_deseq, ncol = 2) +
+    plot_annotation(title = "DESeq2")
+) /
+(
+  wrap_plots(pca_plots_edger, ncol = 2) +
+    plot_annotation(title = "edgeR")
+)
+```
+
+## Volcano plots
+
+```{r Volcano plots}
+#| echo: false
+#| fig-width: 14
+#| fig-height: 10
+#| out-width: 100%
+#| fig-cap: "Volcano plots correspondientes a los análisis de expresión diferencial entre muestras de hígado de ratón de 1 y 15 meses para cada combinación de cuantificador, tipo de lectura y algoritmo estadístico. El eje X representa el Log2 fold-change y el eje Y el −log10(FDR)."
+
+(
+  wrap_plots(volcano_plots_deseq, ncol = 2) +
+    plot_annotation(title = "DESeq2")
+) /
+(
+  wrap_plots(volcano_plots_edger, ncol = 2) +
+    plot_annotation(title = "edgeR")
+)
+```
+
+## Heatmaps
+
+```{r Heatmaps DESeq2}
+#| echo: false
+#| fig-width: 8
+#| fig-height: 6
+#| fig-cap: "Heatmaps de expresión génica para los genes diferencialmente expresados más significativos identificados en cada pipeline de análisis. Los valores corresponden a Z-scores calculados a partir de matrices transformadas y normalizadas (TPM log2 en DESeq2 y logCPM en edgeR)."
+
+for(i in seq_along(heatmaps_deseq)) {
+  draw(
+    heatmaps_deseq[[i]],
+    heatmap_legend_side = "right"
+  )
+}
+```
+
+```{r Heatmaps edgeR}
+#| echo: false
+#| fig-width: 8
+#| fig-height: 6
+
+for(i in seq_along(heatmaps_edger)) {
+  draw(
+    heatmaps_edger[[i]],
+    heatmap_legend_side = "right"
+  )
+}
+```
+
+# Discusión
+
+Se observa que tanto el algoritmo utilizado como el método de cuantificación y el tipo de lectura repercuten sobre los DEG obtenidos. A pesar de ello, existe una tendencia general consistente entre *pipelines*, particularmente en la separación parcial de las muestras por condición biológica y en la identificación de conjuntos comparables de los genes expresados.
+
+En los *PCA*s se observa que la edad representa una fuente importante de variación en las muestras. En prácticamente todos los datasets existe una separación parcial entre muestras de 1 y 15 meses a lo largo del *PC1*, sugiriendo cambios globales de expresión asociados al envejecimiento. Sin embargo, esta separación no es completamente estricta, lo cual sugiere tanto variabilidad biológica entre individuos como un tamaño relativamente reducido del conjunto de muestras. Asimismo, las diferencias entre pipelines no modifican sustancialmente la estructura global de los datos, indicando que las señales biológicas principales permanecen conservadas, independientemente del método utilizado.
+
+Los *volcano plots* muestran diferencias más evidentes entre algoritmos. DESeq2 tiende a producir valores de significancia más extremos y una mayor dispersión vertical en comparación con `edgeR`. Esto probablemente se relaciona con las diferencias en la estimación de dispersión y *shrinkage* de *fold-change* implementadas por cada método. Aun así, ambos algoritmos recuperan patrones generales, de hecho, similares, con genes tanto sobreexpresados como reprimidos en las muestras de 15 meses respecto a las de 1 mes. De forma interesante, los datasets derivados de pseudoalineamiento con salmon, particularmente en SE, parecen mostrar *fold-changes* más amplios y algunos genes altamente significativos, lo que podría reflejar diferencias en la cuantificación causadas por la estrategia de pseudoalineamiento.
+
+Adicionalmente, los *heatmaps* también muestran patrones relativamente consistentes entre *pipelines*. Los DEG tienden a agruparse en módulos de expresión opuesta entre condiciones, permitiendo distinguir parcialmente las muestras jóvenes de las envejecidas. Aunque existen variaciones menores en la intensidad relativa de expresión y en la organización de los clusters, los perfiles globales permanecen comparables entre cuantificadores y algoritmos estadísticos. Esto sugiere que, pese a las diferencias metodológicas, sí existe una señal biológica robusta asociada a las condiciones específicas de los datos trabajados.
+
+En cuanto al algoritmo específico, `DESeq2` tendió a generar resultados con mayores niveles aparentes de significancia estadística, mientras que `edgeR` mostró distribuciones más conservadoras. Por otra parte, los datasets derivados de `salmon` sí presentaron algunos cambios de expresión más amplios en comparación con los obtenidos mediante alineamientos tradicionales como `STAR` y `HISAT2`. A pesar de estas diferencias, los patrones generales permanecieron relativamente robustos entre todos los *pipelines*.
+
+En conjunto, los resultados indican que el efecto biológico es suficientemente fuerte para ser detectado consistentemente mediante distintos *pipelines* de análisis. No obstante, también evidencian que decisiones metodológicas aparentemente *upstream*, como el tipo de cuantificación o el algoritmo estadístico utilizado, pueden modificar la magnitud de los cambios detectados y la lista final de genes considerados como diferencialmente expresados. Esto resalta la importancia de interpretar los resultados de DE dentro del contexto completo del pipeline bioinformático utilizado.
+
+# Conclusiones
+
+El DEA permite identificar cambios de expresión asociados condiciones particulares como, en el caso de esta tarea, el envejecimiento en muestras de hígado de ratón. En general, los distintos *pipelines* utilizados mostraron resultados consistentes, recuperando patrones comparables de separación entre condiciones y conjuntos semejantes de genes diferencialmente expresados.
+
+Los *PCA* y *heatmaps* evidenciaron que la edad constituye una fuente importante de variación biológica en las muestras analizadas, mientras que los volcano plots mostraron tanto genes sobreexpresados como reprimidos entre las condiciones de 1 y 15 meses. Asimismo, se observó que las diferencias entre algoritmos y métodos de cuantificación afectan principalmente la magnitud estadística y la composición específica de los DEG detectados, más que la señal biológica global.
+
+En conjunto, los resultados muestran que el análisis de expresión diferencial depende tanto de la biología subyacente como de las decisiones metodológicas tomadas a lo largo del procesamiento de los datos. Esto enfatiza la importancia de considerar cuidadosamente el pipeline completo al interpretar resultados transcriptómicos y comparar estudios de RNA-seq.
+
+# Referencias
+
+::: {#refs}
+:::

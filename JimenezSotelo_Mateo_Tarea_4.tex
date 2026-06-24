@@ -1,0 +1,1969 @@
+% Options for packages loaded elsewhere
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+%
+\documentclass[
+  10pt,
+  letterpaper,
+  DIV=11,
+  numbers=noendperiod]{scrartcl}
+\usepackage{xcolor}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{5}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+% Make \paragraph and \subparagraph free-standing
+\makeatletter
+\ifx\paragraph\undefined\else
+  \let\oldparagraph\paragraph
+  \renewcommand{\paragraph}{
+    \@ifstar
+      \xxxParagraphStar
+      \xxxParagraphNoStar
+  }
+  \newcommand{\xxxParagraphStar}[1]{\oldparagraph*{#1}\mbox{}}
+  \newcommand{\xxxParagraphNoStar}[1]{\oldparagraph{#1}\mbox{}}
+\fi
+\ifx\subparagraph\undefined\else
+  \let\oldsubparagraph\subparagraph
+  \renewcommand{\subparagraph}{
+    \@ifstar
+      \xxxSubParagraphStar
+      \xxxSubParagraphNoStar
+  }
+  \newcommand{\xxxSubParagraphStar}[1]{\oldsubparagraph*{#1}\mbox{}}
+  \newcommand{\xxxSubParagraphNoStar}[1]{\oldsubparagraph{#1}\mbox{}}
+\fi
+\makeatother
+
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{241,243,245}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.40,0.45,0.13}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\BuiltInTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\ExtensionTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.28,0.35,0.67}{#1}}
+\newcommand{\ImportTok}[1]{\textcolor[rgb]{0.00,0.46,0.62}{#1}}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\RegionMarkerTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.07,0.07,0.07}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+
+
+% definitions for citeproc citations
+\NewDocumentCommand\citeproctext{}{}
+\NewDocumentCommand\citeproc{mm}{%
+  \begingroup\def\citeproctext{#2}\cite{#1}\endgroup}
+\makeatletter
+ % allow citations to break across lines
+ \let\@cite@ofmt\@firstofone
+ % avoid brackets around text for \cite:
+ \def\@biblabel#1{}
+ \def\@cite#1#2{{#1\if@tempswa , #2\fi}}
+\makeatother
+\newlength{\cslhangindent}
+\setlength{\cslhangindent}{1.5em}
+\newlength{\csllabelwidth}
+\setlength{\csllabelwidth}{3em}
+\newenvironment{CSLReferences}[2] % #1 hanging-indent, #2 entry-spacing
+ {\begin{list}{}{%
+  \setlength{\itemindent}{0pt}
+  \setlength{\leftmargin}{0pt}
+  \setlength{\parsep}{0pt}
+  % turn on hanging indent if param 1 is 1
+  \ifodd #1
+   \setlength{\leftmargin}{\cslhangindent}
+   \setlength{\itemindent}{-1\cslhangindent}
+  \fi
+  % set entry spacing
+  \setlength{\itemsep}{#2\baselineskip}}}
+ {\end{list}}
+\usepackage{calc}
+\newcommand{\CSLBlock}[1]{\hfill\break\parbox[t]{\linewidth}{\strut\ignorespaces#1\strut}}
+\newcommand{\CSLLeftMargin}[1]{\parbox[t]{\csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLRightInline}[1]{\parbox[t]{\linewidth - \csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLIndent}[1]{\hspace{\cslhangindent}#1}
+
+
+
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+
+ 
+
+
+% Código
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{
+  breaklines=true,
+  breakanywhere=true,
+  commandchars=\\\{\}
+}
+
+% Interlineado ligeramente compacto
+\usepackage{setspace}
+\setstretch{1.05}
+
+% Manejo de figuras
+\usepackage{float}
+\usepackage{placeins}
+\KOMAoption{captions}{tableheading}
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\AtBeginDocument{%
+\ifdefined\contentsname
+  \renewcommand*\contentsname{Table of contents}
+\else
+  \newcommand\contentsname{Table of contents}
+\fi
+\ifdefined\listfigurename
+  \renewcommand*\listfigurename{List of Figures}
+\else
+  \newcommand\listfigurename{List of Figures}
+\fi
+\ifdefined\listtablename
+  \renewcommand*\listtablename{List of Tables}
+\else
+  \newcommand\listtablename{List of Tables}
+\fi
+\ifdefined\figurename
+  \renewcommand*\figurename{Figure}
+\else
+  \newcommand\figurename{Figure}
+\fi
+\ifdefined\tablename
+  \renewcommand*\tablename{Table}
+\else
+  \newcommand\tablename{Table}
+\fi
+}
+\@ifpackageloaded{float}{}{\usepackage{float}}
+\floatstyle{ruled}
+\@ifundefined{c@chapter}{\newfloat{codelisting}{h}{lop}}{\newfloat{codelisting}{h}{lop}[chapter]}
+\floatname{codelisting}{Listing}
+\newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
+\makeatother
+\makeatletter
+\makeatother
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
+\makeatother
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  colorlinks=true,
+  linkcolor={blue},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={Blue},
+  pdfcreator={LaTeX via pandoc}}
+
+
+\author{}
+\date{}
+\begin{document}
+
+\begin{titlepage}
+
+    % Logos alineados izquierda y derecha
+    \begin{minipage}{0.45\textwidth}
+        \raggedright
+        \includegraphics[width=7cm]{data/images/Logo_UNAM.png}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.45\textwidth}
+        \raggedleft
+        \includegraphics[width=3.4cm]{data/images/Logo_LCG.png}
+    \end{minipage}
+
+    \centering
+    \vspace*{2cm}
+
+    % Título
+    {\Huge\bfseries Tarea 4: edgeR y DESeq \par}
+    \vspace{2cm}
+
+    % Subtítulo
+    {\Large Tabula Muris Senis: RNA-seq bulk \par}
+    \vspace{1.5cm}
+
+    % Materia
+    {\Large Transcriptómica \par}
+    \vspace{1cm}
+
+    % Materia
+    {\Large LCG22 \par}
+    \vspace{1cm}
+
+    % Autor
+    {\Large Mateo Jiménez Sotelo \par}
+    \vspace{1cm}
+
+    % Fecha
+    {\Large 14-05-2026 \par}
+
+    \vfill
+
+\end{titlepage}
+
+\renewcommand*\contentsname{Table of contents}
+{
+\hypersetup{linkcolor=}
+\setcounter{tocdepth}{3}
+\tableofcontents
+}
+
+\begin{verbatim}
+Tarea en el path:
+/export/space3/users/majiso/LCG_Gen22/\ 
+LCG_Sem4/Transcriptomica/Tabula_Muris_Transcriptomics_2026
+\end{verbatim}
+
+\begin{quote}
+Servidor: \texttt{Chaac}
+\end{quote}
+
+\section{Introducción}\label{introducciuxf3n}
+
+\subsection{Planteamiento}\label{planteamiento}
+
+El análisis de expresión diferencial (\emph{DE}) constituye una de las
+aplicaciones centrales de los datos de \emph{RNA-seq bulk}, permitiendo
+identificar aquellos genes cuya expresión cambia significativamente
+entre distintas condiciones biológicas. Los datos derivados de
+\emph{RNA-seq} corresponden a conteos discretos de lecturas asignadas a
+genes o transcritos, por lo que se requieren modelos estadísticos
+capaces de representar de forma adecuada la variabilidad inherente al
+proceso de secuenciación {[}1,2{]}.
+
+Así, métodos como \texttt{DESeq}/\texttt{DESeq2} {[}1,2{]} y
+\texttt{edgeR} {[}3{]} modelan los conteos mediante \emph{distribuciones
+binomiales negativas} (NB), incorporando estimaciones para manejar la
+sobredispersión inherente a los datos de expresión génica. Si bien ambos
+métodos parten de principios estadísticos similares, estos difieren en
+aspectos como la normalización, estimación de dispersión y ajuste de
+cambios de expresión (\emph{fold-change}), lo que puede repercutir de
+manera directa en el número y composición de \textbf{genes}
+identificados como \textbf{diferencialmente expresados} (\emph{DEG})
+{[}1,3{]}.
+
+Asimismo, los resultados de expresión diferencial no dependen únicamente
+del algoritmo estadístico utilizado, sino de las estrategias elegidas
+durante el procesamiento \emph{río arriba} de los datos. Existen, como
+se abordó en la \emph{Tarea 2} (\texttt{./tarea\_2.qmd}), distintos
+métodos de cuantificación: alineamientos tradicionales con el genoma,
+seguido de conteo de lecturas; o pseudoalineamientos con transcriptomas,
+que pueden generar matrices de conteos con propiedades distintas. La
+elección específica de estos métodos, así como el uso de lecturas
+\emph{paired-end} (\emph{PE}) o \emph{single-end} (\emph{SE}), puede
+modificar la precisión del mapeo o la cuantificación transcriptómica,
+repercutiendo a su vez en los análisis subsecuentes {[}4{]}.
+
+Previamente se realizó el procesamiento inicial de muestras del proyecto
+\emph{Tabula Muris Senis} {[}4{]}, incluyendo control de calidad,
+alineamientos, pseudoalineamientos y generación de matrices de conteos.
+A partir de dichos resultados, ahora se implementa el análisis de
+expresión diferencial utilizando \emph{DESeq2} y \emph{edgeR},
+comparando el efecto del algoritmo con el tipo de lectura y el método de
+cuantificación sobre los genes identificados como diferencialmente
+expresados.
+
+\subsection{Objetivos}\label{objetivos}
+
+\textbf{Objetivo general}
+
+\begin{itemize}
+\tightlist
+\item
+  Hacer un análisis de expresión diferencial sobre los datos de
+  \emph{RNA-seq bulk} del proyecto \emph{Tabula Muris Senis}.
+\end{itemize}
+
+\textbf{Objetivos específicos}
+
+\begin{itemize}
+\item
+  Realizar un análisis de expresión diferencial con \emph{edgeR} y
+  \emph{DESeq}.
+\item
+  Comparar los análisis a lo largo de los tipos de lecturas y métodos de
+  cuantificación.
+\item
+  Evaluar la concordancia entre las listas de genes obtenidas según el
+  algoritmo de \emph{DEG} y los datos utilizados.
+\item
+  Identificar qué factores repercuten en mayor medida sobre los
+  resultados observados.
+\item
+  Familiarizarse con las herramientas utilizadas.
+\end{itemize}
+
+\section{Procedimiento}\label{procedimiento}
+
+\subsection{Datos}\label{datos}
+
+Se continúan usando las ocho muestras de los datos del proyecto
+\href{https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE132040}{Tabula
+Muris Senis} {[}4{]} correspondientes a las siguientes características:
+
+\begin{itemize}
+\tightlist
+\item
+  Condiciones: 1 y 15 meses
+\item
+  Tejido: Hígado
+\item
+  Sexo: Masculino
+\end{itemize}
+
+Los \texttt{fastq} ya limpios y libres de adaptadores se encuentran en
+\texttt{./data/trimmed/}, mientras que los resultados de los
+alineamientos y pseudoalineamientos, así como las matrices de conteos,
+se encuentran en \texttt{./results/aligned/*\{SE,PE\}}.
+
+\begin{quote}
+Los alineamientos se realizaron con \texttt{hisat2} y \texttt{star},
+mientras que los pseudoalineamientos se hicieron con \texttt{salmon}.
+Para cada método, se generaron matrices de conteos tanto para lecturas
+\emph{paired-end} (\emph{PE}) como \emph{single-end} (\emph{SE}),
+siguiendo las estrategias presentadas en el curso.
+\end{quote}
+
+\subsection{Matrices de conteos}\label{matrices-de-conteos}
+
+En primera instancia, es necesario homogenizar el formato de las
+matrices pertenecientes a los distintos métodos de cuantificación. En
+particular, los programas de \emph{DE} requieren que las filas de la
+matriz correspondan únicamente a los genes y las columnas a las
+muestras, sin metadatos.
+
+La matriz de \texttt{salmon} ya cuenta con el formato adecuado, salvo
+por los conteos con decimales debido a que \texttt{salmon} y
+\texttt{tximport} producen conteos estimados. Por su parte, tanto la
+matriz de \texttt{hisat2} como la de \texttt{star}, productos de
+\texttt{featureCounts}, contienen varias columnas de información
+adicional extra. Adicionalmente, es necesario homogenizar los nombres de
+las muestras entre las tres matrices, así como el orden de las columnas.
+Se utiliza el siguiente script de \texttt{python} con \texttt{pandas}:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Path de los archivos de conteo}
+\NormalTok{RESULTS\_DIR }\OperatorTok{=}\NormalTok{ Path(}\StringTok{"./results/aligned"}\NormalTok{)}
+
+\CommentTok{\# Lista de cuantificadores (SE y PE)}
+\NormalTok{cuants }\OperatorTok{=}\NormalTok{ [}\StringTok{"hisat2\_PE"}\NormalTok{, }\StringTok{"hisat2\_SE"}\NormalTok{, }\StringTok{"star\_PE"}\NormalTok{, }\StringTok{"star\_SE"}\NormalTok{, }\StringTok{"salmon\_PE"}\NormalTok{, }\StringTok{"salmon\_SE"}\NormalTok{]}
+
+\CommentTok{\# Dict de los paths de cada matriz}
+\NormalTok{count\_files }\OperatorTok{=}\NormalTok{ \{cuant: RESULTS\_DIR }\OperatorTok{/}\NormalTok{ cuant }\OperatorTok{/} \StringTok{"counts\_per\_gene.txt"} \ControlFlowTok{for}\NormalTok{ cuant }\KeywordTok{in}\NormalTok{ cuants\}}
+
+\CommentTok{\# Path para guardar matrices homogenizadas}
+\NormalTok{OUTPUT\_DIR }\OperatorTok{=}\NormalTok{ Path(}\StringTok{"./results/DEG/count\_matrices"}\NormalTok{)}
+\NormalTok{OUTPUT\_DIR.mkdir(parents}\OperatorTok{=}\VariableTok{True}\NormalTok{, exist\_ok}\OperatorTok{=}\VariableTok{True}\NormalTok{)}
+
+\CommentTok{\# Limpieza de matrices}
+\KeywordTok{def}\NormalTok{ clean\_matrix(df) }\OperatorTok{{-}\textgreater{}}\NormalTok{ pd.DataFrame:}
+  \CommentTok{"""}
+\CommentTok{  Pasos generales de homogenización para matrices de conteos.}
+\CommentTok{  """}
+  \CommentTok{\# Limpiar nombres de muestras}
+\NormalTok{  df.columns }\OperatorTok{=}\NormalTok{ clean\_sample\_names(df.columns)}
+  \CommentTok{\# Convertir el input a numérico}
+\NormalTok{  df }\OperatorTok{=}\NormalTok{ df.}\BuiltInTok{apply}\NormalTok{(pd.to\_numeric)}
+  \CommentTok{\# Siempre valores enteros (salmon tiene floats)}
+\NormalTok{  df }\OperatorTok{=}\NormalTok{ df.}\BuiltInTok{round}\NormalTok{().astype(}\BuiltInTok{int}\NormalTok{)}
+  
+  \ControlFlowTok{return}\NormalTok{ df}
+
+\CommentTok{\# Limpieza de nombres de muestras}
+\KeywordTok{def}\NormalTok{ clean\_sample\_names(columns) }\OperatorTok{{-}\textgreater{}} \BuiltInTok{list}\NormalTok{:}
+  \CommentTok{"""}
+\CommentTok{  Homogeniza los nombres de las muestras a partir de los nombres de las columnas,}
+\CommentTok{  eliminando partes comunes y dejando solo el identificador de la muestra.}
+\CommentTok{  """}
+  \CommentTok{\# Lista de nombres limpios}
+\NormalTok{  cleaned }\OperatorTok{=}\NormalTok{ []}
+
+  \ControlFlowTok{for}\NormalTok{ col }\KeywordTok{in}\NormalTok{ columns:}
+    \CommentTok{\# Quitar path y dejar solo el nombre del archivo}
+\NormalTok{    sample }\OperatorTok{=}\NormalTok{ re.sub(}\VerbatimStringTok{r"}\DecValTok{.}\OperatorTok{*}\VerbatimStringTok{/"}\NormalTok{, }\StringTok{""}\NormalTok{, col)}
+    \CommentTok{\# Quitar sufijos de las tablas de STAR}
+\NormalTok{    sample }\OperatorTok{=}\NormalTok{ re.sub(}\VerbatimStringTok{r"\_Aligned}\DecValTok{.}\VerbatimStringTok{sortedByCoord}\DecValTok{.}\VerbatimStringTok{out}\DecValTok{.}\VerbatimStringTok{fs}\DecValTok{.}\VerbatimStringTok{bam"}\NormalTok{, }\StringTok{""}\NormalTok{, sample)}
+    \CommentTok{\# Quitar sufijos de las tablas de HISAT2}
+\NormalTok{    sample }\OperatorTok{=}\NormalTok{ re.sub(}\VerbatimStringTok{r"}\CharTok{\textbackslash{}.}\VerbatimStringTok{fs}\CharTok{\textbackslash{}.}\VerbatimStringTok{bam"}\NormalTok{, }\StringTok{""}\NormalTok{, sample)}
+
+\NormalTok{    cleaned.append(sample)}
+
+  \ControlFlowTok{return}\NormalTok{ cleaned}
+
+\CommentTok{\# Carga de matrices de featureCounts}
+\KeywordTok{def}\NormalTok{ load\_featurecounts\_matrix(path) }\OperatorTok{{-}\textgreater{}}\NormalTok{ pd.DataFrame:}
+  \CommentTok{"""}
+\CommentTok{  Carga matriz de conteos de featureCounts, eliminando columnas de metadatos y}
+\CommentTok{  homogenizando nombres de muestras.}
+\CommentTok{  """}
+  \CommentTok{\# Cargar tabla de conteos}
+\NormalTok{  df }\OperatorTok{=}\NormalTok{ pd.read\_csv(path, sep}\OperatorTok{=}\StringTok{"}\CharTok{\textbackslash{}t}\StringTok{"}\NormalTok{, comment}\OperatorTok{=}\StringTok{"\#"}\NormalTok{)}
+  \CommentTok{\# Quitar columnas no necesarias, si existen}
+\NormalTok{  df }\OperatorTok{=}\NormalTok{ df.drop(columns}\OperatorTok{=}\NormalTok{[}\StringTok{"Chr"}\NormalTok{, }\StringTok{"Start"}\NormalTok{, }\StringTok{"End"}\NormalTok{, }\StringTok{"Strand"}\NormalTok{, }\StringTok{"Length"}\NormalTok{], errors}\OperatorTok{=}\StringTok{"ignore"}\NormalTok{)}
+  \CommentTok{\# gene\_id como índice}
+\NormalTok{  df }\OperatorTok{=}\NormalTok{ df.set\_index(}\StringTok{"Geneid"}\NormalTok{)}
+
+  \ControlFlowTok{return}\NormalTok{ clean\_matrix(df)}
+
+\CommentTok{\# Si es de Salmon}
+\KeywordTok{def}\NormalTok{ load\_salmon\_matrix(path) }\OperatorTok{{-}\textgreater{}}\NormalTok{ pd.DataFrame:}
+  \CommentTok{"""}
+\CommentTok{  Carga matriz de conteos de salmon.}
+\CommentTok{  """}
+\NormalTok{  df }\OperatorTok{=}\NormalTok{ pd.read\_csv(path, sep}\OperatorTok{=}\StringTok{"}\CharTok{\textbackslash{}t}\StringTok{"}\NormalTok{, index\_col}\OperatorTok{=}\DecValTok{0}\NormalTok{)}
+
+  \ControlFlowTok{return}\NormalTok{ clean\_matrix(df)}
+
+\KeywordTok{def}\NormalTok{ load\_matrix(path, method}\OperatorTok{=}\StringTok{"featureCounts"}\NormalTok{) }\OperatorTok{{-}\textgreater{}}\NormalTok{ pd.DataFrame:}
+  \CommentTok{"""}
+\CommentTok{  Wrapper para cargar matrices de conteos, dependiendo del método de cuantificación utilizado.}
+\CommentTok{  """}
+  \ControlFlowTok{if}\NormalTok{ method.lower() }\OperatorTok{==} \StringTok{"salmon"}\NormalTok{: }\CommentTok{\# todo en minúscula para evitar errores}
+    \ControlFlowTok{return}\NormalTok{ load\_salmon\_matrix(path)}
+
+  \ControlFlowTok{return}\NormalTok{ load\_featurecounts\_matrix(path)}
+
+\CommentTok{\# Pipeline de homogenización}
+
+\CommentTok{\# Dict para las matrices de conteos}
+\NormalTok{matrices }\OperatorTok{=}\NormalTok{ \{\}}
+
+\ControlFlowTok{for}\NormalTok{ dataset, path }\KeywordTok{in}\NormalTok{ count\_files.items():}
+  \CommentTok{\# Método según el nombre del dataset }
+\NormalTok{  method }\OperatorTok{=} \StringTok{"salmon"} \ControlFlowTok{if} \StringTok{"salmon"} \KeywordTok{in}\NormalTok{ dataset.lower() }\ControlFlowTok{else} \StringTok{"featureCounts"}
+  \CommentTok{\# Guardar matriz limpia en el dict}
+\NormalTok{  matrices[dataset] }\OperatorTok{=}\NormalTok{ load\_matrix(path, method)}
+
+\CommentTok{\# Encontrar genes comunes entre las matrices}
+\CommentTok{\# \textquotesingle{}*\textquotesingle{} desempaqueta la lista de sets para ser argumento del set}
+\NormalTok{common\_genes }\OperatorTok{=} \BuiltInTok{set}\NormalTok{.intersection(}\OperatorTok{*}\NormalTok{[}\BuiltInTok{set}\NormalTok{(df.index) }\ControlFlowTok{for}\NormalTok{ df }\KeywordTok{in}\NormalTok{ matrices.values()])}
+
+\CommentTok{\# Ordenar los genes}
+\NormalTok{common\_genes }\OperatorTok{=} \BuiltInTok{sorted}\NormalTok{(common\_genes)}
+
+\BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"Genes comunes entre las matrices: }\SpecialCharTok{\{}\BuiltInTok{len}\NormalTok{(common\_genes)}\SpecialCharTok{\}}\SpecialStringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Genes comunes entre las matrices: 76971
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ControlFlowTok{for}\NormalTok{ dataset }\KeywordTok{in}\NormalTok{ matrices:}
+\NormalTok{  df }\OperatorTok{=}\NormalTok{ matrices[dataset]}
+
+  \CommentTok{\# Solo las filas de los genes comunes}
+\NormalTok{  df }\OperatorTok{=}\NormalTok{ df.loc[common\_genes]}
+  \CommentTok{\# Ordenar columnas alfabéticamente {-}{-}\textgreater{} Iguales entre matrices}
+\NormalTok{  df }\OperatorTok{=}\NormalTok{ df[}\BuiltInTok{sorted}\NormalTok{(df.columns)]}
+  \CommentTok{\# Matriz filtrada y ordenada en el dict}
+\NormalTok{  matrices[dataset] }\OperatorTok{=}\NormalTok{ df}
+
+  \BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"}\SpecialCharTok{\{}\NormalTok{dataset}\SpecialCharTok{\}}\SpecialStringTok{: }\SpecialCharTok{\{}\NormalTok{df}\SpecialCharTok{.}\NormalTok{shape}\SpecialCharTok{\}}\SpecialStringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+hisat2_PE: (76971, 8)
+hisat2_SE: (76971, 8)
+star_PE: (76971, 8)
+star_SE: (76971, 8)
+salmon_PE: (76971, 8)
+salmon_SE: (76971, 8)
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+
+\CommentTok{\# Guardar matrices homogenizadas}
+\ControlFlowTok{for}\NormalTok{ dataset, df }\KeywordTok{in}\NormalTok{ matrices.items():}
+\NormalTok{  output\_file }\OperatorTok{=}\NormalTok{ OUTPUT\_DIR }\OperatorTok{/} \SpecialStringTok{f"}\SpecialCharTok{\{}\NormalTok{dataset}\SpecialCharTok{\}}\SpecialStringTok{\_counts.tsv"}
+\NormalTok{  df.to\_csv(output\_file, sep}\OperatorTok{=}\StringTok{"}\CharTok{\textbackslash{}t}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+Las matrices homogenizadas se guardan en
+\texttt{./results/DEG/count\_matrices/} con el formato adecuado para los
+análisis de expresión diferencial:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{ls}\NormalTok{ ./results/DEG/count\_matrices/}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+hisat2_PE_counts.tsv
+hisat2_SE_counts.tsv
+salmon_PE_counts.tsv
+salmon_SE_counts.tsv
+star_PE_counts.tsv
+star_SE_counts.tsv
+\end{verbatim}
+
+\subsection{Anotaciones y archivos
+auxiliares}\label{anotaciones-y-archivos-auxiliares}
+
+Además de las matrices de conteos homogenizadas, el análisis de
+\emph{DE} requiere archivos auxiliares, derivados del archivo
+\texttt{data/gtf/mm39.gencode.M36.PRI.gtf.gz}, correspondiente a la
+anotación de \emph{GENCODE} \textbf{M36} del genoma de ratón
+\textbf{mm39}, que fue utilizada previamente para los alineamientos,
+pseudoalineamientos y cuantificación de lecturas. Así, el archivo GTF
+constituye la fuente primaria de anotación biológica del
+\emph{pipeline}, a partir de la cual se derivan tanto las estructuras
+utilizadas para el alineamiento y la cuantificación, como este tipo de
+archivos utilizados \emph{downstream} en el análisis {[}5{]}.
+
+A partir del archivo GTF se generan dos tablas auxiliares principales:
+
+\subsubsection{Tabla de correspondencia
+gene\_id-gene\_name}\label{tabla-de-correspondencia-gene_id-gene_name}
+
+La primera tabla consiste en un mapeo entre los \emph{ID}s estables de
+\emph{Ensembl} (\texttt{gene\_id}) y los nombres \emph{legibles} de los
+genes (\texttt{gene\_name}). Esta tiene fines meramente interpretativos
+y de visualización, permitiendo reemplazar \emph{ID}s por nombres
+génicos fácilmente interpretables para figuras y tablas (como heatmaps,
+PCA o tablas de resultados de \emph{DE}).
+
+Un GTF tiene 9 columnas para describir cada anotación (fila). En este se
+especifica si la anotación corresponde a un gen u otro elemento en la
+\textbf{columna 2} (\texttt{gene}), mientras que el \texttt{gene\_id} y
+el \texttt{gene\_name} se encuentran subsecuentes a las secciones
+homónimas, dentro de la sección de \emph{attributes} y correspondiente a
+la \textbf{columna 8} (Índice \emph{0-based}) {[}6{]}.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Archivo GTF}
+\NormalTok{gtf\_file }\OperatorTok{=}\NormalTok{ Path(}\StringTok{"data/gtf/mm39.gencode.M36.PRI.gtf.gz"}\NormalTok{)}
+
+\CommentTok{\# Output}
+\NormalTok{output\_file }\OperatorTok{=}\NormalTok{ Path(}\StringTok{"results/DEG/gene\_id{-}gene\_name.tsv"}\NormalTok{)}
+\NormalTok{output\_file.parent.mkdir(parents}\OperatorTok{=}\VariableTok{True}\NormalTok{, exist\_ok}\OperatorTok{=}\VariableTok{True}\NormalTok{)}
+
+\CommentTok{\# Lista para mappings}
+\NormalTok{records }\OperatorTok{=}\NormalTok{ []}
+
+\CommentTok{\# Abrir GTF (comprimido, modo lectura de texto)}
+\ControlFlowTok{with}\NormalTok{ gzip.}\BuiltInTok{open}\NormalTok{(gtf\_file, }\StringTok{"rt"}\NormalTok{) }\ImportTok{as}\NormalTok{ gtf:}
+  \CommentTok{\# Se recorre cada anotación...}
+  \ControlFlowTok{for}\NormalTok{ line }\KeywordTok{in}\NormalTok{ gtf:}
+    \CommentTok{\# Saltar comentarios}
+    \ControlFlowTok{if}\NormalTok{ line.startswith(}\StringTok{"\#"}\NormalTok{):}
+      \ControlFlowTok{continue}
+
+    \CommentTok{\# Lista con los campos}
+\NormalTok{    fields }\OperatorTok{=}\NormalTok{ line.strip().split(}\StringTok{"}\CharTok{\textbackslash{}t}\StringTok{"}\NormalTok{)}
+
+    \CommentTok{\# Solo entradas tipo \textquotesingle{}gene\textquotesingle{}}
+\NormalTok{    feature }\OperatorTok{=}\NormalTok{ fields[}\DecValTok{2}\NormalTok{]}
+    \ControlFlowTok{if}\NormalTok{ feature }\OperatorTok{!=} \StringTok{"gene"}\NormalTok{:}
+      \ControlFlowTok{continue}
+
+    \CommentTok{\# Columna de atributos {-}{-}\textgreater{} gene\_id, gene\_name, etc...}
+\NormalTok{    attributes }\OperatorTok{=}\NormalTok{ fields[}\DecValTok{8}\NormalTok{]}
+
+    \CommentTok{\# Regex para capturar group con el valor entre comillas que sigue del atributo:}
+
+    \CommentTok{\# Extraer gene\_id}
+\NormalTok{    gene\_id\_match }\OperatorTok{=}\NormalTok{ re.search(}\VerbatimStringTok{r\textquotesingle{}gene\_id "}\KeywordTok{(}\PreprocessorTok{[\^{}"]}\OperatorTok{+}\KeywordTok{)}\VerbatimStringTok{"\textquotesingle{}}\NormalTok{, attributes)}
+
+    \CommentTok{\# Extraer gene\_name}
+\NormalTok{    gene\_name\_match }\OperatorTok{=}\NormalTok{ re.search(}\VerbatimStringTok{r\textquotesingle{}gene\_name "}\KeywordTok{(}\PreprocessorTok{[\^{}"]}\OperatorTok{+}\KeywordTok{)}\VerbatimStringTok{"\textquotesingle{}}\NormalTok{, attributes)}
+
+    \CommentTok{\# Agregar a lista si ambos existen}
+    \ControlFlowTok{if}\NormalTok{ gene\_id\_match }\KeywordTok{and}\NormalTok{ gene\_name\_match:}
+
+      \CommentTok{\# EL grupo 1 es el capturado por \textquotesingle{}()\textquotesingle{}}
+\NormalTok{      gene\_id }\OperatorTok{=}\NormalTok{ gene\_id\_match.group(}\DecValTok{1}\NormalTok{)}
+      \CommentTok{\# Sin versiones del ID de Ensembl {-}{-}\textgreater{} Todo después del punto}
+\NormalTok{      gene\_id }\OperatorTok{=}\NormalTok{ gene\_id.split(}\StringTok{"."}\NormalTok{)[}\DecValTok{0}\NormalTok{]}
+
+\NormalTok{      gene\_name }\OperatorTok{=}\NormalTok{ gene\_name\_match.group(}\DecValTok{1}\NormalTok{)}
+
+      \CommentTok{\# Agregar a registros}
+\NormalTok{      records.append([gene\_id, gene\_name])}
+
+\CommentTok{\# Convertir a DF}
+\NormalTok{gene\_name\_map }\OperatorTok{=}\NormalTok{ pd.DataFrame(records, columns}\OperatorTok{=}\NormalTok{[}\StringTok{"Geneid"}\NormalTok{, }\StringTok{"Gene\_name"}\NormalTok{])}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Antes de quitar duplicados: (78298, 2)
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Quitar duplicados por si hubiera genes con el mismo nombre o ID}
+\NormalTok{gene\_name\_map }\OperatorTok{=}\NormalTok{ gene\_name\_map.drop\_duplicates()}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Después de quitar duplicados: (78298, 2)
+\end{verbatim}
+
+\begin{verbatim}
+
+Estructura de la tabla gene_id-gene_name:
+               Geneid      Gene_name
+0  ENSMUSG00000102693  4933401J01Rik
+1  ENSMUSG00000064842        Gm26206
+2  ENSMUSG00000051951           Xkr4
+3  ENSMUSG00000102851        Gm18956
+4  ENSMUSG00000103377        Gm37180
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{gene\_name\_map.to\_csv(output\_file, sep}\OperatorTok{=}\StringTok{"}\CharTok{\textbackslash{}t}\StringTok{"}\NormalTok{, index}\OperatorTok{=}\VariableTok{False}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Tabla guardada en:
+results/DEG/gene_id-gene_name.tsv
+\end{verbatim}
+
+\subsubsection{Tabla de anotación de longitudes
+génicas}\label{tabla-de-anotaciuxf3n-de-longitudes-guxe9nicas}
+
+La tabla de anotación de longitudes génicas contiene el
+\texttt{gene\_id} y la longitud exónica total del gen, derivada de las
+coordenadas \emph{exon-génicas} reportadas en el GTF. Estas longitudes
+son necesarias para calcular distintas métricas \textbf{normalizadas}
+como TPM (\emph{Transcripts Per Million}) y FPKM (\emph{Fragments Per
+Kilobase per Million}). Si bien estas métricas no se utilizan
+directamente para la \emph{DE}, se genera la tabla de longitudes para
+análisis posteriores {[}7,8{]}.
+
+Las longitudes utilizadas son las reportadas por \texttt{featureCounts}
+para cada gen (\texttt{Geneid}) en la columna \texttt{Length} de sus
+tablas de conteo, que corresponden a su vez a la suma de las longitudes
+de los exones de cada gen en la anotación del GTF {[}9{]}:
+
+\begin{quote}
+Dado que el GTF es el mismo para ambos alineamientos, se utiliza el
+archivo de \texttt{featureCounts} de \texttt{hisat2\_PE}
+(\texttt{./results/aligned/hisat2\_PE/counts\_per\_gene.txt}).
+\end{quote}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+
+\CommentTok{\# Archivo de featureCounts}
+\NormalTok{counts\_file }\OperatorTok{=}\NormalTok{ Path(}\StringTok{"results/aligned/hisat2\_PE/counts\_per\_gene.txt"}\NormalTok{)}
+
+\CommentTok{\# Output}
+\NormalTok{output\_file }\OperatorTok{=}\NormalTok{ Path(}\StringTok{"results/DEG/lengths.tsv"}\NormalTok{)}
+\NormalTok{output\_file.parent.mkdir(parents}\OperatorTok{=}\VariableTok{True}\NormalTok{, exist\_ok}\OperatorTok{=}\VariableTok{True}\NormalTok{)}
+
+\CommentTok{\# Cargar tabla de featureCounts}
+\NormalTok{annotation }\OperatorTok{=}\NormalTok{ pd.read\_csv(counts\_file, sep}\OperatorTok{=}\StringTok{"}\CharTok{\textbackslash{}t}\StringTok{"}\NormalTok{, comment}\OperatorTok{=}\StringTok{"\#"}\NormalTok{)}
+
+\CommentTok{\# Conservar solo id y longitud}
+\NormalTok{annotation }\OperatorTok{=}\NormalTok{ annotation[[}\StringTok{"Geneid"}\NormalTok{, }\StringTok{"Length"}\NormalTok{]]}
+
+\CommentTok{\# Igualmente quitar verisiones de Ensembl}
+\NormalTok{annotation[}\StringTok{"Geneid"}\NormalTok{] }\OperatorTok{=}\NormalTok{ (annotation[}\StringTok{"Geneid"}\NormalTok{].}\BuiltInTok{str}\NormalTok{.split(}\StringTok{"."}\NormalTok{).}\BuiltInTok{str}\NormalTok{[}\DecValTok{0}\NormalTok{])}
+
+\CommentTok{\# Y de nuevo quitar duplicados}
+\NormalTok{annotation }\OperatorTok{=}\NormalTok{ annotation.drop\_duplicates()}
+
+\CommentTok{\# Guardar}
+\NormalTok{annotation.to\_csv(output\_file, sep}\OperatorTok{=}\StringTok{"}\CharTok{\textbackslash{}t}\StringTok{"}\NormalTok{, index}\OperatorTok{=}\VariableTok{False}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Forma de la tabla: (78298, 2)
+\end{verbatim}
+
+\begin{verbatim}
+Tabla guardada en:
+results/DEG/lengths.tsv
+\end{verbatim}
+
+\subsection{Metadatos}\label{metadatos}
+
+Para modelar adecuadamente la variabilidad entre las muestras, definir
+las condiciones experimentales y generar los contrastes del análisis de
+expresión diferencial, es necesario derivar antes una \textbf{tabla de
+metadatos} con la condición biológica de cada muestra (en este caso,
+edad en meses). Esta tabla debe tener exactamente el mismo orden de
+filas que el de las columnas de la tabla de conteos, de modo que los
+algoritmos de \emph{DE} puedan asociar correctamente cada muestra con su
+información correspondiente {[}8{]}.
+
+La condición biológica se obtiene a partir del archivo de metadatos
+original,
+
+\begin{verbatim}
+./data/GSE132040_MACA_Bulk_metadata.csv
+\end{verbatim}
+
+, respetando el orden de las columnas de las matrices de conteos:
+
+\begin{quote}
+Se utiliza nuevamente la matriz de \texttt{hisat2\_PE} para obtener el
+orden de las muestras, dado que este es consistente a lo largo de todas
+las matrices.
+\end{quote}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Archivo de metadatos original}
+\NormalTok{muris\_metadata }\OperatorTok{=}\NormalTok{ pd.read\_csv(}\StringTok{"./data/GSE132040\_MACA\_Bulk\_metadata.csv"}\NormalTok{)}
+
+\CommentTok{\# Filtrado de muestras de interés}
+\NormalTok{muris\_filtered }\OperatorTok{=}\NormalTok{ muris\_metadata[}
+\NormalTok{    (muris\_metadata[}\StringTok{"characteristics: age"}\NormalTok{].isin([}\StringTok{"1"}\NormalTok{, }\StringTok{"15"}\NormalTok{])) }\OperatorTok{\&}
+\NormalTok{    (muris\_metadata[}\StringTok{"characteristics: sex"}\NormalTok{] }\OperatorTok{==} \StringTok{"m"}\NormalTok{) }\OperatorTok{\&}
+\NormalTok{    (muris\_metadata[}\StringTok{"source name"}\NormalTok{].}\BuiltInTok{str}\NormalTok{.contains(}\StringTok{"Liver"}\NormalTok{))}
+\NormalTok{]}
+
+\CommentTok{\# Matriz de conteos con orden de muestras}
+\NormalTok{count\_matrix }\OperatorTok{=}\NormalTok{ pd.read\_csv(}
+    \StringTok{"./results/DEG/count\_matrices/hisat2\_PE\_counts.tsv"}\NormalTok{,}
+\NormalTok{    sep}\OperatorTok{=}\StringTok{"}\CharTok{\textbackslash{}t}\StringTok{"}\NormalTok{,}
+\NormalTok{    index\_col}\OperatorTok{=}\DecValTok{0}
+\NormalTok{)}
+
+\CommentTok{\# Orden de muestras en matrices de conteos}
+\NormalTok{samples\_ordered }\OperatorTok{=}\NormalTok{ count\_matrix.columns.tolist()}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Orden de muestras en las matrices de conteos:
+['SRR9126677', 'SRR9126772', 'SRR9127017', 'SRR9127099']
+['SRR9127297', 'SRR9127313', 'SRR9127346', 'SRR9127505']
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Extraer columnas de interés para metadatos}
+\NormalTok{metadata }\OperatorTok{=}\NormalTok{ muris\_filtered[[}\StringTok{"raw file"}\NormalTok{, }\StringTok{"characteristics: age"}\NormalTok{]].copy()}
+
+\CommentTok{\# Renombrar columnas}
+\NormalTok{metadata.columns }\OperatorTok{=}\NormalTok{ [}\StringTok{"sample"}\NormalTok{, }\StringTok{"condition"}\NormalTok{]}
+
+\CommentTok{\# Renombrar condiciones a formato m\textless{}n\textgreater{}}
+\NormalTok{metadata[}\StringTok{"condition"}\NormalTok{] }\OperatorTok{=}\NormalTok{ (}\StringTok{"m"} \OperatorTok{+}\NormalTok{ metadata[}\StringTok{"condition"}\NormalTok{].astype(}\BuiltInTok{str}\NormalTok{))}
+
+\CommentTok{\# Reordenar metadatos según el orden de las matrices}
+\NormalTok{metadata }\OperatorTok{=}\NormalTok{ (metadata.set\_index(}\StringTok{"sample"}\NormalTok{).loc[samples\_ordered].reset\_index())}
+
+\CommentTok{\# Guardar metadatos ordenados}
+\NormalTok{metadata.to\_csv((path }\OperatorTok{:=} \StringTok{"./results/DEG/metadata.tsv"}\NormalTok{), sep}\OperatorTok{=}\StringTok{"}\CharTok{\textbackslash{}t}\StringTok{"}\NormalTok{, index}\OperatorTok{=}\VariableTok{False}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Se confirmó que el orden de las muestras en las filas de los
+metadatos coincide con el de las columnas de las matrices de conteos.
+\end{verbatim}
+
+\begin{verbatim}
+Metadatos experimentales ordenados:
+       sample condition
+0  SRR9126677       m15
+1  SRR9126772        m1
+2  SRR9127017        m1
+3  SRR9127099        m1
+4  SRR9127297       m15
+5  SRR9127313       m15
+6  SRR9127346       m15
+7  SRR9127505        m1
+\end{verbatim}
+
+\begin{verbatim}
+Archivo de metadatos con condiciones guardado en:
+./results/DEG/metadata.tsv
+\end{verbatim}
+
+Se observa que las muestras no están ordenadas por condición, sino que
+siguen el orden alfabético de las matrices de conteos pero esto no
+supone un problema para el análisis de \emph{DE}, siendo que los
+algoritmos asocian cada muestra con su condición según el orden de las
+filas, y este se mantiene consistente {[}8{]}.
+
+\subsection{Análisis de expresión
+diferencial}\label{anuxe1lisis-de-expresiuxf3n-diferencial}
+
+Una vez obtenidas las 6 matrices de conteos de los datasets, las tablas
+auxiliares y los metadatos, se procede propiamente al análisis de
+\emph{DE}, tanto con \texttt{DESeq2} como con \texttt{edgeR}.
+
+Con el objetivo de comparar los efectos del método de cuantificación,
+tipo de lectura y algoritmo estadístico sobre los genes identificados
+como diferencialmente expresados, todos los análisis se realizan
+utilizando:
+
+\begin{itemize}
+\tightlist
+\item
+  Mismo diseño experimental
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Diseño con intersección en 0
+  \end{itemize}
+\item
+  Mismo contraste
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Comparación entre muestras de 1 y 15 meses de edad
+  \end{itemize}
+\item
+  Mismo criterio de significancia
+
+  \begin{itemize}
+  \tightlist
+  \item
+    FDR (\emph{False Discovery Rate}) \(\rightarrow\) \emph{p-value}
+    ajustado
+  \item
+    \emph{Log2 fold-change}
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{Distribución Binomial
+Negativa}\label{distribuciuxf3n-binomial-negativa}
+
+Los datos de \emph{RNA-seq} corresponden a conteos discretos de lecturas
+que se encuentran asignadas a genes, por lo que \textbf{no siguen
+distribuciones normales continuas}. En principio, estos conteos pueden
+modelarse mediante una distribución de \emph{Poisson}, donde la media y
+la varianza son iguales (\(\mu = \sigma^2\)). Sin embargo, se ha
+observado que los datos reales de expresión génica suelen presentar una
+variabilidad mayor a la esperada bajo dicho modelo, fenómeno denominado
+como sobredispersión (\emph{overdispersion}), derivado tanto de
+variabilidad biológica como técnica {[}1,3{]}.
+
+Para modelar adecuadamente esta sobredispersión, tanto \texttt{DESeq2}
+como \texttt{edgeR} utilizan modelos basados en distribuciones
+binomiales negativas (\emph{Negative Binomial}, NB). Esta permite
+calcular, en lugar de los éxitos en \(n\) intentos como la distribución
+binomial, el número de intentos necesario para conseguir \(r\) éxitos.
+Aún así, en el contexto de modelos de DE funcionan como una distribución
+de \emph{Poisson} pero incorporando un parámetro adicional de
+dispersión, permitiéndole desacoplar la varianza respecto a la media
+{[}2,3{]}.
+
+De esta forma, el análisis de expresión diferencial consiste, en
+esencia, en comparar los niveles de expresión entre condiciones
+biológicas mediante modelos NB ajustados para cada gen, considerando
+simultáneamente profundidad de secuenciación, variabilidad entre
+muestras y dispersión estimada de los conteos.
+
+\subsubsection{FDR}\label{fdr}
+
+El FDR (\emph{False Discovery Rate}) es una métrica de significancia
+estadística que representa la proporción de falsos positivos entre los
+resultados considerados como significativos. Los DEG se identifican
+aplicando un umbral de FDR. Este criterio es fundamental para controlar
+la tasa de errores en estudios de expresión diferencial, donde se
+realizan múltiples pruebas estadísticas simultáneamente {[}7{]}.
+
+Siendo un parámetro arbitrario, este umbral se define en función del
+contexto biológico o la tolerancia al error del estudio {[}7{]}. En este
+análisis se utiliza un umbral de \textbf{FDR \textless{} 0.05}, lo que
+implica que se espera que el 5\% de los genes identificados como
+diferencialmente expresados sean falsos positivos.
+
+\subsubsection{Estrategia del
+análisis}\label{estrategia-del-anuxe1lisis}
+
+El análisis se realiza de forma independiente para cada una de las
+matrices de conteos, siguiendo tanto las estrategias presentadas en el
+curso {[}7,8{]}, como materiales auxiliares concretamente para análisis
+con \texttt{edgeR} {[}10{]}.
+
+Para cada \emph{dataset}, el flujo del análisis consiste en:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Cargado de matriz de conteos asociada.
+\item
+  Construcción del objeto estadístico correspondiente
+  (\texttt{DESeqDataSet} o \texttt{DGEList}).
+\item
+  Filtrado de genes con baja expresión.
+\item
+  Análisis exploratorio mediante PCA.
+\item
+  Normalización y modelado de dispersión.
+\item
+  Transformación de matrices para análisis exploratorio.
+\item
+  Ajuste de un modelo \emph{binomial negativo} con diseño
+  \texttt{\textasciitilde{}\ 0\ +\ condition}
+\item
+  Contrastes entre muestras de 1 y 15 meses de edad.
+\item
+  Extracción de los genes DE con criterios consistentes de significancia
+  estadística y magnitud de cambio de expresión (FDR y \emph{Log2
+  fold-change}).
+\item
+  Visualización de resultados mediante \emph{volcano plots} y
+  \emph{heatmaps}.
+\end{enumerate}
+
+\subsubsection{Pipeline}\label{pipeline}
+
+\paragraph{Carga de datos}\label{carga-de-datos}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Condiciones experimentales}
+\NormalTok{metadata }\OtherTok{\textless{}{-}} \FunctionTok{read.delim}\NormalTok{(}\StringTok{"./results/DEG/metadata.tsv"}\NormalTok{, }\AttributeTok{row.names =} \DecValTok{1}\NormalTok{)}
+\NormalTok{metadata}\SpecialCharTok{$}\NormalTok{condition }\OtherTok{\textless{}{-}} \FunctionTok{factor}\NormalTok{(metadata}\SpecialCharTok{$}\NormalTok{condition, }\AttributeTok{levels =} \FunctionTok{c}\NormalTok{(}\StringTok{"m1"}\NormalTok{, }\StringTok{"m15"}\NormalTok{))}
+
+\CommentTok{\# Longitudes génicas}
+\NormalTok{lengths }\OtherTok{\textless{}{-}} \FunctionTok{read.delim}\NormalTok{(}\StringTok{"./results/DEG/lengths.tsv"}\NormalTok{, }\AttributeTok{row.names =} \DecValTok{1}\NormalTok{)}
+
+\CommentTok{\# Tabla gene\_id{-}gene\_name}
+\NormalTok{gene\_name\_map }\OtherTok{\textless{}{-}} \FunctionTok{read.delim}\NormalTok{(}\StringTok{"./results/DEG/gene\_id{-}gene\_name.tsv"}\NormalTok{)}
+
+\CommentTok{\# Paths de matrices de conteos}
+\NormalTok{count\_files }\OtherTok{\textless{}{-}} \FunctionTok{list.files}\NormalTok{(}
+    \StringTok{"./results/DEG/count\_matrices/"}\NormalTok{,}
+    \AttributeTok{pattern =} \StringTok{"\_counts.tsv$"}\NormalTok{,}
+    \AttributeTok{full.names =} \ConstantTok{TRUE}
+\NormalTok{)}
+
+\CommentTok{\# Nombres de datasets}
+\NormalTok{dataset\_names }\OtherTok{\textless{}{-}} \FunctionTok{gsub}\NormalTok{(}\StringTok{"\_counts.tsv"}\NormalTok{, }\StringTok{""}\NormalTok{, }\FunctionTok{basename}\NormalTok{(count\_files))}
+\CommentTok{\# Dict{-}like de matrices de conteos}
+\FunctionTok{names}\NormalTok{(count\_files) }\OtherTok{\textless{}{-}}\NormalTok{ dataset\_names}
+\end{Highlighting}
+\end{Shaded}
+
+\paragraph{Funciones generales}\label{funciones-generales}
+
+Se definen las funciones reutilizables para ambos algoritmos, buscando
+máxima comparabilidad entre los métodos:
+
+\subparagraph{Cargado de matriz}\label{cargado-de-matriz}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{load\_dataset }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(count\_path, metadata) \{}
+\CommentTok{\# Recibe: path de la matriz de conteos y tabla de metadatos.}
+\CommentTok{\# Función: carga matriz de conteos y data.frame de metadatos.}
+\CommentTok{\# Devuelve: lista con ambos objetos.}
+
+\NormalTok{  counts }\OtherTok{\textless{}{-}} \FunctionTok{read.delim}\NormalTok{(count\_path, }\AttributeTok{row.names =} \DecValTok{1}\NormalTok{)}
+  \FunctionTok{return}\NormalTok{(}\FunctionTok{list}\NormalTok{(}\AttributeTok{counts =}\NormalTok{ counts, }\AttributeTok{metadata =}\NormalTok{ metadata))}
+\NormalTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+\subparagraph{Filtrado de genes}\label{filtrado-de-genes}
+
+El filtrado de genes con baja exresión se hace con la función
+\texttt{filterByExpr}. Esta es nativa de \texttt{edgeR}, pero se usa en
+ambos casos para mantener criterios de filtrado consistentes entre los
+métodos {[}7,8{]}.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{filter\_low\_expression }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(de\_object, design) \{}
+\CommentTok{\# Recibe: objeto del algoritmo (DESeqDataSet o DGEList) y diseño experimental.}
+\CommentTok{\# Función: filtra genes con baja expresión con filterByExpr.}
+\CommentTok{\# Devuelve: objeto filtrado {-}{-}\textgreater{} keep se borra al terminar la función por ser de su ámbito.}
+
+  \CommentTok{\# Filtro}
+\NormalTok{  keep }\OtherTok{\textless{}{-}} \FunctionTok{filterByExpr}\NormalTok{(de\_object, design)}
+  \CommentTok{\# Filtrar objeto}
+  \FunctionTok{return}\NormalTok{(de\_object[keep, ])}
+\NormalTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+\subparagraph{PCA exploratorio}\label{pca-exploratorio}
+
+Pese a que existen métodos específicos para PCA en cada algoritmo, como
+\texttt{vst}, en el caso de \texttt{DESeq2}, se optó por utilizar de
+forma generalizada la función \texttt{prcomp} del paquete \texttt{stats}
+de \texttt{R}. Esta toma la matriz de conteos transformada y normalizada
+y usa los mismos criterios de visualización para mantener la
+comparabilidad entre los métodos. Asimismo, el \emph{ploteo} se hace
+mediante \texttt{ggplot2}.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{pca\_plot }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(expr\_matrix, metadata, }\AttributeTok{title =} \ConstantTok{NULL}\NormalTok{) \{}
+\CommentTok{\# Recibe: matriz de expresión, tabla de metadatos y título para el gráfico.}
+\CommentTok{\# Función: realiza PCA con prcomp y genera un gráfico de los PCs 1 y 2.}
+\CommentTok{\# Devuelve: objeto con plot de PCA.}
+
+\NormalTok{  valid\_rows }\OtherTok{\textless{}{-}} \FunctionTok{apply}\NormalTok{(expr\_matrix, }\DecValTok{1}\NormalTok{, }\ControlFlowTok{function}\NormalTok{(x) \{}
+      \CommentTok{\# No NA ni Inf}
+\NormalTok{      finite }\OtherTok{\textless{}{-}} \FunctionTok{all}\NormalTok{(}\FunctionTok{is.finite}\NormalTok{(x))}
+      \CommentTok{\# Varianza positiva}
+\NormalTok{      positive\_var }\OtherTok{\textless{}{-}} \FunctionTok{var}\NormalTok{(x) }\SpecialCharTok{\textgreater{}} \DecValTok{0}
+\NormalTok{      finite }\SpecialCharTok{\&}\NormalTok{ positive\_var}
+\NormalTok{    \}}
+\NormalTok{  )}
+
+  \CommentTok{\# Filtrar matriz para PCA}
+\NormalTok{  expr\_matrix }\OtherTok{\textless{}{-}}\NormalTok{ expr\_matrix[valid\_rows,]}
+
+  \CommentTok{\# PCA sobre muestras}
+\NormalTok{  pca }\OtherTok{\textless{}{-}} \FunctionTok{prcomp}\NormalTok{(}\FunctionTok{t}\NormalTok{(expr\_matrix), }\AttributeTok{scale. =} \ConstantTok{TRUE}\NormalTok{)}
+
+  \CommentTok{\# Dataframe con resultados}
+\NormalTok{  pca\_df }\OtherTok{\textless{}{-}} \FunctionTok{data.frame}\NormalTok{(}
+    \AttributeTok{PC1 =}\NormalTok{ pca}\SpecialCharTok{$}\NormalTok{x[,}\DecValTok{1}\NormalTok{],}
+    \AttributeTok{PC2 =}\NormalTok{ pca}\SpecialCharTok{$}\NormalTok{x[,}\DecValTok{2}\NormalTok{],}
+\NormalTok{    metadata}
+\NormalTok{  )}
+
+  \CommentTok{\# Plot}
+\NormalTok{  p }\OtherTok{\textless{}{-}} \FunctionTok{ggplot}\NormalTok{(pca\_df, }\FunctionTok{aes}\NormalTok{(PC1, PC2)) }\SpecialCharTok{+} \FunctionTok{geom\_point}\NormalTok{(}
+    \CommentTok{\# Color según condición experimental}
+    \FunctionTok{aes}\NormalTok{(}\AttributeTok{color =}\NormalTok{ condition),}
+      \AttributeTok{size =} \DecValTok{4}\NormalTok{) }\SpecialCharTok{+}
+    \FunctionTok{theme\_classic}\NormalTok{(}\AttributeTok{base\_size =} \DecValTok{11}\NormalTok{) }\SpecialCharTok{+}
+    \FunctionTok{ggtitle}\NormalTok{(title)}
+  \FunctionTok{return}\NormalTok{(p)}
+\NormalTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+\subparagraph{Contrastes}\label{contrastes}
+
+Para hacer los contrastes se utiliza la función \texttt{makeContrasts}
+de \texttt{limma}. Se define el contraste \texttt{m15\ -\ m1} para
+comparar la expresión génica entre las muestras de \textbf{15 meses} y
+las de \textbf{1 mes} {[}7,8{]}.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{create\_contrasts }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(numerator, denominator, design, }\AttributeTok{variable =} \StringTok{"condition"}\NormalTok{) \{}
+\CommentTok{\# Recibe: Condiciones (numerador y denominador), diseño experimental y nombre de variable experimental.}
+\CommentTok{\# Función: Genera matriz de contrastes con makeContrasts.}
+\CommentTok{\# Devuelve: Matriz de contrastes.}
+
+  \CommentTok{\# String del nombre del contraste {-}{-}\textgreater{} "m15\_vs\_m1"}
+\NormalTok{  contrast\_name }\OtherTok{\textless{}{-}} \FunctionTok{paste}\NormalTok{(numerator, }\StringTok{"\_vs\_"}\NormalTok{, denominator, }\AttributeTok{sep =} \StringTok{""}\NormalTok{)}
+  \CommentTok{\# Fórmula del contraste {-}{-}\textgreater{} agem15{-}agem1}
+\NormalTok{  contrast\_formula }\OtherTok{\textless{}{-}} \FunctionTok{paste}\NormalTok{(}
+\NormalTok{    variable, numerator, }\StringTok{"{-}"}\NormalTok{,}
+\NormalTok{    variable, denominator, }\AttributeTok{sep =} \StringTok{""}
+\NormalTok{    )}
+
+  \CommentTok{\# Matriz de contrastes}
+\NormalTok{  contrasts }\OtherTok{\textless{}{-}} \FunctionTok{makeContrasts}\NormalTok{(}\AttributeTok{contrasts =}\NormalTok{ contrast\_formula, }\AttributeTok{levels =}\NormalTok{ design)}
+  \CommentTok{\# Renombrar columna}
+  \FunctionTok{colnames}\NormalTok{(contrasts) }\OtherTok{\textless{}{-}}\NormalTok{ contrast\_name}
+
+  \FunctionTok{return}\NormalTok{(contrasts)}
+\NormalTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+\subparagraph{Clasificado de genes DE}\label{clasificado-de-genes-de}
+
+Los genes pueden clasificarse como \textbf{UP}, \textbf{DOWN} o
+\textbf{NO} según sus FDR y \emph{Log2 fold-change}. Esta información se
+obtiene de la tabla de resultados del análisis, se haya realizado con
+\texttt{DESeq2} o \texttt{edgeR}, debido a que ambos generan tablas con
+columnas de \emph{Log2 fold-change} y FDR ajustado {[}7,8{]}.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{classify\_deg }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(res, logfc\_col, padj\_col, }\AttributeTok{lfc =} \DecValTok{1}\NormalTok{, }\AttributeTok{fdr =} \FloatTok{0.05}\NormalTok{) \{}
+\CommentTok{\# Recibe:}
+\CommentTok{\# {-} tabla de resultados de DE}
+\CommentTok{\# {-} nombres de columnas de logFC y FDR}
+\CommentTok{\# {-} logFC mínimo para considerar un gen como diferencialmente expresado}
+\CommentTok{\# {-} FDR máximo para considerar un gen como diferencialmente expresado}
+\CommentTok{\#}
+\CommentTok{\# Función: Clasifica genes como UP, DOWN o NO.}
+\CommentTok{\# Devuelve: Tabla de resultados con columna DE.}
+
+  \CommentTok{\# Inicialmente todos NO}
+\NormalTok{  res}\SpecialCharTok{$}\NormalTok{DE }\OtherTok{\textless{}{-}} \StringTok{"NO"}
+
+  \CommentTok{\# Upregulated}
+\NormalTok{  up }\OtherTok{\textless{}{-}}\NormalTok{ (}
+\NormalTok{    res[[logfc\_col]] }\SpecialCharTok{\textgreater{}}\NormalTok{ lfc }\SpecialCharTok{\&}
+\NormalTok{    res[[padj\_col]] }\SpecialCharTok{\textless{}}\NormalTok{ fdr}
+\NormalTok{  )}
+
+  \CommentTok{\# Downregulated}
+\NormalTok{  down }\OtherTok{\textless{}{-}}\NormalTok{ (}
+\NormalTok{    res[[logfc\_col]] }\SpecialCharTok{\textless{}} \SpecialCharTok{{-}}\NormalTok{lfc }\SpecialCharTok{\&}
+\NormalTok{    res[[padj\_col]] }\SpecialCharTok{\textless{}}\NormalTok{ fdr}
+\NormalTok{  )}
+
+  \CommentTok{\# Quitar NAs antes}
+\NormalTok{  up[}\FunctionTok{is.na}\NormalTok{(up)] }\OtherTok{\textless{}{-}} \ConstantTok{FALSE}
+\NormalTok{  down[}\FunctionTok{is.na}\NormalTok{(down)] }\OtherTok{\textless{}{-}} \ConstantTok{FALSE}
+
+  \CommentTok{\# Clasificación}
+\NormalTok{  res}\SpecialCharTok{$}\NormalTok{DE[up] }\OtherTok{\textless{}{-}} \StringTok{"UP"}
+\NormalTok{  res}\SpecialCharTok{$}\NormalTok{DE[down] }\OtherTok{\textless{}{-}} \StringTok{"DOWN"}
+
+  \FunctionTok{return}\NormalTok{(res)}
+\NormalTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+\subparagraph{Volcano plot y heatmap}\label{volcano-plot-y-heatmap}
+
+Las funciones para generar los \emph{volcano plots} y \emph{heatmaps}
+son análogas a las presentadas en el curso {[}8{]} salvo por, de nueva
+cuenta, la parametrización de los nombres de las columnas de \emph{Log2
+fold-change} y FDR para mantener la comparabilidad entre los métodos.
+Por esta razón, se omiten los códigos de las mismas en el documento
+renderizado, pero permanecen en el archivo fuente
+(\texttt{./JimenezSotelo\_Mateo\_Tarea\_4.qmd}) para su consulta.
+
+\paragraph{Exportar resultados}\label{exportar-resultados}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{export\_results }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(res, log2\_tpm, dataset\_name) \{}
+  \CommentTok{\# Recibe: tabla de DEG, de expresión normalizada (TPM log2) y nombre del dataset}
+  \CommentTok{\# Función: exporta listas de genes UP, DOWN y DEG, tabla rankeada de }
+  \CommentTok{\# resultados DE y expresión normalizada de DEG para análisis GO y GSEA}
+  \CommentTok{\# Devuelve: archivos de texto con resultados DE para anotaciones}
+
+\NormalTok{  path }\OtherTok{\textless{}{-}} \StringTok{"./results/GO/DESeq2"}
+
+  \CommentTok{\# Crear directorio si no existe}
+  \FunctionTok{dir.create}\NormalTok{(path, }\AttributeTok{recursive =} \ConstantTok{TRUE}\NormalTok{)}
+
+  \CommentTok{\# Quitar versiones de todas las filas}
+  \FunctionTok{rownames}\NormalTok{(res) }\OtherTok{\textless{}{-}} \FunctionTok{sub}\NormalTok{(}\StringTok{"}\SpecialCharTok{\textbackslash{}\textbackslash{}}\StringTok{..*"}\NormalTok{, }\StringTok{""}\NormalTok{, }\FunctionTok{rownames}\NormalTok{(res))}
+  \FunctionTok{rownames}\NormalTok{(log2\_tpm) }\OtherTok{\textless{}{-}} \FunctionTok{sub}\NormalTok{(}\StringTok{"}\SpecialCharTok{\textbackslash{}\textbackslash{}}\StringTok{..*"}\NormalTok{, }\StringTok{""}\NormalTok{, }\FunctionTok{rownames}\NormalTok{(log2\_tpm))}
+
+  \CommentTok{\# Exportar listas UP, DOWN, DEG y ALL para análisis GO}
+\NormalTok{  up\_genes }\OtherTok{\textless{}{-}} \FunctionTok{rownames}\NormalTok{(res[res}\SpecialCharTok{$}\NormalTok{DE }\SpecialCharTok{==} \StringTok{"UP"}\NormalTok{, ])}
+\NormalTok{  down\_genes }\OtherTok{\textless{}{-}} \FunctionTok{rownames}\NormalTok{(res[res}\SpecialCharTok{$}\NormalTok{DE }\SpecialCharTok{==} \StringTok{"DOWN"}\NormalTok{, ])}
+\NormalTok{  deg\_genes }\OtherTok{\textless{}{-}} \FunctionTok{rownames}\NormalTok{(res[res}\SpecialCharTok{$}\NormalTok{DE }\SpecialCharTok{!=} \StringTok{"NO"}\NormalTok{, ])}
+\NormalTok{  all\_genes }\OtherTok{\textless{}{-}} \FunctionTok{rownames}\NormalTok{(log2\_tpm)}
+
+  \FunctionTok{write.table}\NormalTok{(up\_genes, }\FunctionTok{paste0}\NormalTok{(path, }\StringTok{"/"}\NormalTok{, dataset\_name, }\StringTok{"\_up\_genes.tsv"}\NormalTok{),}
+    \AttributeTok{quote =} \ConstantTok{FALSE}\NormalTok{, }\AttributeTok{row.names =} \ConstantTok{FALSE}\NormalTok{, }\AttributeTok{col.names =} \ConstantTok{FALSE}\NormalTok{, }\AttributeTok{sep =} \StringTok{"}\SpecialCharTok{\textbackslash{}t}\StringTok{"}
+\NormalTok{  )}
+  \FunctionTok{write.table}\NormalTok{(down\_genes, }\FunctionTok{paste0}\NormalTok{(path, }\StringTok{"/"}\NormalTok{, dataset\_name, }\StringTok{"\_down\_genes.tsv"}\NormalTok{),}
+    \AttributeTok{quote =} \ConstantTok{FALSE}\NormalTok{, }\AttributeTok{row.names =} \ConstantTok{FALSE}\NormalTok{, }\AttributeTok{col.names =} \ConstantTok{FALSE}\NormalTok{, }\AttributeTok{sep =} \StringTok{"}\SpecialCharTok{\textbackslash{}t}\StringTok{"}
+\NormalTok{  )}
+  \FunctionTok{write.table}\NormalTok{(deg\_genes, }\FunctionTok{paste0}\NormalTok{(path, }\StringTok{"/"}\NormalTok{, dataset\_name, }\StringTok{"\_deg\_genes.tsv"}\NormalTok{),}
+    \AttributeTok{quote =} \ConstantTok{FALSE}\NormalTok{, }\AttributeTok{row.names =} \ConstantTok{FALSE}\NormalTok{, }\AttributeTok{col.names =} \ConstantTok{FALSE}\NormalTok{, }\AttributeTok{sep =} \StringTok{"}\SpecialCharTok{\textbackslash{}t}\StringTok{"}
+\NormalTok{  )}
+  \FunctionTok{write.table}\NormalTok{(all\_genes, }\FunctionTok{paste0}\NormalTok{(path, }\StringTok{"/"}\NormalTok{, dataset\_name, }\StringTok{"\_all\_genes.tsv"}\NormalTok{),}
+    \AttributeTok{quote =} \ConstantTok{FALSE}\NormalTok{, }\AttributeTok{row.names =} \ConstantTok{FALSE}\NormalTok{, }\AttributeTok{col.names =} \ConstantTok{FALSE}\NormalTok{, }\AttributeTok{sep =} \StringTok{"}\SpecialCharTok{\textbackslash{}t}\StringTok{"}
+\NormalTok{  )}
+
+  \CommentTok{\# Exportar tabla rankeada de resultados DE para análisis GSEA}
+\NormalTok{  rank\_metric }\OtherTok{\textless{}{-}}\NormalTok{ res}\SpecialCharTok{$}\NormalTok{stat}
+  \FunctionTok{names}\NormalTok{(rank\_metric) }\OtherTok{\textless{}{-}} \FunctionTok{rownames}\NormalTok{(res)}
+
+\NormalTok{  rank\_metric }\OtherTok{\textless{}{-}} \FunctionTok{sort}\NormalTok{(rank\_metric, }\AttributeTok{decreasing =} \ConstantTok{TRUE}\NormalTok{)}
+  \CommentTok{\# .rnk para coincidir con formato canónico de GSEA}
+  \FunctionTok{write.table}\NormalTok{(rank\_metric, }\FunctionTok{paste0}\NormalTok{(path, }\StringTok{"/"}\NormalTok{, dataset\_name, }\StringTok{"\_rank\_metric.rnk"}\NormalTok{),}
+    \AttributeTok{quote =} \ConstantTok{FALSE}\NormalTok{, }\AttributeTok{row.names =} \ConstantTok{TRUE}\NormalTok{, }\AttributeTok{col.names =} \ConstantTok{FALSE}\NormalTok{, }\AttributeTok{sep =} \StringTok{"}\SpecialCharTok{\textbackslash{}t}\StringTok{"}
+\NormalTok{  )}
+
+  \CommentTok{\# Exportar matriz de expresión normalizada (TPM log2)}
+  \FunctionTok{write.table}\NormalTok{(log2\_tpm, }\FunctionTok{paste0}\NormalTok{(path, }\StringTok{"/"}\NormalTok{, dataset\_name, }\StringTok{"\_log2\_tpm.tsv"}\NormalTok{), }
+    \AttributeTok{sep =} \StringTok{"}\SpecialCharTok{\textbackslash{}t}\StringTok{"}\NormalTok{, }\AttributeTok{quote =} \ConstantTok{FALSE}
+\NormalTok{  )}
+
+\NormalTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+\paragraph{Funciones de DESeq2}\label{funciones-de-deseq2}
+
+En general, las funciones de \texttt{DESeq2} son de alto nivel. Aún así,
+se definen funciones específicas por simplicidad y en aras de mantener
+un flujo de análisis homogéneo entre los métodos.
+
+\subparagraph{DESeqDataSet}\label{deseqdataset}
+
+Para \texttt{DESeq2}, el objeto estadístico que se utiliza para el
+análisis es el \texttt{DESeqDataSet}, construido a partir de la matriz
+de conteos, la tabla de metadatos (condiciones) y el diseño específico.
+Se aprovecha la misma función para generar también la matriz de diseño
+experimental.
+
+El diseño \texttt{\textasciitilde{}\ 0\ +\ condition} se utiliza para
+modelar la expresión génica sin intercepto, permitiendo comparar las
+condiciones de interés (1 vs 15 meses) de forma explícita, sin necesidad
+de establecer una condición de referencia. Este diseño facilita la
+interpretación de los resultados, ya que los coeficientes del modelo
+corresponden directamente a cada condición, en lugar de a la diferencia
+respecto a una condición de referencia {[}7,8{]}.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{create\_dds }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(counts, metadata, }\AttributeTok{design\_formula =} \SpecialCharTok{\textasciitilde{}} \DecValTok{0} \SpecialCharTok{+}\NormalTok{ condition) \{}
+\CommentTok{\# Recibe: matriz de conteos, tabla de metadatos (condiciones) y fórmula de diseño.}
+\CommentTok{\# Función: Construye objeto DESeqDataSet y matriz de diseño}
+\CommentTok{\# Devuelve: Objeto DESeqDataSet y matriz de model.matrix.}
+\NormalTok{  dds }\OtherTok{\textless{}{-}} \FunctionTok{DESeqDataSetFromMatrix}\NormalTok{(}\AttributeTok{countData =} \FunctionTok{round}\NormalTok{(counts), }\AttributeTok{colData =}\NormalTok{ metadata, }\AttributeTok{design =}\NormalTok{ design\_formula)}
+\NormalTok{  design }\OtherTok{\textless{}{-}} \FunctionTok{model.matrix}\NormalTok{(design\_formula, }\AttributeTok{data =}\NormalTok{ metadata)}
+  \FunctionTok{return}\NormalTok{(}\FunctionTok{list}\NormalTok{(}\AttributeTok{dds =}\NormalTok{ dds, }\AttributeTok{design =}\NormalTok{ design))}
+\NormalTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+\subparagraph{Ajuste del modelo}\label{ajuste-del-modelo}
+
+\texttt{DESeq} es la función encargada de computar el modelo de DE. Por
+la simplicidad en cuanto a su sintaxis, se opta solo por renombrarla, de
+forma que el flujo permanezca equivalente incluso a nivel de sintaxis
+entre los métodos.
+
+\begin{quote}
+Debido a que la función renombrada \texttt{fit\_deseq\_model} realmente
+es \texttt{DESeq} nativa, el código de la función se omite en el
+documento renderizado, pero permanece en el archivo fuente
+(\texttt{./JimenezSotelo\_Mateo\_Tarea\_4.qmd}) para su consulta.
+\end{quote}
+
+\subparagraph{Normalización a TPM}\label{normalizaciuxf3n-a-tpm}
+
+La normalización a TPM se deriva de la función \texttt{fpkm} de
+\texttt{DESeq2}, que toma como input el objeto del algoritmo usado y la
+tabla de anotación de longitudes génicas. El resultado es una matriz de
+expresión normalizada en TPM log2, utilizada para el PCA {[}7,8{]}.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{compute\_tpm }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(dds, lengths) \{}
+\CommentTok{\# Recibe: objeto DDS y tabla de longitudes.}
+\CommentTok{\# Función: Calcula TPM log2 a partir de FPKM.}
+\CommentTok{\# Devuelve: Matriz de expresión normalizada en TPM log2.}
+
+  \CommentTok{\# IDs sin versiones Ensembl}
+\NormalTok{  gene\_ids }\OtherTok{\textless{}{-}} \FunctionTok{sub}\NormalTok{(}\StringTok{"}\SpecialCharTok{\textbackslash{}\textbackslash{}}\StringTok{..*"}\NormalTok{, }\StringTok{""}\NormalTok{, }\FunctionTok{rownames}\NormalTok{(dds))}
+
+  \CommentTok{\# Asignar longitudes génicas}
+  \FunctionTok{mcols}\NormalTok{(dds)}\SpecialCharTok{$}\NormalTok{basepairs }\OtherTok{\textless{}{-}}\NormalTok{ lengths[gene\_ids, }\StringTok{"Length"}\NormalTok{]}
+
+  \CommentTok{\# FPKM log2}
+\NormalTok{  log2\_fpkm }\OtherTok{\textless{}{-}} \FunctionTok{log2}\NormalTok{(}\FunctionTok{fpkm}\NormalTok{(dds) }\SpecialCharTok{+} \FloatTok{0.1}\NormalTok{)}
+
+  \CommentTok{\# Función de conversión FPKM {-}\textgreater{} TPM}
+\NormalTok{  fpkm2tpm\_log2 }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(fpkm) \{}
+\NormalTok{    fpkm }\SpecialCharTok{{-}} \FunctionTok{log2}\NormalTok{(}\FunctionTok{sum}\NormalTok{(}\DecValTok{2}\SpecialCharTok{\^{}}\NormalTok{fpkm)) }\SpecialCharTok{+} \FunctionTok{log2}\NormalTok{(}\FloatTok{1e6}\NormalTok{)}
+\NormalTok{  \}}
+  \CommentTok{\# Aplicar función a cada columna}
+\NormalTok{  log2\_tpm }\OtherTok{\textless{}{-}} \FunctionTok{apply}\NormalTok{(log2\_fpkm, }\DecValTok{2}\NormalTok{, fpkm2tpm\_log2)}
+
+  \FunctionTok{return}\NormalTok{(log2\_tpm)}
+\NormalTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+\paragraph{Funciones de edgeR}\label{funciones-de-edger}
+
+\subparagraph{DGEList}\label{dgelist}
+
+En \texttt{edgeR}, el objeto estadístico utilizado para el análisis es
+el \texttt{DGEList}, que se crea a partir de la matriz de conteos, los
+metadatos y el diseño experimental. De acuerdo al flujo, se define una
+función específica para su construcción {[}3,10{]}.
+
+Asimismo, se integran en la función los siguientes procedimientos que,
+en contraposición con \texttt{DESeq2}, se realizan de forma explícita
+{[}3,11{]}:
+
+\begin{itemize}
+\tightlist
+\item
+  Normalización de bibliotecas mediante TMM (Trimmed Mean of M-values)
+  con \texttt{calcNormFactors}, para corregir diferencias de composición
+  y profundidad.
+\item
+  Dispersión, estimada con \texttt{estimateDisp}, para modelar la
+  sobredispersión de los conteos.
+\end{itemize}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{create\_dgelist }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(counts, metadata, }\AttributeTok{design\_formula =} \SpecialCharTok{\textasciitilde{}} \DecValTok{0} \SpecialCharTok{+}\NormalTok{ condition) \{}
+\CommentTok{\# Recibe: matriz de conteos, metadatos y diseño.}
+\CommentTok{\# Función: Construye objeto DGEList, normaliza con TMM y estima dispersión.}
+\CommentTok{\# Devuelve: Objeto DGEList normalizado y con dispersión estimada y matriz de diseño.}
+
+  \CommentTok{\# Objeto DGEList}
+\NormalTok{  dge }\OtherTok{\textless{}{-}} \FunctionTok{DGEList}\NormalTok{(}\AttributeTok{counts =}\NormalTok{ counts)}
+
+  \CommentTok{\# Normalización TMM}
+\NormalTok{  dge }\OtherTok{\textless{}{-}} \FunctionTok{calcNormFactors}\NormalTok{(dge)}
+
+  \CommentTok{\# Diseño experimental}
+\NormalTok{  design }\OtherTok{\textless{}{-}} \FunctionTok{model.matrix}\NormalTok{(design\_formula, }\AttributeTok{data =}\NormalTok{ metadata)}
+
+  \CommentTok{\# Dispersión estimada}
+\NormalTok{  dge }\OtherTok{\textless{}{-}} \FunctionTok{estimateDisp}\NormalTok{(dge, design)}
+
+  \FunctionTok{return}\NormalTok{(}\FunctionTok{list}\NormalTok{(}\AttributeTok{dge =}\NormalTok{ dge, }\AttributeTok{design =}\NormalTok{ design))}
+\NormalTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+\subparagraph{Ajuste de modelo}\label{ajuste-de-modelo}
+
+El ajuste del modelo de DE se realiza con la función \texttt{glmQLFit},
+que ajusta un modelo lineal generalizado con el método
+\emph{cuasilikelihood}, permitiendo así modelar la variabilidad
+adicional presente en los datos de \emph{RNA-seq} {[}3{]}. Esta función
+recibe el objeto \texttt{DGEList} y la matriz de diseño experimental, y
+devuelve un objeto con el modelo ajustado listo para realizar los
+contrastes de expresión diferencial.
+
+\begin{quote}
+Al igual que con \texttt{DESeq}, se opta por renombrar la función nativa
+de \texttt{edgeR} bajo el nombre \texttt{fit\_edger\_model} en el
+archivo fuente (\texttt{./JimenezSotelo\_Mateo\_Tarea\_4.qmd}).
+\end{quote}
+
+\subparagraph{Resultados de DE}\label{resultados-de-de}
+
+Se utiliza la función \texttt{glmQLFTest} para realizar los contrastes
+de DE. Esta toma como input el modelo ajustado y la matriz de contrastes
+generada. Regresa una tabla con los resultados de DE, incluyendo
+\emph{Log2 fold-change} y FDR ajustado, que luego se clasifica con la
+función \texttt{classify\_deg} para identificar los genes UP, DOWN o NO.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{extract\_edger\_results }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(fit, contrast, }\AttributeTok{gene\_name\_map =} \ConstantTok{NULL}\NormalTok{) \{}
+\CommentTok{\# Recibe: modelo ajustado, matriz de contrastes y tabla gene\_id{-}gene\_name.}
+\CommentTok{\# Función: Extrae resultados de expresión diferencial.}
+\CommentTok{\# Devuelve: Dataframe con resultados DE.}
+
+  \CommentTok{\# Contraste de DE}
+\NormalTok{  qlf }\OtherTok{\textless{}{-}} \FunctionTok{glmQLFTest}\NormalTok{(fit, }\AttributeTok{contrast =}\NormalTok{ contrast)}
+
+  \CommentTok{\# Tabla de resultados con logFC y FDR}
+\NormalTok{  res }\OtherTok{\textless{}{-}} \FunctionTok{topTags}\NormalTok{(qlf, }\AttributeTok{n =} \ConstantTok{Inf}\NormalTok{)}\SpecialCharTok{$}\NormalTok{table}
+  \CommentTok{\# Agregar gene\_id como columna}
+\NormalTok{  res}\SpecialCharTok{$}\NormalTok{gene\_id }\OtherTok{\textless{}{-}} \FunctionTok{rownames}\NormalTok{(res)}
+
+  \CommentTok{\# De nuevo mapear gene\_id a gene\_name si hay tabla}
+  \ControlFlowTok{if}\NormalTok{ (}\SpecialCharTok{!}\FunctionTok{is.null}\NormalTok{(gene\_name\_map)) \{}
+    \CommentTok{\# Columna gene\_name a tabla de resultados}
+\NormalTok{    res}\SpecialCharTok{$}\NormalTok{gene\_name }\OtherTok{\textless{}{-}}\NormalTok{ gene\_name\_map[}
+      \FunctionTok{match}\NormalTok{(res}\SpecialCharTok{$}\NormalTok{gene\_id, gene\_name\_map[,}\DecValTok{1}\NormalTok{]), }\DecValTok{2}
+\NormalTok{      ]}
+\NormalTok{  \}}
+  \CommentTok{\# Ordenar según FDR}
+\NormalTok{  res }\OtherTok{\textless{}{-}}\NormalTok{ res[}\FunctionTok{order}\NormalTok{(res}\SpecialCharTok{$}\NormalTok{FDR),]}
+
+  \FunctionTok{return}\NormalTok{(res)}
+\NormalTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+\subparagraph{logCPM}\label{logcpm}
+
+Para los análisis exploratorios y visualizaciones en \texttt{edgeR}, se
+utiliza una matriz transformada a \emph{logCPM} (log Counts Per Million)
+por la función \texttt{cpm}. Esta métrica normaliza los conteos según el
+tamaño de biblioteca y aplica una transformación logarítmica,
+permitiendo reducir parcialmente la heterocedasticidad inherente a los
+datos {[}3,10{]}.
+
+\begin{quote}
+La función \texttt{compute\_logcpm} se encuentra en el archivo fuente
+(\texttt{./JimenezSotelo\_Mateo\_Tarea\_4.qmd}).
+\end{quote}
+
+\paragraph{Implementación en DESeq2}\label{implementaciuxf3n-en-deseq2}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Objetos para guardar resultados}
+\NormalTok{deseq\_results }\OtherTok{\textless{}{-}} \FunctionTok{list}\NormalTok{()}
+\NormalTok{pca\_plots\_deseq }\OtherTok{\textless{}{-}} \FunctionTok{list}\NormalTok{()}
+\NormalTok{volcano\_plots\_deseq }\OtherTok{\textless{}{-}} \FunctionTok{list}\NormalTok{()}
+\NormalTok{heatmaps\_deseq }\OtherTok{\textless{}{-}} \FunctionTok{list}\NormalTok{()}
+
+\CommentTok{\# Loop sobre datasets}
+\ControlFlowTok{for}\NormalTok{(dataset\_name }\ControlFlowTok{in} \FunctionTok{names}\NormalTok{(count\_files)) \{}
+  \CommentTok{\# Carga de datos}
+\NormalTok{  dataset }\OtherTok{\textless{}{-}} \FunctionTok{load\_dataset}\NormalTok{(count\_files[dataset\_name], metadata)}
+\NormalTok{  counts }\OtherTok{\textless{}{-}}\NormalTok{ dataset}\SpecialCharTok{$}\NormalTok{counts}
+
+  \CommentTok{\# Construcción de DDS}
+\NormalTok{  dds\_data }\OtherTok{\textless{}{-}} \FunctionTok{create\_dds}\NormalTok{(counts, metadata)}
+\NormalTok{  dds }\OtherTok{\textless{}{-}}\NormalTok{ dds\_data}\SpecialCharTok{$}\NormalTok{dds}
+\NormalTok{  design }\OtherTok{\textless{}{-}}\NormalTok{ dds\_data}\SpecialCharTok{$}\NormalTok{design}
+
+  \CommentTok{\# Filtrado}
+\NormalTok{  dds }\OtherTok{\textless{}{-}} \FunctionTok{filter\_low\_expression}\NormalTok{(dds, design)}
+
+  \CommentTok{\# Ajuste del modelo}
+\NormalTok{  dds }\OtherTok{\textless{}{-}} \FunctionTok{fit\_deseq\_model}\NormalTok{(dds)}
+
+  \CommentTok{\# TPM}
+\NormalTok{  log2\_tpm }\OtherTok{\textless{}{-}} \FunctionTok{compute\_tpm}\NormalTok{(dds, lengths)}
+
+  \CommentTok{\# PCA}
+\NormalTok{  pca\_plots\_deseq[[dataset\_name]] }\OtherTok{\textless{}{-}} \FunctionTok{pca\_plot}\NormalTok{(}
+\NormalTok{    log2\_tpm, metadata, }\AttributeTok{title =} \FunctionTok{paste}\NormalTok{(dataset\_name,}\StringTok{"DESeq2"}\NormalTok{)}
+\NormalTok{  )}
+
+  \CommentTok{\# Contrastes}
+\NormalTok{  contrasts }\OtherTok{\textless{}{-}} \FunctionTok{create\_contrasts}\NormalTok{(}
+    \AttributeTok{numerator =} \StringTok{"m15"}\NormalTok{, }\AttributeTok{denominator =} \StringTok{"m1"}\NormalTok{, }\AttributeTok{design =}\NormalTok{ design}
+\NormalTok{  )}
+
+  \CommentTok{\# Resultados DE}
+\NormalTok{  res }\OtherTok{\textless{}{-}} \FunctionTok{as.data.frame}\NormalTok{(}\FunctionTok{results}\NormalTok{(dds, }\AttributeTok{contrast =}\NormalTok{ contrasts[, }\StringTok{"m15\_vs\_m1"}\NormalTok{]))}
+  
+  \CommentTok{\# gene\_id}
+\NormalTok{  res}\SpecialCharTok{$}\NormalTok{gene\_id }\OtherTok{\textless{}{-}} \FunctionTok{rownames}\NormalTok{(res)}
+
+  \CommentTok{\# IDs sin versiones}
+\NormalTok{  gene\_ids }\OtherTok{\textless{}{-}} \FunctionTok{sub}\NormalTok{(}\StringTok{"}\SpecialCharTok{\textbackslash{}\textbackslash{}}\StringTok{..*"}\NormalTok{, }\StringTok{""}\NormalTok{, res}\SpecialCharTok{$}\NormalTok{gene\_id)}
+
+  \CommentTok{\# Match con tabla gene\_name}
+\NormalTok{  res}\SpecialCharTok{$}\NormalTok{gene\_name }\OtherTok{\textless{}{-}}\NormalTok{ gene\_name\_map[}
+    \FunctionTok{match}\NormalTok{(gene\_ids, gene\_name\_map[,}\DecValTok{1}\NormalTok{]), }\DecValTok{2}
+\NormalTok{  ]}
+
+  \CommentTok{\# Clasificación}
+\NormalTok{  res }\OtherTok{\textless{}{-}} \FunctionTok{classify\_deg}\NormalTok{(}
+\NormalTok{    res, }\AttributeTok{logfc\_col =} \StringTok{"log2FoldChange"}\NormalTok{, }\AttributeTok{padj\_col =} \StringTok{"padj"}\NormalTok{, }\AttributeTok{fdr =} \FloatTok{0.05}
+\NormalTok{    )}
+
+  \CommentTok{\# Guardar resultados}
+\NormalTok{  deseq\_results[[dataset\_name]] }\OtherTok{\textless{}{-}}\NormalTok{ res}
+
+  \CommentTok{\# Volcano}
+\NormalTok{  volcano\_plots\_deseq[[dataset\_name]] }\OtherTok{\textless{}{-}} \FunctionTok{plot\_volcano}\NormalTok{(}
+\NormalTok{    res, }\AttributeTok{logfc\_col =} \StringTok{"log2FoldChange"}\NormalTok{, }\AttributeTok{padj\_col =} \StringTok{"padj"}\NormalTok{,}
+    \AttributeTok{title =} \FunctionTok{paste}\NormalTok{(dataset\_name, }\StringTok{"DESeq2"}\NormalTok{)}
+\NormalTok{  )}
+
+  \CommentTok{\# Heatmap}
+\NormalTok{  heatmaps\_deseq[[dataset\_name]] }\OtherTok{\textless{}{-}} \FunctionTok{plot\_heatmap}\NormalTok{(}
+\NormalTok{    res, log2\_tpm, gene\_name\_map, }\AttributeTok{padj\_col =} \StringTok{"padj"}\NormalTok{,}
+    \AttributeTok{title =} \FunctionTok{paste}\NormalTok{(dataset\_name, }\StringTok{"DESeq2"}\NormalTok{)}
+\NormalTok{  )}
+
+  \CommentTok{\# Exportar resultados para análisis GO y GSEA}
+  \FunctionTok{export\_results}\NormalTok{(res, log2\_tpm, dataset\_name)}
+
+\NormalTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+\paragraph{Implementación en edgeR}\label{implementaciuxf3n-en-edger}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Objetos para guardar resultados}
+\NormalTok{edger\_results }\OtherTok{\textless{}{-}} \FunctionTok{list}\NormalTok{()}
+
+\NormalTok{pca\_plots\_edger }\OtherTok{\textless{}{-}} \FunctionTok{list}\NormalTok{()}
+\NormalTok{volcano\_plots\_edger }\OtherTok{\textless{}{-}} \FunctionTok{list}\NormalTok{()}
+\NormalTok{heatmaps\_edger }\OtherTok{\textless{}{-}} \FunctionTok{list}\NormalTok{()}
+
+\CommentTok{\# Loop sobre datasets}
+\ControlFlowTok{for}\NormalTok{(dataset\_name }\ControlFlowTok{in} \FunctionTok{names}\NormalTok{(count\_files)) \{}
+  \CommentTok{\# Carga de datos}
+\NormalTok{  dataset }\OtherTok{\textless{}{-}} \FunctionTok{load\_dataset}\NormalTok{(count\_files[dataset\_name], metadata)}
+\NormalTok{  counts }\OtherTok{\textless{}{-}}\NormalTok{ dataset}\SpecialCharTok{$}\NormalTok{counts}
+
+  \CommentTok{\# Construcción de DGEList}
+\NormalTok{  dge\_data }\OtherTok{\textless{}{-}} \FunctionTok{create\_dgelist}\NormalTok{(counts, metadata)}
+\NormalTok{  dge }\OtherTok{\textless{}{-}}\NormalTok{ dge\_data}\SpecialCharTok{$}\NormalTok{dge}
+\NormalTok{  design }\OtherTok{\textless{}{-}}\NormalTok{ dge\_data}\SpecialCharTok{$}\NormalTok{design}
+
+  \CommentTok{\# Filtrado}
+\NormalTok{  dge }\OtherTok{\textless{}{-}} \FunctionTok{filter\_low\_expression}\NormalTok{(dge, design)}
+
+  \CommentTok{\# Ajuste del modelo}
+\NormalTok{  fit }\OtherTok{\textless{}{-}} \FunctionTok{fit\_edger\_model}\NormalTok{(dge, design)}
+
+  \CommentTok{\# logCPM}
+\NormalTok{  logcpm }\OtherTok{\textless{}{-}} \FunctionTok{compute\_logcpm}\NormalTok{(dge)}
+
+  \CommentTok{\# PCA}
+\NormalTok{  pca\_plots\_edger[[dataset\_name]] }\OtherTok{\textless{}{-}} \FunctionTok{pca\_plot}\NormalTok{(}
+\NormalTok{    logcpm, metadata, }
+    \AttributeTok{title =} \FunctionTok{paste}\NormalTok{(dataset\_name, }\StringTok{"edgeR"}\NormalTok{)}
+\NormalTok{  )}
+  \CommentTok{\# Contrastes}
+\NormalTok{  contrasts }\OtherTok{\textless{}{-}} \FunctionTok{create\_contrasts}\NormalTok{(}
+    \AttributeTok{numerator =} \StringTok{"m15"}\NormalTok{, }\AttributeTok{denominator =} \StringTok{"m1"}\NormalTok{, }\AttributeTok{design =}\NormalTok{ design}
+\NormalTok{  )}
+  \CommentTok{\# Resultados DE}
+\NormalTok{  res }\OtherTok{\textless{}{-}} \FunctionTok{extract\_edger\_results}\NormalTok{(}
+\NormalTok{    fit, contrasts[, }\StringTok{"m15\_vs\_m1"}\NormalTok{], gene\_name\_map}
+\NormalTok{  )}
+  \CommentTok{\# Clasificación}
+\NormalTok{  res }\OtherTok{\textless{}{-}} \FunctionTok{classify\_deg}\NormalTok{(}
+\NormalTok{    res, }\AttributeTok{logfc\_col =} \StringTok{"logFC"}\NormalTok{, }\AttributeTok{padj\_col =} \StringTok{"FDR"}
+\NormalTok{  )}
+  \CommentTok{\# Guardar resultados}
+\NormalTok{  edger\_results[[dataset\_name]] }\OtherTok{\textless{}{-}}\NormalTok{ res}
+
+  \CommentTok{\# Volcano}
+\NormalTok{  volcano\_plots\_edger[[dataset\_name]] }\OtherTok{\textless{}{-}} \FunctionTok{plot\_volcano}\NormalTok{(}
+\NormalTok{    res, }\AttributeTok{logfc\_col =} \StringTok{"logFC"}\NormalTok{, }\AttributeTok{padj\_col =} \StringTok{"FDR"}\NormalTok{,}
+    \AttributeTok{title =} \FunctionTok{paste}\NormalTok{(dataset\_name, }\StringTok{"edgeR"}\NormalTok{)}
+\NormalTok{  )}
+  \CommentTok{\# Heatmap}
+\NormalTok{  heatmaps\_edger[[dataset\_name]] }\OtherTok{\textless{}{-}} \FunctionTok{plot\_heatmap}\NormalTok{(}
+\NormalTok{    res, logcpm, gene\_name\_map, }\AttributeTok{padj\_col =} \StringTok{"FDR"}\NormalTok{,}
+    \AttributeTok{title =} \FunctionTok{paste}\NormalTok{(dataset\_name, }\StringTok{"edgeR"}\NormalTok{)}
+\NormalTok{  )}
+\NormalTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+\section{Resultados}\label{resultados}
+
+\subsection{PCAs}\label{pcas}
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{JimenezSotelo_Mateo_Tarea_4_files/figure-pdf/PCAs-1.pdf}}
+
+}
+
+\caption{Análisis de componentes principales (PCA) de las muestras de
+hígado de ratón para cada combinación de método de cuantificación
+(hisat2, STAR y salmon), tipo de lectura (PE y SE) y algoritmo de
+expresión diferencial (DESeq2 y edgeR). Los PCA se realizaron sobre
+matrices transformadas y normalizadas (TPM log2 para DESeq2 y logCPM
+para edgeR).}
+
+\end{figure}%
+
+\subsection{Volcano plots}\label{volcano-plots}
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{JimenezSotelo_Mateo_Tarea_4_files/figure-pdf/Volcano plots-1.pdf}
+
+}
+
+\caption{Volcano plots correspondientes a los análisis de expresión
+diferencial entre muestras de hígado de ratón de 1 y 15 meses para cada
+combinación de cuantificador, tipo de lectura y algoritmo estadístico.
+El eje X representa el Log2 fold-change y el eje Y el −log10(FDR).}
+
+\end{figure}%
+
+\subsection{Heatmaps}\label{heatmaps}
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{JimenezSotelo_Mateo_Tarea_4_files/figure-pdf/Heatmaps DESeq2-1.pdf}}
+
+}
+
+\caption{Heatmaps de expresión génica para los genes diferencialmente
+expresados más significativos identificados en cada pipeline de
+análisis. Los valores corresponden a Z-scores calculados a partir de
+matrices transformadas y normalizadas (TPM log2 en DESeq2 y logCPM en
+edgeR).}
+
+\end{figure}%
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{JimenezSotelo_Mateo_Tarea_4_files/figure-pdf/Heatmaps DESeq2-2.pdf}}
+
+}
+
+\caption{Heatmaps de expresión génica para los genes diferencialmente
+expresados más significativos identificados en cada pipeline de
+análisis. Los valores corresponden a Z-scores calculados a partir de
+matrices transformadas y normalizadas (TPM log2 en DESeq2 y logCPM en
+edgeR).}
+
+\end{figure}%
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{JimenezSotelo_Mateo_Tarea_4_files/figure-pdf/Heatmaps DESeq2-3.pdf}}
+
+}
+
+\caption{Heatmaps de expresión génica para los genes diferencialmente
+expresados más significativos identificados en cada pipeline de
+análisis. Los valores corresponden a Z-scores calculados a partir de
+matrices transformadas y normalizadas (TPM log2 en DESeq2 y logCPM en
+edgeR).}
+
+\end{figure}%
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{JimenezSotelo_Mateo_Tarea_4_files/figure-pdf/Heatmaps DESeq2-4.pdf}}
+
+}
+
+\caption{Heatmaps de expresión génica para los genes diferencialmente
+expresados más significativos identificados en cada pipeline de
+análisis. Los valores corresponden a Z-scores calculados a partir de
+matrices transformadas y normalizadas (TPM log2 en DESeq2 y logCPM en
+edgeR).}
+
+\end{figure}%
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{JimenezSotelo_Mateo_Tarea_4_files/figure-pdf/Heatmaps DESeq2-5.pdf}}
+
+}
+
+\caption{Heatmaps de expresión génica para los genes diferencialmente
+expresados más significativos identificados en cada pipeline de
+análisis. Los valores corresponden a Z-scores calculados a partir de
+matrices transformadas y normalizadas (TPM log2 en DESeq2 y logCPM en
+edgeR).}
+
+\end{figure}%
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{JimenezSotelo_Mateo_Tarea_4_files/figure-pdf/Heatmaps DESeq2-6.pdf}}
+
+}
+
+\caption{Heatmaps de expresión génica para los genes diferencialmente
+expresados más significativos identificados en cada pipeline de
+análisis. Los valores corresponden a Z-scores calculados a partir de
+matrices transformadas y normalizadas (TPM log2 en DESeq2 y logCPM en
+edgeR).}
+
+\end{figure}%
+
+\pandocbounded{\includegraphics[keepaspectratio]{JimenezSotelo_Mateo_Tarea_4_files/figure-pdf/Heatmaps edgeR-1.pdf}}
+
+\pandocbounded{\includegraphics[keepaspectratio]{JimenezSotelo_Mateo_Tarea_4_files/figure-pdf/Heatmaps edgeR-2.pdf}}
+
+\pandocbounded{\includegraphics[keepaspectratio]{JimenezSotelo_Mateo_Tarea_4_files/figure-pdf/Heatmaps edgeR-3.pdf}}
+
+\pandocbounded{\includegraphics[keepaspectratio]{JimenezSotelo_Mateo_Tarea_4_files/figure-pdf/Heatmaps edgeR-4.pdf}}
+
+\pandocbounded{\includegraphics[keepaspectratio]{JimenezSotelo_Mateo_Tarea_4_files/figure-pdf/Heatmaps edgeR-5.pdf}}
+
+\pandocbounded{\includegraphics[keepaspectratio]{JimenezSotelo_Mateo_Tarea_4_files/figure-pdf/Heatmaps edgeR-6.pdf}}
+
+\section{Discusión}\label{discusiuxf3n}
+
+Se observa que tanto el algoritmo utilizado como el método de
+cuantificación y el tipo de lectura repercuten sobre los DEG obtenidos.
+A pesar de ello, existe una tendencia general consistente entre
+\emph{pipelines}, particularmente en la separación parcial de las
+muestras por condición biológica y en la identificación de conjuntos
+comparables de los genes expresados.
+
+En los \emph{PCA}s se observa que la edad representa una fuente
+importante de variación en las muestras. En prácticamente todos los
+datasets existe una separación parcial entre muestras de 1 y 15 meses a
+lo largo del \emph{PC1}, sugiriendo cambios globales de expresión
+asociados al envejecimiento. Sin embargo, esta separación no es
+completamente estricta, lo cual sugiere tanto variabilidad biológica
+entre individuos como un tamaño relativamente reducido del conjunto de
+muestras. Asimismo, las diferencias entre pipelines no modifican
+sustancialmente la estructura global de los datos, indicando que las
+señales biológicas principales permanecen conservadas,
+independientemente del método utilizado.
+
+Los \emph{volcano plots} muestran diferencias más evidentes entre
+algoritmos. DESeq2 tiende a producir valores de significancia más
+extremos y una mayor dispersión vertical en comparación con
+\texttt{edgeR}. Esto probablemente se relaciona con las diferencias en
+la estimación de dispersión y \emph{shrinkage} de \emph{fold-change}
+implementadas por cada método. Aun así, ambos algoritmos recuperan
+patrones generales, de hecho, similares, con genes tanto sobreexpresados
+como reprimidos en las muestras de 15 meses respecto a las de 1 mes. De
+forma interesante, los datasets derivados de pseudoalineamiento con
+salmon, particularmente en SE, parecen mostrar \emph{fold-changes} más
+amplios y algunos genes altamente significativos, lo que podría reflejar
+diferencias en la cuantificación causadas por la estrategia de
+pseudoalineamiento.
+
+Adicionalmente, los \emph{heatmaps} también muestran patrones
+relativamente consistentes entre \emph{pipelines}. Los DEG tienden a
+agruparse en módulos de expresión opuesta entre condiciones, permitiendo
+distinguir parcialmente las muestras jóvenes de las envejecidas. Aunque
+existen variaciones menores en la intensidad relativa de expresión y en
+la organización de los clusters, los perfiles globales permanecen
+comparables entre cuantificadores y algoritmos estadísticos. Esto
+sugiere que, pese a las diferencias metodológicas, sí existe una señal
+biológica robusta asociada a las condiciones específicas de los datos
+trabajados.
+
+En cuanto al algoritmo específico, \texttt{DESeq2} tendió a generar
+resultados con mayores niveles aparentes de significancia estadística,
+mientras que \texttt{edgeR} mostró distribuciones más conservadoras. Por
+otra parte, los datasets derivados de \texttt{salmon} sí presentaron
+algunos cambios de expresión más amplios en comparación con los
+obtenidos mediante alineamientos tradicionales como \texttt{STAR} y
+\texttt{HISAT2}. A pesar de estas diferencias, los patrones generales
+permanecieron relativamente robustos entre todos los \emph{pipelines}.
+
+En conjunto, los resultados indican que el efecto biológico es
+suficientemente fuerte para ser detectado consistentemente mediante
+distintos \emph{pipelines} de análisis. No obstante, también evidencian
+que decisiones metodológicas aparentemente \emph{upstream}, como el tipo
+de cuantificación o el algoritmo estadístico utilizado, pueden modificar
+la magnitud de los cambios detectados y la lista final de genes
+considerados como diferencialmente expresados. Esto resalta la
+importancia de interpretar los resultados de DE dentro del contexto
+completo del pipeline bioinformático utilizado.
+
+\section{Conclusiones}\label{conclusiones}
+
+El DEA permite identificar cambios de expresión asociados condiciones
+particulares como, en el caso de esta tarea, el envejecimiento en
+muestras de hígado de ratón. En general, los distintos \emph{pipelines}
+utilizados mostraron resultados consistentes, recuperando patrones
+comparables de separación entre condiciones y conjuntos semejantes de
+genes diferencialmente expresados.
+
+Los \emph{PCA} y \emph{heatmaps} evidenciaron que la edad constituye una
+fuente importante de variación biológica en las muestras analizadas,
+mientras que los volcano plots mostraron tanto genes sobreexpresados
+como reprimidos entre las condiciones de 1 y 15 meses. Asimismo, se
+observó que las diferencias entre algoritmos y métodos de cuantificación
+afectan principalmente la magnitud estadística y la composición
+específica de los DEG detectados, más que la señal biológica global.
+
+En conjunto, los resultados muestran que el análisis de expresión
+diferencial depende tanto de la biología subyacente como de las
+decisiones metodológicas tomadas a lo largo del procesamiento de los
+datos. Esto enfatiza la importancia de considerar cuidadosamente el
+pipeline completo al interpretar resultados transcriptómicos y comparar
+estudios de RNA-seq.
+
+\section{Referencias}\label{referencias}
+
+\phantomsection\label{refs}
+\begin{CSLReferences}{0}{1}
+\bibitem[\citeproctext]{ref-anders-2010}
+\CSLLeftMargin{1. }%
+\CSLRightInline{Simon Anders, Wolfgang Huber. {Differential expression
+analysis for sequence count data}. Genome biology. 2010 Oct;11(10):R106.
+doi:\href{https://doi.org/10.1186/gb-2010-11-10-r106}{10.1186/gb-2010-11-10-r106}}
+
+\bibitem[\citeproctext]{ref-love-2014}
+\CSLLeftMargin{2. }%
+\CSLRightInline{Michael I Love, Wolfgang Huber, Simon Anders. {Moderated
+estimation of fold change and dispersion for RNA-seq data with DESeq2}.
+Genome biology. 2014 Dec;15(12):550.
+doi:\href{https://doi.org/10.1186/s13059-014-0550-8}{10.1186/s13059-014-0550-8}}
+
+\bibitem[\citeproctext]{ref-robinson-2009}
+\CSLLeftMargin{3. }%
+\CSLRightInline{Mark D. Robinson, Davis J. McCarthy, Gordon K. Smyth.
+{edgeR : a Bioconductor package for differential expression analysis of
+digital gene expression data}. Bioinformatics. 2009 Nov;26(1):139--40.
+doi:\href{https://doi.org/10.1093/bioinformatics/btp616}{10.1093/bioinformatics/btp616}}
+
+\bibitem[\citeproctext]{ref-schaum-2020}
+\CSLLeftMargin{4. }%
+\CSLRightInline{Nicholas Schaum, Benoit Lehallier, Oliver Hahn, Róbert
+Pálovics, Shayan Hosseinzadeh, Song E. Lee, Rene Sit, Davis P. Lee,
+Patricia Morán Losada, Macy E. Zardeneta, Tobias Fehlmann, James T.
+Webber, Aaron McGeever, Kruti Calcuttawala, Hui Zhang, Daniela Berdnik,
+Vidhu Mathur, Weilun Tan, Alexander Zee, Michelle Tan, Nicole Almanzar,
+Jane Antony, Ankit S. Baghel, Isaac Bakerman, Ishita Bansal, Ben A.
+Barres, Philip A. Beachy, Daniela Berdnik, Biter Bilen, Douglas
+Brownfield, Corey Cain, Charles K. F. Chan, Michelle B. Chen, Michael F.
+Clarke, Stephanie D. Conley, Spyros Darmanis, Aaron Demers, Kubilay
+Demir, Antoine De Morree, Tessa Divita, Haley Du Bois, Hamid Ebadi, F.
+Hernán Espinoza, Matt Fish, Qiang Gan, Benson M. George, Astrid Gillich,
+Rafael Gòmez-Sjöberg, Foad Green, Geraldine Genetiano, Xueying Gu,
+Gunsagar S. Gulati, Oliver Hahn, Michael Seamus Haney, Yan Hang, Lincoln
+Harris, Mu He, Shayan Hosseinzadeh, Albin Huang, Kerwyn Casey Huang, Tal
+Iram, Taichi Isobe, Feather Ives, Robert Jones, Kevin S. Kao, Jim
+Karkanias, Guruswamy Karnam, Andreas Keller, Aaron M. Kershner, Nathalie
+Khoury, Seung K. Kim, Bernhard M. Kiss, William Kong, Mark A. Krasnow,
+Maya E. Kumar, Christin S. Kuo, Jonathan Y. Lam, Davis P. Lee, Song E.
+Lee, Benoit Lehallier, Olivia Leventhal, Guang Li, Qingyun Li, Ling Liu,
+Annie Lo, Wan-Jin Lu, Maria F. Lugo-Fagundo, Anoop Manjunath, Andrew P.
+May, Ashley Maynard, Aaron McGeever, Marina McKay, M. Windy McNerney,
+Bryan Merrill, Ross J. Metzger, Marco Mignardi, Dullei Min, Ahmad N.
+Nabhan, Norma F. Neff, Katharine M. Ng, Patricia K. Nguyen, Joseph Noh,
+Roel Nusse, Róbert Pálovics, Rasika Patkar, Weng Chuan Peng, Lolita
+Penland, Angela Oliveira Pisco, Katherine Pollard, Robert Puccinelli,
+Zhen Qi, Stephen R. Quake, Thomas A. Rando, Eric J. Rulifson, Nicholas
+Schaum, Joe M. Segal, Shaheen S. Sikandar, Rahul Sinha, Rene V. Sit,
+Justin Sonnenburg, Daniel Staehli, Krzysztof Szade, Michelle Tan, Weilun
+Tan, Cristina Tato, Krissie Tellez, Laughing Bear Torrez Dulgeroff, Kyle
+J. Travaglini, Carolina Tropini, Margaret Tsui, Lucas Waldburger, Bruce
+M. Wang, Linda J. Van Weele, Kenneth Weinberg, Irving L. Weissman,
+Michael N. Wosczyna, Sean M. Wu, Tony Wyss-Coray, Jinyi Xiang, Soso Xue,
+Kevin A. Yamauchi, Andrew C. Yang, Lakshmi P. Yerra, Justin
+Youngyunpipatkul, Brian Yu, Fabio Zanini, Macy E. Zardeneta, Alexander
+Zee, Chunyu Zhao, Fan Zhang, Hui Zhang, Martin Jinye Zhang, Lu Zhou,
+James Zou, Angela Oliveira Pisco, Jim Karkanias, Norma F. Neff, Andreas
+Keller, Spyros Darmanis, Stephen R. Quake, Tony Wyss-Coray. {Ageing
+hallmarks exhibit organ-specific temporal signatures}. Nature. 2020
+Jul;583(7817):596--602.
+doi:\href{https://doi.org/10.1038/s41586-020-2499-y}{10.1038/s41586-020-2499-y}}
+
+\bibitem[\citeproctext]{ref-gencode2012}
+\CSLLeftMargin{5. }%
+\CSLRightInline{Jennifer Harrow, Adam Frankish, Jose M Gonzalez, Electra
+Tapanari, Mark Diekhans, Filip Kokocinski, Bronwen L Aken, Daniel
+Barrell, Amonida Zadissa, Stephen Searle, others. GENCODE: The reference
+human genome annotation for the ENCODE project. Genome Research.
+2012;22(9):1760--74.}
+
+\bibitem[\citeproctext]{ref-cozzuto-2021}
+\CSLLeftMargin{6. }%
+\CSLRightInline{{GTF format} {[}Internet{]}. Available from:
+\url{https://biocorecrg.github.io/PhD_course_genomics_format_2021/gtf_format.html}}
+
+\bibitem[\citeproctext]{ref-vallegarcia2026curso}
+\CSLLeftMargin{7. }%
+\CSLRightInline{David Valle-García. Curso de transcriptómica. 2026.}
+
+\bibitem[\citeproctext]{ref-vallegarcia2026deseq2}
+\CSLLeftMargin{8. }%
+\CSLRightInline{David Valle-García. Clase 8 - análisis de expresión
+diferencial con DESeq2. 2026.}
+
+\bibitem[\citeproctext]{ref-liao-2013}
+\CSLLeftMargin{9. }%
+\CSLRightInline{Yang Liao, Gordon K. Smyth, Wei Shi. {featureCounts: an
+efficient general purpose program for assigning sequence reads to
+genomic features}. Bioinformatics. 2013 Nov;30(7):923--30.
+doi:\href{https://doi.org/10.1093/bioinformatics/btt656}{10.1093/bioinformatics/btt656}}
+
+\bibitem[\citeproctext]{ref-rueda2015edger}
+\CSLLeftMargin{10. }%
+\CSLRightInline{Oscar Rueda, Bernard Pereira. Differential expression
+analysis using edgeR. University of Cambridge; 2015.}
+
+\bibitem[\citeproctext]{ref-datalab}
+\CSLLeftMargin{11. }%
+\CSLRightInline{{calcNormFactors function - RDocumentation}
+{[}Internet{]}. Available from:
+\url{https://www.rdocumentation.org/packages/edgeR/versions/3.14.0/topics/calcNormFactors}}
+
+\end{CSLReferences}
+
+
+
+
+\end{document}
