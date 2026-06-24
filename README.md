@@ -134,6 +134,3 @@ Biological interpretation of differentially expressed genes:
 * Data visualization
 * Reproducible research
 * Bioinformatics workflows
-
-```
-```
